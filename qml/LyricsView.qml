@@ -87,10 +87,10 @@ Item {
         objectName: "lyricsStatus"
         visible: !view.synced && view.state !== "plain"
         anchors.verticalCenter: parent.verticalCenter
-        text: view.state === "loading" ? "Looking for lyrics…"
-            : view.state === "instrumental" ? "Instrumental"
-            : view.state === "off" ? "Lyrics are off in Settings"
-            : "No lyrics found for this song"
+        text: view.state === "loading" ? qsTr("Looking for lyrics…")
+            : view.state === "instrumental" ? qsTr("Instrumental")
+            : view.state === "off" ? qsTr("Lyrics are off in Settings")
+            : qsTr("No lyrics found for this song")
         color: palette.placeholderText
         font.pixelSize: 13
     }

@@ -13,7 +13,7 @@ Column {
     spacing: 8
 
     Text {
-        text: "TIMER"
+        text: qsTr("TIMER")
         color: palette.placeholderText
         font.pixelSize: 12
         font.weight: Font.DemiBold
@@ -45,7 +45,7 @@ Column {
 
     Text {
         visible: card.active
-        text: card.timer.paused ? "Paused" : "Ends at " + L.clockTime(new Date(card.timer.endMs), card.hour12)
+        text: card.timer.paused ? qsTr("Paused") : qsTr("Ends at %1").arg(L.clockTime(new Date(card.timer.endMs), card.hour12))
         color: palette.placeholderText
         font.pixelSize: 12
     }
@@ -61,7 +61,7 @@ Column {
                 // Two equal columns, so the presets line up as a 2x2 grid.
                 width: (card.width - parent.spacing) / 2
                 height: 30
-                text: modelData + " min"
+                text: qsTr("%1 min").arg(modelData)
                 onClicked: card.timer.start(modelData)
             }
         }
@@ -69,20 +69,20 @@ Column {
             visible: card.active
             height: 30
             iconName: card.timer.running ? "media-playback-pause" : "media-playback-start"
-            toolTip: card.timer.running ? "Pause" : "Resume"
+            toolTip: card.timer.running ? qsTr("Pause") : qsTr("Resume")
             onClicked: card.timer.running ? card.timer.pause() : card.timer.resume()
         }
         Pill {
             visible: card.active
             height: 30
-            text: "+1 min"
+            text: qsTr("+1 min")
             onClicked: card.timer.addMinutes(1)
         }
         Pill {
             visible: card.active
             height: 30
             iconName: "edit-undo"
-            toolTip: "Reset"
+            toolTip: qsTr("Reset")
             onClicked: card.timer.reset()
         }
     }

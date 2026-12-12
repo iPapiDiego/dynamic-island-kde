@@ -48,7 +48,7 @@ Row {
 
     QuickButton {
         objectName: "qb-volume"
-        label: "Sound mixer · " + (SystemStatus.muted ? "muted" : SystemStatus.volume + "%") + " (scroll to change, right-click to " + (SystemStatus.muted ? "unmute" : "mute") + ")"
+        label: qsTr("Sound mixer · %1 (scroll to change, right-click to %2)").arg(SystemStatus.muted ? qsTr("muted") : SystemStatus.volume + "%").arg(SystemStatus.muted ? qsTr("unmute") : qsTr("mute"))
         iconName: SystemStatus.muted ? "audio-volume-muted" : "audio-volume-high"
         onClicked: quick.tabRequested("mixer")
         onRightClicked: SystemStatus.toggleMute()
@@ -97,7 +97,7 @@ Row {
                 Text {
                     objectName: "volumeBubbleText"
                     anchors.verticalCenter: parent.verticalCenter
-                    text: SystemStatus.muted ? "Muted" : SystemStatus.volume + "%"
+                    text: SystemStatus.muted ? qsTr("Muted") : SystemStatus.volume + "%"
                     color: palette.windowText
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
@@ -115,7 +115,7 @@ Row {
     }
     QuickButton {
         objectName: "qb-bluetooth"
-        label: quick.btSummary.label + " (right-click for connected devices)"
+        label: qsTr("%1 (right-click for connected devices)").arg(quick.btSummary.label)
         badge: quick.btSummary.badge
         onRightClicked: btPopup.open()
         BluetoothDevices {
@@ -131,27 +131,27 @@ Row {
     }
     QuickButton {
         objectName: "qb-dnd"
-        label: "Do not disturb"
+        label: qsTr("Do not disturb")
         on: SystemStatus.dnd
         iconName: "notifications-disabled"
         onClicked: SystemStatus.setDnd(!SystemStatus.dnd)
     }
     QuickButton {
         objectName: "qb-awake"
-        label: "Keep screen awake"
+        label: qsTr("Keep screen awake")
         on: SystemStatus.keepAwake
         iconName: "system-suspend-inhibited"
         onClicked: SystemStatus.setKeepAwake(!SystemStatus.keepAwake)
     }
     QuickButton {
         objectName: "qb-screenshot"
-        label: "Screenshot"
+        label: qsTr("Screenshot")
         iconName: "camera-photo-symbolic"
         onClicked: SystemStatus.screenshot()
     }
     QuickButton {
         objectName: "qb-lock"
-        label: "Lock screen"
+        label: qsTr("Lock screen")
         iconName: "system-lock-screen-symbolic"
         onClicked: SystemStatus.lock()
     }

@@ -627,7 +627,7 @@ Item {
                 Text {
                     id: joinText
                     anchors.centerIn: parent
-                    text: "Join"
+                    text: qsTr("Join")
                     color: "#ffffff"
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
@@ -1132,7 +1132,7 @@ Item {
             anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             Text {
-                text: island.timerActive && island.timer.paused ? "Timer paused" : "Timer"
+                text: island.timerActive && island.timer.paused ? qsTr("Timer paused") : qsTr("Timer")
                 color: palette.placeholderText
                 font.pixelSize: 12
             }
@@ -1179,7 +1179,7 @@ Item {
             anchors.right: jobsPercent.left
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
-            text: island.jobs.count === 1 ? L.jobName(island.jobs.shown[0]) : island.jobs.count + " jobs"
+            text: island.jobs.count === 1 ? L.jobName(island.jobs.shown[0]) : qsTr("%1 jobs").arg(island.jobs.count)
             color: palette.windowText
             font.pixelSize: 12
             font.weight: Font.DemiBold
@@ -1252,9 +1252,9 @@ Item {
                             readonly property string timeLeft: L.jobTimeLeft(row.modelData)
                             width: parent.width
                             text: island.jobs.count === 1 && row.modelData.totalBytes > 0
-                                  ? L.formatSize(row.modelData.processedBytes || 0) + " of " + L.formatSize(row.modelData.totalBytes)
-                                    + (row.modelData.speed > 0 ? " · " + L.formatSize(row.modelData.speed) + "/s" : "") + (timeLeft ? " · " + timeLeft + " left" : "")
-                                  : L.jobVerb(row.modelData) + (timeLeft ? " · " + timeLeft + " left" : "")
+                                  ? qsTr("%1 of %2").arg(L.formatSize(row.modelData.processedBytes || 0)).arg(L.formatSize(row.modelData.totalBytes))
+                                  + (row.modelData.speed > 0 ? " · " + L.formatSize(row.modelData.speed) + "/s" : "") + (timeLeft ? " · " + qsTr("%1 left").arg(timeLeft) : "")
+                                  : L.jobVerb(row.modelData) + (timeLeft ? " · " + qsTr("%1 left").arg(timeLeft) : "")
                             color: palette.placeholderText
                             font.pixelSize: 11
                             elide: Text.ElideRight
@@ -1289,7 +1289,7 @@ Item {
                 height: 30
                 verticalAlignment: Text.AlignVCenter
                 leftPadding: 28
-                text: "+" + (island.jobs.count - 3) + " more"
+                text: qsTr("+%1 more").arg(island.jobs.count - 3)
                 color: palette.placeholderText
                 font.pixelSize: 12
             }

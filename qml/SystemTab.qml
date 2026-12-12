@@ -136,7 +136,7 @@ Item {
         Text {
             x: 16
             y: 14
-            text: "Processor"
+            text: qsTr("Processor")
             color: palette.placeholderText
             font.pixelSize: 12
         }
@@ -168,7 +168,7 @@ Item {
             Row {
                 spacing: 5
                 Rectangle { width: 12; height: 2; y: 5; color: palette.windowText }
-                Text { text: "Use"; color: palette.placeholderText; font.pixelSize: 11 }
+                Text { text: qsTr("Use"); color: palette.placeholderText; font.pixelSize: 11 }
             }
             Row {
                 spacing: 5
@@ -185,7 +185,7 @@ Item {
                         PathLine { x: 12; y: 6 }
                     }
                 }
-                Text { text: "Heat"; color: palette.placeholderText; font.pixelSize: 11 }
+                Text { text: qsTr("Heat"); color: palette.placeholderText; font.pixelSize: 11 }
             }
         }
 
@@ -229,7 +229,7 @@ Item {
             x: 16
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 10
-            text: "1 min ago"
+            text: qsTr("1 min ago")
             color: palette.mid
             font.pixelSize: 10
         }
@@ -238,7 +238,7 @@ Item {
             anchors.rightMargin: 16
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 10
-            text: "now"
+            text: qsTr("now")
             color: palette.mid
             font.pixelSize: 10
         }
@@ -250,7 +250,7 @@ Item {
         anchors.bottom: parent.bottom
         Text {
             x: 4
-            text: tab.stats.threads + " threads" + (tab.stats.clockGHz > 0 ? " · " + tab.stats.clockGHz.toFixed(1) + " GHz" : "")
+            text: qsTr("%1 threads").arg(tab.stats.threads) + (tab.stats.clockGHz > 0 ? " · " + L.decimal(tab.stats.clockGHz, 1) + " GHz" : "")
             color: palette.placeholderText
             font.pixelSize: 12
         }
@@ -274,31 +274,31 @@ Item {
 
         StatRow {
             icon: "dialog-memory-symbolic"
-            label: "Memory"
+            label: qsTr("Memory")
             fraction: tab.stats.memTotal > 0 ? tab.stats.memUsed / tab.stats.memTotal : 0
-            valueText: tab.bold(L.gb(tab.stats.memUsed)) + " of " + L.gb(tab.stats.memTotal) + " GB"
+            valueText: qsTr("%1 of %2 GB").arg(tab.bold(L.gb(tab.stats.memUsed))).arg(L.gb(tab.stats.memTotal))
         }
         StatRow {
             objectName: "gpuRow"
             visible: tab.stats.gpuPercent >= 0
             icon: "video-card-symbolic"
-            label: "Graphics"
+            label: qsTr("Graphics")
             fraction: tab.stats.gpuPercent / 100
-            valueText: tab.bold(tab.stats.gpuPercent + "%") + " busy" + (tab.stats.gpuTemp >= 0 ? " · " + tab.stats.gpuTemp + "°C" : "")
+            valueText: qsTr("%1 busy").arg(tab.bold(tab.stats.gpuPercent + "%")) + (tab.stats.gpuTemp >= 0 ? " · " + tab.stats.gpuTemp + "°C" : "")
         }
         StatRow {
             readonly property real used: tab.stats.diskTotal > 0 ? 1 - tab.stats.diskFree / tab.stats.diskTotal : 0
             icon: "drive-harddisk-symbolic"
-            label: "Drive"
+            label: qsTr("Drive")
             fraction: used
             barColor: used >= 0.9 ? tab.amber : palette.windowText
-            valueText: tab.bold(L.gb(tab.stats.diskFree) + " GB") + " free of " + L.gb(tab.stats.diskTotal)
+            valueText: qsTr("%1 free of %2").arg(tab.bold(L.gb(tab.stats.diskFree) + " GB")).arg(L.gb(tab.stats.diskTotal))
         }
         StatRow {
             objectName: "batteryRow"
             visible: tab.stats.batteryPercent >= 0
             icon: "battery-symbolic"
-            label: "Battery"
+            label: qsTr("Battery")
             fraction: tab.stats.batteryPercent / 100
             barColor: tab.stats.charging ? tab.green : palette.windowText
             valueText: L.batteryLine(tab.stats.batteryPercent, tab.stats.charging, tab.stats.batteryWatts, tab.stats.batteryMinutes)
@@ -306,9 +306,9 @@ Item {
         }
         StatRow {
             icon: tab.stats.networkName === "Wired" ? "network-wired-symbolic" : tab.stats.networkName === "Offline" ? "network-offline-symbolic" : "network-wireless-symbolic"
-            label: "Network"
+            label: qsTr("Network")
             showBar: false
-            valueText: tab.stats.networkName.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            valueText: (tab.stats.networkName === "Wired" ? qsTr("Wired") : tab.stats.networkName === "Offline" ? qsTr("Offline") : tab.stats.networkName).replace(/&/g, "&amp;").replace(/</g, "&lt;")
             objectName: "netName"
             Text {
                 objectName: "netRates"
@@ -327,7 +327,7 @@ Item {
             width: parent.width
             height: 16
             Text {
-                text: "Using the most right now"
+                text: qsTr("Using the most right now")
                 color: palette.placeholderText
                 font.pixelSize: 12
             }
@@ -335,7 +335,7 @@ Item {
                 objectName: "openMonitor"
                 visible: tab.stats.hasMonitor
                 anchors.right: parent.right
-                text: "Open System Monitor"
+                text: qsTr("Open System Monitor")
                 color: palette.link
                 font.pixelSize: 12
                 MouseArea {
@@ -416,7 +416,7 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Desktop"
+                        text: qsTr("Desktop")
                         color: palette.mid
                         font.pixelSize: 12
                     }
@@ -432,7 +432,7 @@ Item {
                         Text {
                             id: quitLabel
                             anchors.centerIn: parent
-                            text: "Stop"
+                            text: qsTr("Stop")
                             color: palette.windowText
                             font.pixelSize: 12
                         }
@@ -455,7 +455,7 @@ Item {
                             width: parent.width - 30 - 160
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.StyledText
-                            text: "Stop " + app.modelData.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "? <font color='" + palette.placeholderText + "'>Unsaved work in it is lost.</font>"
+                            text: qsTr("Stop %1?").arg(app.modelData.name.replace(/&/g, "&amp;").replace(/</g, "&lt;")) + " <font color='" + palette.placeholderText + "'>" + qsTr("Unsaved work in it is lost.") + "</font>"
                             color: palette.windowText
                             font.pixelSize: 12
                             elide: Text.ElideRight
@@ -471,7 +471,7 @@ Item {
                                 height: 24
                                 radius: 12
                                 color: palette.button
-                                Text { id: cancelLabel; anchors.centerIn: parent; text: "Cancel"; color: palette.windowText; font.pixelSize: 12 }
+                                Text { id: cancelLabel; anchors.centerIn: parent; text: qsTr("Cancel"); color: palette.windowText; font.pixelSize: 12 }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tab.confirming = "" }
                             }
                             Rectangle {
@@ -480,7 +480,7 @@ Item {
                                 height: 24
                                 radius: 12
                                 color: "#d70015"
-                                Text { id: confirmLabel; anchors.centerIn: parent; text: "Stop"; color: "#ffffff"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                Text { id: confirmLabel; anchors.centerIn: parent; text: qsTr("Stop"); color: "#ffffff"; font.pixelSize: 12; font.weight: Font.DemiBold }
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor

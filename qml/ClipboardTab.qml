@@ -67,7 +67,7 @@ Item {
                 Keys.onEscapePressed: { tab.query = ""; focus = false }
                 Text {
                     visible: !search.text
-                    text: "Search what you copied"
+                    text: qsTr("Search what you copied")
                     color: palette.placeholderText
                     font: search.font
                 }
@@ -77,7 +77,7 @@ Item {
         Row {
             spacing: 6
             Repeater {
-                model: [["all", "All"], ["text", "Text"], ["link", "Links"], ["image", "Images"]]
+                model: [["all", qsTr("All")], ["text", qsTr("Text")], ["link", qsTr("Links")], ["image", qsTr("Images")]]
                 delegate: Pill {
                     required property var modelData
                     objectName: "clipKind-" + modelData[0]
@@ -160,7 +160,7 @@ Item {
                             width: parent.width - 34 - (rowEnd.width + 10)
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.kind === "image"
-                                ? "Image · " + row.modelData.width + " × " + row.modelData.height
+                                ? qsTr("Image · %1 × %2").arg(row.modelData.width).arg(row.modelData.height)
                                 : (row.modelData.text || "").replace(/\s+/g, " ")
                             color: palette.windowText
                             font.pixelSize: 13
@@ -208,7 +208,7 @@ Item {
         visible: tab.rows.length === 0
         anchors.horizontalCenter: left.horizontalCenter
         y: 130
-        text: tab.items.length ? "Nothing matches" : "Nothing copied yet"
+        text: tab.items.length ? qsTr("Nothing matches") : qsTr("Nothing copied yet")
         color: palette.placeholderText
         font.pixelSize: 13
     }
@@ -221,7 +221,7 @@ Item {
         spacing: 10
 
         Text {
-            text: "PREVIEW"
+            text: qsTr("PREVIEW")
             color: palette.placeholderText
             font.pixelSize: 12
             font.weight: Font.DemiBold
@@ -283,7 +283,7 @@ Item {
                     enabled: tab.selected !== null
                     opacity: enabled ? 1 : 0.4
                     iconName: "edit-copy-symbolic"
-                    text: "Copy"
+                    text: qsTr("Copy")
                     onClicked: {
                         tab.copyRequested(tab.selectedId)
                         toast.opacity = 1
@@ -296,7 +296,7 @@ Item {
                     enabled: tab.selected !== null
                     opacity: enabled ? 1 : 0.4
                     iconName: "pin-symbolic"
-                    text: tab.selected && tab.selected.pinned ? "Unpin" : "Pin"
+                    text: tab.selected && tab.selected.pinned ? qsTr("Unpin") : qsTr("Pin")
                     onClicked: tab.pinRequested(tab.selectedId, !tab.selected.pinned)
                 }
                 Pill {
@@ -305,7 +305,7 @@ Item {
                     enabled: tab.selected !== null
                     opacity: enabled ? 1 : 0.4
                     iconName: "edit-delete-symbolic"
-                    text: "Delete"
+                    text: qsTr("Delete")
                     onClicked: tab.removeRequested(tab.selectedId)
                 }
             }
@@ -313,8 +313,8 @@ Item {
                 objectName: "clipClear"
                 anchors.right: parent.right
                 height: 32
-                text: "Clear history"
-                toolTip: "Pinned items stay"
+                text: qsTr("Clear history")
+                toolTip: qsTr("Pinned items stay")
                 onClicked: tab.clearRequested()
             }
         }
@@ -336,7 +336,7 @@ Item {
         Text {
             id: toastText
             anchors.centerIn: parent
-            text: "Copied"
+            text: qsTr("Copied")
             color: palette.window
             font.pixelSize: 12
             font.weight: Font.DemiBold

@@ -34,7 +34,7 @@ Item {
     Text {
         visible: music.player === null
         anchors.centerIn: parent
-        text: "Nothing playing"
+        text: qsTr("Nothing playing")
         color: palette.placeholderText
         font.pixelSize: 13
     }
@@ -145,7 +145,7 @@ Item {
                     // The chips hold plain text, never the player objects: a player that quits (Spotifry
                     // restarting) while the tab builds its chips would leave the list pointing at a dead object.
                     Repeater {
-                        model: music.choices.length > 1 ? music.choices.map(p => ({ name: p.objectName || "", label: p.identity || p.objectName || "Player" })) : []
+                        model: music.choices.length > 1 ? music.choices.map(p => ({ name: p.objectName || "", label: p.identity || p.objectName || qsTr("Player") })) : []
                         delegate: Rectangle {
                             required property var modelData
                             required property int index
@@ -247,7 +247,7 @@ Item {
                                 isMask: true
                             }
                             Text {
-                                text: "Open " + (music.player ? music.player.identity : "")
+                                text: qsTr("Open %1").arg(music.player ? music.player.identity : "")
                                 color: palette.windowText
                                 font.pixelSize: 12
                             }

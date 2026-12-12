@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick QuickTest DBus Network Widgets ShaderTools Concurrent)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick QuickTest DBus Network Widgets ShaderTools Concurrent LinguistTools)
 find_package(KF6CalendarCore REQUIRED)
 find_package(KF6GuiAddons REQUIRED)
 find_package(KF6Config REQUIRED)
@@ -19,7 +19,7 @@ find_package(KF6WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(DBUS1 REQUIRED IMPORTED_TARGET dbus-1)
 find_package(LayerShellQt REQUIRED)
-qt_standard_project_setup(REQUIRES 6.8)
+qt_standard_project_setup(REQUIRES 6.8 I18N_SOURCE_LANGUAGE en I18N_TRANSLATED_LANGUAGES es)
 
 qt_add_executable(dynamic-island src/main.cpp)
 qt_add_qml_module(dynamic-island
@@ -32,6 +32,9 @@ qt_add_resources(dynamic-island "kwin" PREFIX "/" FILES data/kwin/fullscreen.js)
 qt_add_shaders(dynamic-island "shaders" PREFIX "/" FILES shaders/aurora.frag shaders/wave.frag shaders/fireflies.frag)
 target_link_libraries(dynamic-island PRIVATE Qt6::Widgets Qt6::Quick Qt6::DBus Qt6::Network Qt6::Concurrent KF6::CalendarCore KF6::GuiAddons KF6::ConfigCore KF6::IdleTime KF6::GlobalAccel KF6::WindowSystem PkgConfig::DBUS1 LayerShellQt::Interface)
 
+# Compiled into the binary under :/i18n; `cmake --build build --target update_translations` refreshes the .ts.
+qt_add_translations(dynamic-island TS_FILES i18n/dynamic-island_es.ts)
+
 include(GNUInstallDirs)
 install(TARGETS dynamic-island)
 
@@ -39,7 +42,8 @@ enable_testing()
 find_program(QMLTESTRUNNER qmltestrunner HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib64/qt6/bin /usr/lib/qt6/bin REQUIRED)
 add_test(NAME qml COMMAND ${QMLTESTRUNNER} -input ${CMAKE_SOURCE_DIR}/tests -import ${CMAKE_BINARY_DIR})
 # Hidden window: the tests simulate the mouse, and a visible one pops up on screen and catches the real pointer.
-set_tests_properties(qml PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+# The tests expect English, with English dates and numbers, whatever the machine's language.
+set_tests_properties(qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;LC_ALL=en_US.UTF-8;LANGUAGE=en")
 
 # Runs the built island on a private bus and a throwaway HOME.
 add_test(NAME lifecycle COMMAND ${CMAKE_SOURCE_DIR}/tests/lifecycle.sh $<TARGET_FILE:dynamic-island>)
@@ -116,3 +120,14 @@ add_test(NAME cpp_watchers COMMAND tst_watchers)
 set_tests_properties(cpp_watchers PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 add_test(NAME cpp_fullscreen_private_bus COMMAND dbus-run-session -- $<TARGET_FILE:tst_watchers> fullScreenWatcherLeavesTheNameAlone)
 set_tests_properties(cpp_fullscreen_private_bus PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;ISLAND_PRIVATE_BUS=1")
+
+qt_add_executable(tst_i18n tests/cpp/tst_i18n.cpp src/systemstats.cpp src/systemstats.h src/systemstatus.cpp src/systemstatus.h)
+target_include_directories(tst_i18n PRIVATE src)
+target_compile_definitions(tst_i18n PRIVATE SPANISH_QM="${CMAKE_BINARY_DIR}/dynamic-island_es.qm" QML_DIR="${CMAKE_SOURCE_DIR}/qml")
+target_link_libraries(tst_i18n PRIVATE Qt6::Test Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus KF6::IdleTime KF6::ConfigCore)
+add_dependencies(tst_i18n dynamic-island)
+add_test(NAME cpp_i18n COMMAND tst_i18n)
+set_tests_properties(cpp_i18n PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+
+get_target_property(LUPDATE Qt6::lupdate IMPORTED_LOCATION)
+add_test(NAME translations_complete COMMAND ${CMAKE_SOURCE_DIR}/tests/translations.sh ${LUPDATE} ${CMAKE_SOURCE_DIR})

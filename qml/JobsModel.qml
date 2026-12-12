@@ -57,7 +57,7 @@ QtObject {
         let path = String(job.descriptionValue2 || "")
         if (!path.startsWith("/"))
             return ""
-        if (job.title !== "Extracting Files")
+        if (L.jobKind(job.title) !== "extract")
             path = path.substring(0, path.lastIndexOf("/"))
         return "file://" + path.split("/").map(encodeURIComponent).join("/")
     }

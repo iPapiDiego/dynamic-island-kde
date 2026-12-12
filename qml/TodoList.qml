@@ -53,7 +53,7 @@ Column {
                 visible: taskInput.text === ""
                 anchors.verticalCenter: parent.verticalCenter
                 x: 10
-                text: "Add a task"
+                text: qsTr("Add a task")
                 color: palette.mid
                 font.pixelSize: 12
             }
@@ -68,7 +68,7 @@ Column {
 
             Text {
                 anchors.centerIn: parent
-                text: "Add"
+                text: qsTr("Add")
                 color: "#ffffff"
                 font.bold: true
                 font.pixelSize: 12
@@ -84,7 +84,7 @@ Column {
 
     Text {
         visible: todo.items.length === 0
-        text: "Nothing to do. Add a task above; the next one shows on the idle pill."
+        text: qsTr("Nothing to do. Add a task above; the next one shows on the idle pill.")
         color: palette.placeholderText
         font.pixelSize: 12
     }
@@ -171,7 +171,7 @@ Column {
     Text {
         objectName: "todoClearDone"
         visible: todo.doneCount > 0
-        text: "Clear " + todo.doneCount + " done"
+        text: qsTr("Clear %1 done").arg(todo.doneCount)
         color: clearArea.containsMouse ? palette.windowText : palette.placeholderText
         font.pixelSize: 12
         MouseArea {

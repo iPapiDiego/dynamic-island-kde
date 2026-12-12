@@ -26,8 +26,12 @@ Column {
         dayPicked(selected ? new Date(selected.y, selected.m, selected.d) : null)
     }
 
-    readonly property var monthNames: ["January", "February", "March", "April", "May", "June", "July",
-                                       "August", "September", "October", "November", "December"]
+    readonly property int firstDay: Qt.locale().firstDayOfWeek
+    // The month on its own, capitalised as a heading.
+    function monthName(month) {
+        const name = Qt.locale().standaloneMonthName(month, Locale.LongFormat)
+        return name.charAt(0).toUpperCase() + name.slice(1)
+    }
 
     function key(y, m, d) { return y + "-" + m + "-" + d }
 
@@ -82,7 +86,7 @@ Column {
         height: 26
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: cal.monthNames[cal.month0] + " " + cal.year
+            text: cal.monthName(cal.month0) + " " + cal.year
             color: palette.windowText
             font.pixelSize: 14
             font.weight: Font.DemiBold
@@ -103,7 +107,7 @@ Column {
         readonly property real cellW: cal.width / 7
 
         Repeater {
-            model: ["S", "M", "T", "W", "T", "F", "S"]
+            model: [0, 1, 2, 3, 4, 5, 6].map(i => Qt.locale().dayName((cal.firstDay + i) % 7, Locale.NarrowFormat))
             delegate: Text {
                 required property string modelData
                 width: parent.cellW

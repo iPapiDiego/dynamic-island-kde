@@ -3,9 +3,12 @@
 #include <LayerShellQt/Window>
 #include <QApplication>
 #include <QDBusConnection>
+#include <QLibraryInfo>
+#include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QSocketNotifier>
+#include <QTranslator>
 
 #include <csignal>
 #include <fcntl.h>
@@ -63,6 +66,13 @@ int main(int argc, char *argv[])
         return 0;
     }
     quitOnSignals(app);
+
+    // Before anything is built: strings are read once. Qt's own too, for its dialogs and buttons.
+    QTranslator qtTranslator, translator;
+    if (qtTranslator.load(QLocale(), QStringLiteral("qtbase"), QStringLiteral("_"), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        app.installTranslator(&qtTranslator);
+    if (translator.load(QLocale(), QStringLiteral("dynamic-island"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+        app.installTranslator(&translator);
 
     QQmlApplicationEngine engine;
     engine.loadFromModule("Island", "Main");

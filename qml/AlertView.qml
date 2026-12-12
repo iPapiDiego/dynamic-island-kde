@@ -197,7 +197,7 @@ Item {
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.topMargin: 2
-                    text: "now"
+                    text: qsTr("now")
                     color: palette.placeholderText
                     font.pixelSize: 12
                 }
@@ -268,7 +268,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Copied"
+                    text: qsTr("Copied")
                     color: palette.placeholderText
                     font.pixelSize: 12
                 }
@@ -302,7 +302,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: !view.a.plugged ? "On battery" : view.a.value >= 100 ? "Plugged in, full" : "Charging"
+                    text: !view.a.plugged ? qsTr("On battery") : view.a.value >= 100 ? qsTr("Plugged in, full") : qsTr("Charging")
                     color: palette.placeholderText
                     font.pixelSize: 12
                 }
@@ -351,7 +351,7 @@ Item {
                     Text {
                         id: joinText
                         anchors.centerIn: parent
-                        text: "Join"
+                        text: qsTr("Join")
                         color: "black"
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
@@ -387,7 +387,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: view.a.on ? "connected" : "disconnected"
+                    text: view.a.on ? qsTr("connected") : qsTr("disconnected")
                     color: palette.placeholderText
                     font.pixelSize: 12
                 }
@@ -413,7 +413,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: view.a.kind === "heat" ? "Processor " + Math.round(view.a.value || 0) + "°C" : "Memory " + Math.round(view.a.value || 0) + "% full"
+                    text: view.a.kind === "heat" ? qsTr("Processor %1°C").arg(Math.round(view.a.value || 0)) : qsTr("Memory %1% full").arg(Math.round(view.a.value || 0))
                     color: palette.windowText
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
@@ -421,7 +421,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: view.a.kind === "heat" ? "running hot" : "close some apps"
+                    text: view.a.kind === "heat" ? qsTr("running hot") : qsTr("close some apps")
                     color: palette.placeholderText
                     font.pixelSize: 12
                 }
@@ -446,7 +446,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: view.a.online ? "Back online" : "No internet"
+                    text: view.a.online ? qsTr("Back online") : qsTr("No internet")
                     color: palette.windowText
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
@@ -472,7 +472,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Drive " + Math.round(view.a.value || 0) + "% full"
+                    text: qsTr("Drive %1% full").arg(Math.round(view.a.value || 0))
                     color: palette.windowText
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
@@ -480,7 +480,7 @@ Item {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Click to see why"
+                    text: qsTr("Click to see why")
                     color: palette.placeholderText
                     font.pixelSize: 12
                 }
@@ -507,7 +507,7 @@ Item {
                 Text {
                     objectName: "numLockAlertText"
                     anchors.verticalCenter: parent.verticalCenter
-                    text: view.a.on ? "Num Lock on" : "Num Lock off"
+                    text: view.a.on ? qsTr("Num Lock on") : qsTr("Num Lock off")
                     color: palette.windowText
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
@@ -535,7 +535,7 @@ Item {
                 Text {
                     objectName: "capsLockAlertText"
                     anchors.verticalCenter: parent.verticalCenter
-                    text: view.a.on ? "Caps Lock on" : "Caps Lock off"
+                    text: view.a.on ? qsTr("Caps Lock on") : qsTr("Caps Lock off")
                     color: palette.windowText
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
@@ -572,7 +572,7 @@ Item {
                 Text {
                     objectName: "privacyAlertText"
                     anchors.verticalCenter: parent.verticalCenter
-                    text: view.a.device === "camera" ? "is using the camera" : "is using the microphone"
+                    text: view.a.device === "camera" ? qsTr("is using the camera") : qsTr("is using the microphone")
                     color: palette.placeholderText
                     font.pixelSize: 12
                 }

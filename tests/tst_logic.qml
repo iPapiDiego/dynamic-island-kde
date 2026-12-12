@@ -942,4 +942,33 @@ TestCase {
         compare(Array.from(m.keys()), ["c", "a", "d"])
         compare(L.recall(m, "b"), undefined)
     }
+
+    // Weeks start on the locale's first day.
+    function test_month_grid_from_monday() {
+        const g = L.monthGrid(2026, 11, 1)
+        compare([g[0].m, g[0].d], [10, 30])
+        compare(g.length, 35)
+        compare([g[34].m, g[34].d], [0, 3])
+    }
+
+    // KDE names its jobs in the desktop's language.
+    function test_jobs_named_in_spanish() {
+        const extract = { title: "Extrayendo archivos", descriptionValue1: "/home/a/fotos.zip", descriptionValue2: "/home/a/Fotos" }
+        compare(L.jobName(extract), "fotos.zip")
+        compare(L.jobVerb({ title: "Copiando", destUrl: "file:///home/a/Fotos" }), "Copying to Fotos")
+        compare(L.jobDoneTitle({ title: "Copiando" }), "Copied")
+        compare(L.jobDoneTitle({ title: "Descargando" }), "Downloaded")
+        compare(L.jobFailTitle({ title: "Moviendo" }), "Move failed")
+    }
+
+    function test_holidays_in_spanish_speaking_countries() {
+        compare(L.holidayCountry("auto", "es_ES"), "spain")
+        compare(L.holidayCountry("auto", "es_MX.UTF-8"), "mexican")
+        compare(L.holidayCountry("auto", "en_US", "AR"), "ar")
+        compare(L.holidayUrl("spain", "es_ES"), "https://calendar.google.com/calendar/ical/es.spain%23holiday%40group.v.calendar.google.com/public/basic.ics")
+        compare(L.holidayUrl("spain", "de_DE"), "https://calendar.google.com/calendar/ical/en.spain%23holiday%40group.v.calendar.google.com/public/basic.ics")
+        const events = [{ note: "Día festivo" }, { note: "Celebración" }]
+        compare(L.holidayEvents(events, false).length, 1)
+        compare(L.holidayEvents(events, true).map(e => e.publicHoliday), [true, false])
+    }
 }

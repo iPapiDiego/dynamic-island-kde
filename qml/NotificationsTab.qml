@@ -27,14 +27,14 @@ Item {
             spacing: 10
             Text {
                 anchors.baseline: parent.children[1].baseline
-                text: "Notifications"
+                text: qsTr("Notifications")
                 color: palette.windowText
                 font.pixelSize: 15
                 font.weight: Font.DemiBold
             }
             Text {
                 objectName: "notifHeader"
-                text: tab.newCount ? tab.newCount + " new" : "all seen"
+                text: tab.newCount ? qsTr("%1 new").arg(tab.newCount) : qsTr("all seen")
                 color: palette.placeholderText
                 font.pixelSize: 12
             }
@@ -50,7 +50,7 @@ Item {
             Text {
                 id: clearText
                 anchors.centerIn: parent
-                text: "Clear all"
+                text: qsTr("Clear all")
                 color: clearArea.containsMouse ? palette.windowText : palette.placeholderText
                 font.pixelSize: 12
             }
@@ -105,14 +105,14 @@ Item {
         Text {
             objectName: "notifEmptyTitle"
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "No notifications"
+            text: qsTr("No notifications")
             color: palette.windowText
             font.pixelSize: 14
             font.weight: Font.DemiBold
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "New ones will be saved here."
+            text: qsTr("New ones will be saved here.")
             color: palette.placeholderText
             font.pixelSize: 13
         }

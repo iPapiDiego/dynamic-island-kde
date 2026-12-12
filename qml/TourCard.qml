@@ -28,7 +28,7 @@ Slide {
         Text {
             objectName: "tourTitle"
             width: parent.width
-            text: parent.parent.step.title
+            text: L.tr(parent.parent.step.title)
             color: palette.windowText
             font.pixelSize: 14
             font.weight: Font.DemiBold
@@ -36,7 +36,7 @@ Slide {
         Text {
             objectName: "tourBody"
             width: parent.width
-            text: parent.parent.step.body
+            text: L.tr(parent.parent.step.body)
             color: palette.text
             font.pixelSize: 12
             wrapMode: Text.WordWrap
@@ -75,7 +75,7 @@ Slide {
             height: 26
             radius: 13
             color: skipArea.containsMouse ? Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.12) : "transparent"
-            Text { id: skipText; anchors.centerIn: parent; text: "Skip"; color: palette.placeholderText; font.pixelSize: 12 }
+            Text { id: skipText; anchors.centerIn: parent; text: qsTr("Skip"); color: palette.placeholderText; font.pixelSize: 12 }
             MouseArea { id: skipArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: island.skipTour() }
         }
         Rectangle {
@@ -87,7 +87,7 @@ Slide {
             Text {
                 id: nextText
                 anchors.centerIn: parent
-                text: island.tourStep + 1 < L.TOUR.length ? "Next" : "Got it"
+                text: island.tourStep + 1 < L.TOUR.length ? qsTr("Next") : qsTr("Got it")
                 color: "#ffffff"
                 font.pixelSize: 12
                 font.weight: Font.DemiBold

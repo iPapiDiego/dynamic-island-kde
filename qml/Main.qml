@@ -342,7 +342,7 @@ Window {
                 return
             root.firedEvents = root.firedEvents.concat([r.id]).slice(-20)
             if (!SystemStatus.dndActive(fullScreen.active))
-                root.queueAlert({ kind: "event", title: r.title, time: "in " + r.minutes + " min", link: r.link }, 8000)
+                root.queueAlert({ kind: "event", title: r.title, time: qsTr("in %1 min").arg(r.minutes), link: r.link }, 8000)
         }
     }
 

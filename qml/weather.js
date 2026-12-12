@@ -2,15 +2,15 @@
 
 // WMO weather interpretation codes, as returned by Open-Meteo.
 function describe(code) {
-    if (code === 0) return { text: "Clear", icon: "weather-clear" }
-    if (code === 1 || code === 2) return { text: "Partly cloudy", icon: "weather-few-clouds" }
-    if (code === 3) return { text: "Cloudy", icon: "weather-overcast" }
-    if (code === 45 || code === 48) return { text: "Fog", icon: "weather-fog" }
-    if (code >= 51 && code <= 57) return { text: "Drizzle", icon: "weather-showers-scattered" }
-    if (code >= 61 && code <= 67) return { text: "Rain", icon: "weather-showers" }
-    if (code >= 71 && code <= 77) return { text: "Snow", icon: "weather-snow" }
-    if (code >= 80 && code <= 82) return { text: "Showers", icon: "weather-showers" }
-    if (code >= 95 && code <= 99) return { text: "Thunderstorm", icon: "weather-storm" }
+    if (code === 0) return { text: qsTr("Clear"), icon: "weather-clear" }
+    if (code === 1 || code === 2) return { text: qsTr("Partly cloudy"), icon: "weather-few-clouds" }
+    if (code === 3) return { text: qsTr("Cloudy"), icon: "weather-overcast" }
+    if (code === 45 || code === 48) return { text: qsTr("Fog"), icon: "weather-fog" }
+    if (code >= 51 && code <= 57) return { text: qsTr("Drizzle"), icon: "weather-showers-scattered" }
+    if (code >= 61 && code <= 67) return { text: qsTr("Rain"), icon: "weather-showers" }
+    if (code >= 71 && code <= 77) return { text: qsTr("Snow"), icon: "weather-snow" }
+    if (code >= 80 && code <= 82) return { text: qsTr("Showers"), icon: "weather-showers" }
+    if (code >= 95 && code <= 99) return { text: qsTr("Thunderstorm"), icon: "weather-storm" }
     return { text: "", icon: "weather-none-available" }
 }
 
@@ -26,7 +26,7 @@ function nextHours(hourly, count) {
 
 // Reverse geocoding for an IP location that came without a city (BigDataCloud's keyless lookup).
 function placeUrl(lat, lon) {
-    return "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=en"
+    return "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=" + (Qt.locale().name.startsWith("es") ? "es" : "en")
 }
 
 // The best name for a place: the lookup's city or locality, else the IP location's region or country.

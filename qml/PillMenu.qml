@@ -92,7 +92,7 @@ Slide {
                             color: chipArea.containsMouse ? Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.22) : Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.1)
                             Text {
                                 anchors.centerIn: parent
-                                text: parent.modelData + " min"
+                                text: qsTr("%1 min").arg(parent.modelData)
                                 color: palette.windowText
                                 font.pixelSize: 12
                                 font.weight: Font.DemiBold

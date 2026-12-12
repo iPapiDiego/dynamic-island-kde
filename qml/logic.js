@@ -1,5 +1,21 @@
 .pragma library
 
+// Strings kept in the arrays below are marked with QT_TR_NOOP and translated through this: qsTr
+// finds them only when it runs from this file.
+function tr(text) {
+    return qsTr(text)
+}
+
+// The language of names asked from outside services: the island itself speaks Spanish or English.
+function uiLanguage(localeName) {
+    return String(localeName || Qt.locale().name).startsWith("es") ? "es" : "en"
+}
+
+// A number with `digits` decimals and the locale's decimal mark.
+function decimal(value, digits) {
+    return value.toFixed(digits).replace(".", Qt.locale().decimalPoint)
+}
+
 // Same values as PlaybackStatus.Status in org.kde.plasma.private.mpris.
 var Status = { Unknown: 0, Stopped: 1, Playing: 2, Paused: 3 }
 
@@ -184,13 +200,15 @@ function formatTime(us) {
     return h > 0 ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s
 }
 
-// Whole weeks from the Sunday on or before the 1st, only as many as the month needs.
-function monthGrid(year, month0) {
+// Whole weeks from the week's first day (the locale's) on or before the 1st, only as many as the
+// month needs.
+function monthGrid(year, month0, firstDay) {
     const first = new Date(year, month0, 1)
-    const start = new Date(year, month0, 1 - first.getDay())
+    const lead = (first.getDay() - (firstDay === undefined ? Qt.locale().firstDayOfWeek : firstDay) + 7) % 7
+    const start = new Date(year, month0, 1 - lead)
     const cells = []
     const days = new Date(year, month0 + 1, 0).getDate()
-    const count = Math.ceil((first.getDay() + days) / 7) * 7
+    const count = Math.ceil((lead + days) / 7) * 7
     for (let i = 0; i < count; ++i) {
         const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)
         cells.push({ y: d.getFullYear(), m: d.getMonth(), d: d.getDate(), inMonth: d.getMonth() === month0 })
@@ -208,7 +226,7 @@ function clockTime(date, hour12) {
 // The left column of Up next: start time, or "All day".
 function eventWhen(ev, hour12) {
     if (ev.allDay)
-        return "All day"
+        return qsTr("All day")
     const start = new Date(ev.start)
     return clockTime(start, hour12)
 }
@@ -219,30 +237,40 @@ function batteryTooltip(percent, state, minutes) {
     const time = minutes >= 0 ? (minutes >= 60 ? Math.floor(minutes / 60) + " h" + (minutes % 60 ? " " + (minutes % 60) + " min" : "") : minutes + " min") : ""
     const parts = [percent + "%"]
     if (state === "Full" || (state !== "Discharging" && percent >= 100))
-        parts.push("Fully charged")
+        parts.push(qsTr("Fully charged"))
     else if (state === "Charging")
-        parts.push(time ? "Charging · " + time + " until full" : "Charging")
+        parts.push(time ? qsTr("Charging · %1 until full").arg(time) : qsTr("Charging"))
     else if (state === "Not charging")
-        parts.push("Plugged in, not charging")
+        parts.push(qsTr("Plugged in, not charging"))
     else if (state === "Discharging")
-        parts.push(time ? time + " left" : "On battery")
+        parts.push(time ? qsTr("%1 left").arg(time) : qsTr("On battery"))
     return parts.join(" · ")
 }
 
 // Countries with a public holiday calendar from Google, and the region code that picks each
 // one automatically from the system's language setting (en_IN -> India).
 var HOLIDAY_COUNTRIES = [
-    { key: "indian", label: "India", region: "IN" }, { key: "usa", label: "United States", region: "US" },
-    { key: "uk", label: "United Kingdom", region: "GB" }, { key: "canadian", label: "Canada", region: "CA" },
-    { key: "australian", label: "Australia", region: "AU" }, { key: "new_zealand", label: "New Zealand", region: "NZ" },
-    { key: "irish", label: "Ireland", region: "IE" }, { key: "german", label: "Germany", region: "DE" },
-    { key: "french", label: "France", region: "FR" }, { key: "japanese", label: "Japan", region: "JP" },
-    { key: "china", label: "China", region: "CN" }, { key: "singapore", label: "Singapore", region: "SG" },
-    { key: "malaysia", label: "Malaysia", region: "MY" }, { key: "indonesian", label: "Indonesia", region: "ID" },
-    { key: "philippines", label: "Philippines", region: "PH" }, { key: "ae", label: "United Arab Emirates", region: "AE" },
-    { key: "pk", label: "Pakistan", region: "PK" }, { key: "bd", label: "Bangladesh", region: "BD" },
-    { key: "lk", label: "Sri Lanka", region: "LK" }, { key: "np", label: "Nepal", region: "NP" },
-    { key: "sa", label: "South Africa", region: "ZA" }
+    { key: "indian", label: QT_TR_NOOP("India"), region: "IN" }, { key: "usa", label: QT_TR_NOOP("United States"), region: "US" },
+    { key: "uk", label: QT_TR_NOOP("United Kingdom"), region: "GB" }, { key: "canadian", label: QT_TR_NOOP("Canada"), region: "CA" },
+    { key: "australian", label: QT_TR_NOOP("Australia"), region: "AU" }, { key: "new_zealand", label: QT_TR_NOOP("New Zealand"), region: "NZ" },
+    { key: "irish", label: QT_TR_NOOP("Ireland"), region: "IE" }, { key: "german", label: QT_TR_NOOP("Germany"), region: "DE" },
+    { key: "french", label: QT_TR_NOOP("France"), region: "FR" }, { key: "japanese", label: QT_TR_NOOP("Japan"), region: "JP" },
+    { key: "china", label: QT_TR_NOOP("China"), region: "CN" }, { key: "singapore", label: QT_TR_NOOP("Singapore"), region: "SG" },
+    { key: "malaysia", label: QT_TR_NOOP("Malaysia"), region: "MY" }, { key: "indonesian", label: QT_TR_NOOP("Indonesia"), region: "ID" },
+    { key: "philippines", label: QT_TR_NOOP("Philippines"), region: "PH" }, { key: "ae", label: QT_TR_NOOP("United Arab Emirates"), region: "AE" },
+    { key: "pk", label: QT_TR_NOOP("Pakistan"), region: "PK" }, { key: "bd", label: QT_TR_NOOP("Bangladesh"), region: "BD" },
+    { key: "lk", label: QT_TR_NOOP("Sri Lanka"), region: "LK" }, { key: "np", label: QT_TR_NOOP("Nepal"), region: "NP" },
+    { key: "sa", label: QT_TR_NOOP("South Africa"), region: "ZA" },
+    { key: "spain", label: QT_TR_NOOP("Spain"), region: "ES" }, { key: "mexican", label: QT_TR_NOOP("Mexico"), region: "MX" },
+    { key: "ar", label: QT_TR_NOOP("Argentina"), region: "AR" }, { key: "co", label: QT_TR_NOOP("Colombia"), region: "CO" },
+    { key: "cl", label: QT_TR_NOOP("Chile"), region: "CL" }, { key: "pe", label: QT_TR_NOOP("Peru"), region: "PE" },
+    { key: "ve", label: QT_TR_NOOP("Venezuela"), region: "VE" }, { key: "ec", label: QT_TR_NOOP("Ecuador"), region: "EC" },
+    { key: "uy", label: QT_TR_NOOP("Uruguay"), region: "UY" }, { key: "cr", label: QT_TR_NOOP("Costa Rica"), region: "CR" },
+    { key: "do", label: QT_TR_NOOP("Dominican Republic"), region: "DO" }, { key: "gt", label: QT_TR_NOOP("Guatemala"), region: "GT" },
+    { key: "pa", label: QT_TR_NOOP("Panama"), region: "PA" }, { key: "bo", label: QT_TR_NOOP("Bolivia"), region: "BO" },
+    { key: "py", label: QT_TR_NOOP("Paraguay"), region: "PY" }, { key: "hn", label: QT_TR_NOOP("Honduras"), region: "HN" },
+    { key: "sv", label: QT_TR_NOOP("El Salvador"), region: "SV" }, { key: "ni", label: QT_TR_NOOP("Nicaragua"), region: "NI" },
+    { key: "cu", label: QT_TR_NOOP("Cuba"), region: "CU" }, { key: "pr", label: QT_TR_NOOP("Puerto Rico"), region: "PR" }
 ]
 
 // The holiday calendar to show: pref is a country key, "" for none, or "auto" to go by the
@@ -261,19 +289,20 @@ function holidayCountry(pref, localeName, countryCode) {
 
 function holidayLabel(key) {
     const c = HOLIDAY_COUNTRIES.find(x => x.key === key)
-    return c ? c.label : ""
+    return c ? qsTr(c.label) : ""
 }
 
-// Google's public iCal feed of a country's holidays and observances.
-function holidayUrl(key) {
-    return key ? "https://calendar.google.com/calendar/ical/en." + key + "%23holiday%40group.v.calendar.google.com/public/basic.ics" : ""
+// Google's public iCal feed of a country's holidays and observances, named in the island's language.
+function holidayUrl(key, localeName) {
+    return key ? "https://calendar.google.com/calendar/ical/" + uiLanguage(localeName) + "." + key + "%23holiday%40group.v.calendar.google.com/public/basic.ics" : ""
 }
 
 // Holiday-calendar events tagged as such; observances (festivals, religious days) only when wanted.
 function holidayEvents(events, observances) {
     const out = []
     for (const e of events || []) {
-        const isPublic = e.note === "Public holiday"
+        // What Google writes on a day off, in each of the two languages asked for.
+        const isPublic = e.note === "Public holiday" || e.note === "Día festivo"
         if (!isPublic && !observances)
             continue
         out.push(Object.assign({}, e, { holiday: true, publicHoliday: isPublic, link: "" }))
@@ -286,19 +315,18 @@ function mergeEvents(a, b) {
     return (a || []).concat(b || []).sort((x, y) => new Date(x.start) - new Date(y.start))
 }
 
-var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-
 // "Today", "Tomorrow", "Yesterday", or "Thu 12 Nov" for any other day.
 function dayName(date, now) {
     const d = new Date(date)
     const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000)
     if (days === 0)
-        return "Today"
+        return qsTr("Today")
     if (days === 1)
-        return "Tomorrow"
+        return qsTr("Tomorrow")
     if (days === -1)
-        return "Yesterday"
-    return WEEKDAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()]
+        return qsTr("Yesterday")
+    // 1 is Locale.ShortFormat.
+    return Qt.locale().dayName(d.getDay(), 1) + " " + shortDate(d.getTime())
 }
 
 // "Today · 45 min"; without the day (a picked day's list has it in its heading) just "45 min".
@@ -306,7 +334,7 @@ function eventDetail(ev, now, withoutDay) {
     const start = new Date(ev.start)
     const day = dayName(start, now)
     if (ev.allDay)
-        return withoutDay ? "All day" : day
+        return withoutDay ? qsTr("All day") : day
     const mins = Math.round((new Date(ev.end) - start) / 60000)
     const h = Math.floor(mins / 60)
     const m = mins % 60
@@ -371,7 +399,7 @@ function activities(hasPlayer, timerActive, hasJobs) {
 function calendarLabel(url) {
     const m = /^https?:\/\/([^/]+)(\/.*)?$/.exec(url)
     if (!m)
-        return "Calendar"
+        return qsTr("Calendar")
     const google = /\/ical\/([^/]+)\//.exec(m[2] || "")
     return google ? decodeURIComponent(google[1]) : m[1]
 }
@@ -391,10 +419,10 @@ function idleGlance(o) {
         const start = new Date(ev.start)
         const mins = Math.ceil((start - o.now) / 60000)
         if (new Date(ev.end) > o.now && mins <= 30)
-            return { kind: "event", title: ev.title, detail: mins <= 0 ? "now" : "in " + mins + " min", link: ev.link || "" }
+            return { kind: "event", title: ev.title, detail: mins <= 0 ? qsTr("now") : qsTr("in %1 min").arg(mins), link: ev.link || "" }
     }
     if (o.show.battery && o.battery >= 0 && o.battery <= 15 && !o.charging)
-        return { kind: "batteryLow", title: o.battery + "%", detail: "plug in" }
+        return { kind: "batteryLow", title: o.battery + "%", detail: qsTr("plug in") }
     const low = lowDevice(o.devices)
     if (o.show.battery && low)
         return { kind: "deviceLow", title: low.name, detail: low.battery + "%", icon: low.icon || "bluetooth" }
@@ -415,8 +443,6 @@ function deviceLabel(description, portDescription) {
     return portDescription && description.endsWith(portDescription) ? portDescription : description
 }
 
-var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
 function dayStart(ms) {
     const d = new Date(ms)
     return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
@@ -424,39 +450,43 @@ function dayStart(ms) {
 
 function shortDate(ms) {
     const d = new Date(ms)
-    return d.getDate() + " " + MONTHS[d.getMonth()]
+    return d.getDate() + " " + Qt.locale().standaloneMonthName(d.getMonth(), 1)
 }
 
 // Clipboard row times: "now", "9 min", "2 h", then "Yesterday" or "20 Oct".
 function ago(ms, nowMs) {
     const mins = Math.floor((nowMs - ms) / 60000)
     if (mins < 1)
-        return "now"
+        return qsTr("now")
     if (mins < 60)
         return mins + " min"
     if (ms >= dayStart(nowMs))
         return Math.floor(mins / 60) + " h"
     if (ms >= dayStart(nowMs) - 86400000)
-        return "Yesterday"
+        return qsTr("Yesterday")
     return shortDate(ms)
 }
 
 function noteWhen(ms, nowMs, hour12) {
     if (ms >= dayStart(nowMs)) {
         const d = new Date(ms)
-        return "Today " + clockTime(d, hour12)
+        return qsTr("Today %1").arg(clockTime(d, hour12))
     }
-    return ms >= dayStart(nowMs) - 86400000 ? "Yesterday" : shortDate(ms)
+    return ms >= dayStart(nowMs) - 86400000 ? qsTr("Yesterday") : shortDate(ms)
 }
 
 function clipMeta(item, nowMs) {
-    const a = ago(item.time, nowMs)
-    const when = a === "now" ? "just now" : a.endsWith(" min") || a.endsWith(" h") ? a + " ago" : a
+    const age = nowMs - item.time
+    // Minutes and hours count back ("9 min ago"); older days are named.
+    const when = age < 60000 ? qsTr("just now")
+        : age < 3600000 || item.time >= dayStart(nowMs) ? qsTr("%1 ago").arg(ago(item.time, nowMs))
+        : ago(item.time, nowMs)
     if (item.kind === "image")
-        return "Image · " + item.width + " × " + item.height + " · " + when
+        return qsTr("Image · %1 × %2 · %3").arg(item.width).arg(item.height).arg(when)
     if (item.kind === "link")
-        return "Link · " + when
-    return "Text · " + item.text.length + " characters · " + when
+        return qsTr("Link · %1").arg(when)
+    return item.text.length === 1 ? qsTr("Text · 1 character · %1").arg(when)
+        : qsTr("Text · %1 characters · %2").arg(item.text.length).arg(when)
 }
 
 // The clipboard list: pinned first, then recent, each under a header; kind is "all", "text", "link" or "image".
@@ -468,25 +498,26 @@ function clipRows(items, query, kind) {
     const pinned = match.filter(it => it.pinned)
     const recent = match.filter(it => !it.pinned)
     if (pinned.length)
-        rows.push({ header: "Pinned" }, ...pinned)
+        rows.push({ header: qsTr("Pinned") }, ...pinned)
     if (recent.length)
-        rows.push({ header: "Recent" }, ...recent)
+        rows.push({ header: qsTr("Recent") }, ...recent)
     return rows
 }
 
 // The pill's size while it shows an alert.
 // The first-run tour, one card per step.
 var TOUR = [
-    { icon: "input-keyboard", title: "Open the panel", body: "Click the island, or press Meta+N from anywhere. Esc or Meta+N closes it." },
-    { icon: "input-touchpad", title: "Gestures on the pill", body: "Swipe sideways to switch turns; scroll for volume. Middle-click plays or pauses." },
-    { icon: "configure", title: "Quick menu and settings", body: "Right-click for timers, do not disturb or hiding. The gear in the panel opens Settings." }
+    { icon: "input-keyboard", title: QT_TR_NOOP("Open the panel"), body: QT_TR_NOOP("Click the island, or press Meta+N from anywhere. Esc or Meta+N closes it.") },
+    { icon: "input-touchpad", title: QT_TR_NOOP("Gestures on the pill"), body: QT_TR_NOOP("Swipe sideways to switch turns; scroll for volume. Middle-click plays or pauses.") },
+    { icon: "configure", title: QT_TR_NOOP("Quick menu and settings"), body: QT_TR_NOOP("Right-click for timers, do not disturb or hiding. The gear in the panel opens Settings.") }
 ]
 
 // What a Pomodoro phase change says: { title, body } for the notification.
 function pomodoroMessage(ended, next, minutes) {
     if (next === "work")
-        return { title: "Back to focus", body: minutes + " minutes of focus" }
-    return { title: ended === "work" ? "Time for a break" : "Break", body: (next === "longBreak" ? "A long break: " : "") + minutes + " minutes" }
+        return { title: qsTr("Back to focus"), body: qsTr("%1 minutes of focus").arg(minutes) }
+    return { title: ended === "work" ? qsTr("Time for a break") : qsTr("Break"),
+             body: next === "longBreak" ? qsTr("A long break: %1 minutes").arg(minutes) : qsTr("%1 minutes").arg(minutes) }
 }
 
 // A connected Bluetooth device at 15% or less (the emptiest), or null.
@@ -563,12 +594,12 @@ function themeColors(light, custom) {
 // Rows of the right-click menu on the pill. s: { dnd, hidden }.
 function pillMenu(s) {
     return [
-        s.dnd ? { key: "dnd-off", label: "Resume notifications", icon: "notifications" }
-              : { key: "dnd-hour", label: "Pause notifications for 1 hour", icon: "notifications-disabled" },
-        { key: "timers", label: "Timer", icon: "chronometer", minutes: [5, 10, 25] },
-        s.hidden ? { key: "show", label: "Show the island", icon: "view-visible" }
-                 : { key: "hide-hour", label: "Hide for 1 hour", icon: "view-hidden" },
-        { key: "settings", label: "Settings", icon: "configure" }
+        s.dnd ? { key: "dnd-off", label: qsTr("Resume notifications"), icon: "notifications" }
+              : { key: "dnd-hour", label: qsTr("Pause notifications for 1 hour"), icon: "notifications-disabled" },
+        { key: "timers", label: qsTr("Timer"), icon: "chronometer", minutes: [5, 10, 25] },
+        s.hidden ? { key: "show", label: qsTr("Show the island"), icon: "view-visible" }
+                 : { key: "hide-hour", label: qsTr("Hide for 1 hour"), icon: "view-hidden" },
+        { key: "settings", label: qsTr("Settings"), icon: "configure" }
     ]
 }
 
@@ -653,10 +684,10 @@ function parseLrc(text) {
 
 // Every lyrics source, best first, as listed in Settings; the first three are asked together.
 var lyricSources = [
-    { key: "betterlyrics", label: "BetterLyrics", note: "word by word" },
-    { key: "lrcred", label: "lrc.red", note: "word by word" },
-    { key: "qq", label: "QQ Music", note: "word by word, a big catalogue" },
-    { key: "lrclib", label: "LRCLIB", note: "line by line, the last choice" }
+    { key: "betterlyrics", label: "BetterLyrics", note: QT_TR_NOOP("word by word") },
+    { key: "lrcred", label: "lrc.red", note: QT_TR_NOOP("word by word") },
+    { key: "qq", label: "QQ Music", note: QT_TR_NOOP("word by word, a big catalogue") },
+    { key: "lrclib", label: "LRCLIB", note: QT_TR_NOOP("line by line, the last choice") }
 ]
 
 function wordLyricsQuery(artist, title, lengthUs) {
@@ -990,9 +1021,9 @@ function recordingApps(streams) {
 function privacyText(mic, camera) {
     const parts = []
     if (mic.length)
-        parts.push("Microphone: " + mic.join(", "))
+        parts.push(qsTr("Microphone: %1").arg(mic.join(", ")))
     if (camera.length)
-        parts.push("Camera: " + camera.join(", "))
+        parts.push(qsTr("Camera: %1").arg(camera.join(", ")))
     return parts.join(" · ")
 }
 
@@ -1018,15 +1049,25 @@ function lastSegment(s) {
     }
 }
 
+// Jobs name themselves in the desktop's language, so KDE's Spanish titles are listed too.
+var JOB_KINDS = {
+    "Downloading": "download", "Descargando": "download", "Copying": "copy", "Copiando": "copy",
+    "Moving": "move", "Moviendo": "move", "Extracting Files": "extract", "Extrayendo archivos": "extract"
+}
+
+function jobKind(title) {
+    return JOB_KINDS.hasOwnProperty(title) ? JOB_KINDS[title] : ""
+}
+
 // An extraction's destination is a folder, so it is named after its archive instead.
 function jobName(job) {
-    const first = job.title === "Extracting Files" ? [job.descriptionValue1, job.descriptionValue2] : [job.descriptionValue2, job.descriptionValue1]
-    return lastSegment(first[0]) || lastSegment(first[1]) || job.title || "File"
+    const first = jobKind(job.title) === "extract" ? [job.descriptionValue1, job.descriptionValue2] : [job.descriptionValue2, job.descriptionValue1]
+    return lastSegment(first[0]) || lastSegment(first[1]) || job.title || qsTr("File")
 }
 
 function jobVerb(job) {
     const folder = lastSegment(job.destUrl)
-    return job.title === "Copying" && folder ? "Copying to " + folder : job.title || ""
+    return jobKind(job.title) === "copy" && folder ? qsTr("Copying to %1").arg(folder) : job.title || ""
 }
 
 function jobTimeLeft(job) {
@@ -1050,20 +1091,37 @@ function jobsSummary(jobs, nowMs) {
     return { shown: shown, count: shown.length, percent: Math.round(percent) }
 }
 
-var JOB_DONE = { "Downloading": "Downloaded", "Copying": "Copied", "Moving": "Moved", "Extracting Files": "Extracted" }
-var JOB_FAIL = { "Downloading": "Download failed", "Copying": "Copy failed", "Moving": "Move failed", "Extracting Files": "Extraction failed" }
-
 function jobDoneTitle(job) {
-    return JOB_DONE[job.title] || job.title || ""
+    switch (jobKind(job.title)) {
+    case "download":
+        return qsTr("Downloaded")
+    case "copy":
+        return qsTr("Copied")
+    case "move":
+        return qsTr("Moved")
+    case "extract":
+        return qsTr("Extracted")
+    }
+    return job.title || ""
 }
 
 function jobFailTitle(job) {
-    return JOB_FAIL[job.title] || (job.title || "Job") + " failed"
+    switch (jobKind(job.title)) {
+    case "download":
+        return qsTr("Download failed")
+    case "copy":
+        return qsTr("Copy failed")
+    case "move":
+        return qsTr("Move failed")
+    case "extract":
+        return qsTr("Extraction failed")
+    }
+    return qsTr("%1 failed").arg(job.title || qsTr("Job"))
 }
 
 function formatSize(bytes) {
     if (bytes >= 1e9)
-        return (bytes / 1e9).toFixed(1) + " GB"
+        return decimal(bytes / 1e9, 1) + " GB"
     return bytes >= 1e6 ? Math.round(bytes / 1e6) + " MB" : Math.round(bytes / 1e3) + " KB"
 }
 
@@ -1071,16 +1129,16 @@ function formatSize(bytes) {
 function uptimeText(seconds) {
     const days = Math.floor(seconds / 86400)
     if (days >= 1)
-        return "On for " + days + (days === 1 ? " day" : " days")
+        return days === 1 ? qsTr("On for 1 day") : qsTr("On for %1 days").arg(days)
     const hours = Math.floor(seconds / 3600)
-    return hours >= 1 ? "On for " + hours + " h" : "On for " + Math.floor(seconds / 60) + " min"
+    return hours >= 1 ? qsTr("On for %1 h").arg(hours) : qsTr("On for %1 min").arg(Math.floor(seconds / 60))
 }
 
 // Transfer speed, "—" when unknown (negative).
 function rateText(bytesPerSecond) {
     if (bytesPerSecond < 0)
         return "—"
-    return bytesPerSecond >= 1e6 ? (bytesPerSecond / 1e6).toFixed(1) + " MB/s"
+    return bytesPerSecond >= 1e6 ? decimal(bytesPerSecond / 1e6, 1) + " MB/s"
         : Math.round(bytesPerSecond / 1e3) + " KB/s"
 }
 
@@ -1096,18 +1154,18 @@ function durationText(minutes) {
 function batteryLine(percent, charging, watts, minutes) {
     const parts = [percent + "%"]
     if (watts > 0)
-        parts.push(watts.toFixed(1) + " W")
+        parts.push(decimal(watts, 1) + " W")
     if (minutes >= 0)
-        parts.push(charging ? "full in " + durationText(minutes) : durationText(minutes) + " left")
+        parts.push(charging ? qsTr("full in %1").arg(durationText(minutes)) : qsTr("%1 left").arg(durationText(minutes)))
     else if (charging)
-        parts.push("plugged in")
+        parts.push(qsTr("plugged in"))
     return parts.join(" · ")
 }
 
 // Gigabytes as a number: whole when within 0.05 of a whole number or from 100, else one decimal.
 function gb(bytes) {
     const g = bytes / 1e9
-    return g < 99.95 && Math.abs(g - Math.round(g)) >= 0.05 ? g.toFixed(1) : String(Math.round(g))
+    return g < 99.95 && Math.abs(g - Math.round(g)) >= 0.05 ? decimal(g, 1) : String(Math.round(g))
 }
 
 // Notification history. Plasma's own parts count as System; anything without a desktop entry

@@ -15,7 +15,7 @@ void Notifier::timerDone(const QString &title, const QString &body)
         {QStringLiteral("sound-name"), QStringLiteral("alarm-clock-elapsed")},
         {QStringLiteral("desktop-entry"), QStringLiteral("dynamic-island")},
     };
-    msg << QStringLiteral("Dynamic Island") << 0u << QStringLiteral("chronometer") << title
+    msg << QStringLiteral("Dynamic Island") << 0u << QStringLiteral("chronometer") << (title.isEmpty() ? tr("Timer done") : title)
         << body << QStringList() << hints << -1;
     QDBusConnection::sessionBus().send(msg);
 }

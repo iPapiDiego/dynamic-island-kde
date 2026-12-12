@@ -139,11 +139,11 @@ QString SystemStats::appKey(const QString &cgroupText, const QString &exePath)
 QString SystemStats::desktopName(const QString &key)
 {
     if (key == QLatin1String("desktop:plasma-kwin_wayland.service"))
-        return QStringLiteral("Window manager");
+        return tr("Window manager");
     if (key == QLatin1String("desktop:plasma-plasmashell.service"))
-        return QStringLiteral("Plasma desktop");
+        return tr("Plasma desktop");
     if (key == QLatin1String("desktop:sound"))
-        return QStringLiteral("Sound");
+        return tr("Sound");
     QString unit = key.mid(8);
     if (unit.startsWith(QLatin1String("plasma-")))
         unit.remove(0, 7);

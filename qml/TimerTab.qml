@@ -40,9 +40,9 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: !tab.active ? "Drag the tape or scroll to set"
-                : tab.timer.paused ? "Paused"
-                : "Ends at " + L.clockTime(new Date(tab.timer.endMs), tab.hour12)
+            text: !tab.active ? qsTr("Drag the tape or scroll to set")
+                : tab.timer.paused ? qsTr("Paused")
+                : qsTr("Ends at %1").arg(L.clockTime(new Date(tab.timer.endMs), tab.hour12))
             color: palette.placeholderText
             font.pixelSize: 12
         }
@@ -72,7 +72,7 @@ Item {
                     required property int index
                     objectName: "preset-" + modelData
                     height: 30
-                    text: index === 7 ? modelData + " min" : String(modelData)
+                    text: index === 7 ? qsTr("%1 min").arg(modelData) : String(modelData)
                     selected: tab.setMinutes === modelData
                     onClicked: tab.setMinutes = modelData
                 }
@@ -80,15 +80,15 @@ Item {
             Item { width: 4; height: 1 }
             Pill {
                 objectName: "timerStart"
-                text: "Start"
+                text: qsTr("Start")
                 primary: true
                 onClicked: tab.timer.start(tab.setMinutes)
             }
             Pill {
                 objectName: "pomodoroStart"
                 height: 30
-                text: "Pomodoro"
-                toolTip: "25 minutes of focus, then a 5 minute break; every fourth break is 15 minutes"
+                text: qsTr("Pomodoro")
+                toolTip: qsTr("25 minutes of focus, then a 5 minute break; every fourth break is 15 minutes")
                 onClicked: tab.timer.startPomodoro()
             }
         }
@@ -98,7 +98,7 @@ Item {
             visible: tab.active && tab.timer.pomodoro === true
             anchors.horizontalCenter: parent.horizontalCenter
             bottomPadding: 10
-            text: !tab.timer.pomodoro ? "" : (tab.timer.phase === "work" ? "Focus" : tab.timer.phase === "longBreak" ? "Long break" : "Break") + " · round " + tab.timer.round
+            text: !tab.timer.pomodoro ? "" : qsTr("%1 · round %2").arg(tab.timer.phase === "work" ? qsTr("Focus") : tab.timer.phase === "longBreak" ? qsTr("Long break") : qsTr("Break")).arg(tab.timer.round)
             color: tab.timer.phase === "work" ? "#ff6b5a" : "#30d158"
             font.pixelSize: 13
             font.weight: Font.DemiBold
@@ -111,31 +111,31 @@ Item {
             Pill {
                 objectName: "timerReset"
                 iconName: "edit-undo"
-                toolTip: "Reset"
+                toolTip: qsTr("Reset")
                 onClicked: tab.timer.reset()
             }
             Pill {
                 objectName: "timerToggle"
                 primary: true
                 iconName: tab.timer.running ? "media-playback-pause" : "media-playback-start"
-                text: tab.timer.running ? "Pause" : "Resume"
+                text: tab.timer.running ? qsTr("Pause") : qsTr("Resume")
                 onClicked: tab.timer.running ? tab.timer.pause() : tab.timer.resume()
             }
             Pill {
                 objectName: "timerAdd1"
-                text: "+1 min"
+                text: qsTr("+1 min")
                 onClicked: tab.timer.addMinutes(1)
             }
             Pill {
                 objectName: "timerAdd5"
-                text: "+5 min"
+                text: qsTr("+5 min")
                 onClicked: tab.timer.addMinutes(5)
             }
             Pill {
                 objectName: "pomodoroSkip"
                 visible: tab.timer.pomodoro === true
-                text: "Skip"
-                toolTip: "End this phase and start the next"
+                text: qsTr("Skip")
+                toolTip: qsTr("End this phase and start the next")
                 onClicked: tab.timer.skipPhase()
             }
         }

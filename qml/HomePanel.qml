@@ -128,25 +128,25 @@ Item {
     // The tool picked from the ⋯ menu; it gets the tab slot after the divider.
     property string extraTool: "clipboard"
     readonly property var tools: [
-        { key: "clipboard", label: "Clipboard", icon: "edit-paste-symbolic" },
-        { key: "notes", label: "Notes", icon: "document-edit-symbolic" },
-        { key: "shelf", label: "Shelf", icon: "folder-download-symbolic" },
-        { key: "links", label: "Quick links", icon: "link-symbolic" },
-        { key: "color", label: "Colour picker", icon: "color-picker-symbolic" }
+        { key: "clipboard", label: qsTr("Clipboard"), icon: "edit-paste-symbolic" },
+        { key: "notes", label: qsTr("Notes"), icon: "document-edit-symbolic" },
+        { key: "shelf", label: qsTr("Shelf"), icon: "folder-download-symbolic" },
+        { key: "links", label: qsTr("Quick links"), icon: "link-symbolic" },
+        { key: "color", label: qsTr("Colour picker"), icon: "color-picker-symbolic" }
     ]
     readonly property var extra: tools.find(t => t.key === extraTool) || tools[0]
     property bool menuOpen: false
     readonly property var tabList: [
-        { key: "home", label: "Home", icon: "go-home" },
-        { key: "music", label: "Music", icon: "media-playback-start" },
-        { key: "timer", label: "Timer", icon: "chronometer" },
-        { key: "mixer", label: "Sound Mixer", icon: "view-media-equalizer" },
-        ...(history && history.settings.save ? [{ key: "notifications", label: "Notifications", icon: "notifications" }] : []),
+        { key: "home", label: qsTr("Home"), icon: "go-home" },
+        { key: "music", label: qsTr("Music"), icon: "media-playback-start" },
+        { key: "timer", label: qsTr("Timer"), icon: "chronometer" },
+        { key: "mixer", label: qsTr("Sound Mixer"), icon: "view-media-equalizer" },
+        ...(history && history.settings.save ? [{ key: "notifications", label: qsTr("Notifications"), icon: "notifications" }] : []),
         { divider: true },
-        { key: "todo", label: "To-Do", icon: "view-list-symbolic" },
-        { key: "system", label: "System", icon: "utilities-system-monitor-symbolic" },
+        { key: "todo", label: qsTr("To-Do"), icon: "view-list-symbolic" },
+        { key: "system", label: qsTr("System"), icon: "utilities-system-monitor-symbolic" },
         { key: extra.key, label: extra.label, icon: extra.icon, name: "extra" },
-        { key: "more", label: "More", icon: "overflow-menu" }
+        { key: "more", label: qsTr("More"), icon: "overflow-menu" }
     ]
     // The tabs the keyboard steps through, in order (the ⋯ menu isn't one).
     readonly property var tabKeys: tabList.filter(t => !t.divider && t.key !== "more").map(t => t.key)
@@ -229,7 +229,7 @@ Item {
             objectName: "panelDate"
             // Dropped when a wide open tab leaves no room beside the time.
             visible: panel.showDate && clockRow.gap >= (panel.showTime ? parent.children[0].implicitWidth + 8 : 0) + implicitWidth + 24
-            text: Qt.formatDate(panel.clock, "ddd d MMM")
+            text: panel.clock.toLocaleDateString(Qt.locale(), "ddd d MMM")
             color: palette.placeholderText
             font.pixelSize: 13
         }
@@ -507,7 +507,7 @@ Item {
                 onRemoveRequested: id => {
                     const taken = panel.clipboard.take(id)
                     if (taken.item)
-                        panel.offerUndo("Clipboard item deleted", () => panel.clipboard.restore(taken), () => panel.clipboard.discard(taken))
+                        panel.offerUndo(qsTr("Clipboard item deleted"), () => panel.clipboard.restore(taken), () => panel.clipboard.discard(taken))
                 }
                 onClearRequested: panel.clipboard.clear()
             }
@@ -554,7 +554,7 @@ Item {
                 newId: () => panel.notes.newId()
                 onDeleteRequested: (id, text) => {
                     panel.notes.write(id, "")
-                    panel.offerUndo("Note deleted", () => {
+                    panel.offerUndo(qsTr("Note deleted"), () => {
                         panel.notes.write(id, text)
                         if (notesTab.item)
                             notesTab.item.open(id)
@@ -614,7 +614,7 @@ Item {
                 removeItem: id => {
                     const removed = panel.todos.remove(id)
                     if (removed.item)
-                        panel.offerUndo("Task deleted", () => panel.todos.restore(removed))
+                        panel.offerUndo(qsTr("Task deleted"), () => panel.todos.restore(removed))
                 }
                 clearDone: () => panel.todos.clearDone()
             }
@@ -649,7 +649,7 @@ Item {
             Text {
                 objectName: "undoButton"
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Undo"
+                text: qsTr("Undo")
                 color: undoArea.containsMouse ? Qt.lighter(palette.accent, 1.2) : palette.accent
                 font.pixelSize: 12
                 font.weight: Font.DemiBold

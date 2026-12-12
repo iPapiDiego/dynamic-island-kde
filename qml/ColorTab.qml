@@ -45,7 +45,7 @@ Item {
                 width: parent.width - 40
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                text: "Pick any colour on your screen"
+                text: qsTr("Pick any colour on your screen")
                 color: palette.placeholderText
                 font.pixelSize: 13
             }
@@ -55,7 +55,7 @@ Item {
             width: 200
             primary: true
             iconName: "color-picker-symbolic"
-            text: "Pick a colour"
+            text: qsTr("Pick a colour")
             onClicked: tab.pickRequested()
         }
     }
@@ -107,7 +107,7 @@ Item {
                     Text {
                         visible: tab.copiedKey === modelData.key
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Copied"
+                        text: qsTr("Copied")
                         color: palette.accent
                         font.pixelSize: 12
                     }
@@ -135,7 +135,7 @@ Item {
 
         Text {
             visible: tab.colors.length > 0
-            text: "RECENT"
+            text: qsTr("RECENT")
             color: palette.placeholderText
             font.pixelSize: 12
             font.weight: Font.DemiBold

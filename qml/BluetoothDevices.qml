@@ -22,7 +22,7 @@ QQC.Popup {
     contentItem: Column {
         spacing: 8
         Text {
-            text: "BLUETOOTH DEVICES"
+            text: qsTr("BLUETOOTH DEVICES")
             color: palette.placeholderText
             font.pixelSize: 11
             font.weight: Font.DemiBold
@@ -31,7 +31,7 @@ QQC.Popup {
         Text {
             objectName: "btNone"
             visible: popup.devices.length === 0
-            text: "No devices connected"
+            text: qsTr("No devices connected")
             color: palette.placeholderText
             font.pixelSize: 12
         }

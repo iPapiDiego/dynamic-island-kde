@@ -35,7 +35,7 @@ Column {
             spacing: 2
             Text {
                 width: parent.width
-                text: card.player ? card.player.track : "Nothing playing"
+                text: card.player ? card.player.track : qsTr("Nothing playing")
                 color: card.player ? palette.windowText : palette.placeholderText
                 font.pixelSize: 14
                 font.weight: card.player ? Font.DemiBold : Font.Normal
