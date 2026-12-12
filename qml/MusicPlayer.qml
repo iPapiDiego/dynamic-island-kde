@@ -42,7 +42,8 @@ Item {
     // The cover, blurred and faded to black at the edges, so each song tints the panel.
     Item {
         anchors.fill: parent
-        visible: music.player !== null && glowSource.status === Image.Ready
+        // Its edges fade into the island's fill; on glass there is none to fade into, so no glow.
+        visible: music.player !== null && glowSource.status === Image.Ready && palette.shadow.a > 0
 
         Image {
             id: glowSource
@@ -78,7 +79,7 @@ Item {
                     focalY: centerY
                     centerRadius: music.width / 2
                     GradientStop { position: 0.1; color: "transparent" }
-                    GradientStop { position: 0.8; color: palette.window }
+                    GradientStop { position: 0.8; color: palette.shadow }
                 }
                 PathRectangle { width: music.width; height: music.width }
             }

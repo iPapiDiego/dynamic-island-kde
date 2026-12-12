@@ -57,7 +57,7 @@ Item {
         height: tape.height
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: palette.window }
+            GradientStop { position: 0; color: palette.shadow }
             GradientStop { position: 1; color: "transparent" }
         }
     }
@@ -68,7 +68,7 @@ Item {
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop { position: 0; color: "transparent" }
-            GradientStop { position: 1; color: palette.window }
+            GradientStop { position: 1; color: palette.shadow }
         }
     }
 

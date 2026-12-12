@@ -266,7 +266,7 @@ Item {
                     color: modelData.divider ? palette.button
                          : lit ? palette.button
                          : tabArea.containsMouse && !selected ? palette.alternateBase
-                         : Qt.rgba(palette.button.r, palette.button.g, palette.button.b, grow)
+                         : Qt.rgba(palette.button.r, palette.button.g, palette.button.b, palette.button.a * grow)
 
                     Row {
                         id: tabRow

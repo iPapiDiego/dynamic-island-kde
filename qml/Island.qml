@@ -31,6 +31,9 @@ Item {
     // Dark text on a custom colour counts as the light look (it gets the faint edge too).
     readonly property bool lightLook: customColor.a > 0 ? theme.light === true : lightTheme
     palette.window: theme.window
+    // What the edge fades blend into: the island's own fill, or nothing when it is see-through
+    // (a fade to solid black would show as a black block on the glass).
+    palette.shadow: translucent ? "transparent" : theme.window
     palette.windowText: theme.windowText
     palette.text: theme.text
     palette.placeholderText: theme.placeholderText
