@@ -564,7 +564,23 @@ function wantsDarkText(background) {
 
 // The island's colours for a theme, or built around a custom background colour: its surfaces are
 // shades of it, and its text is dark or light, whichever reads better on it.
-function themeColors(light, custom) {
+// glass: the island is see-through, so raised surfaces (chips, tabs, buttons) are light washes
+// over the blur instead of solid greys that would show as black or white blocks on it.
+function themeColors(light, custom, glass) {
+    const t = solidThemeColors(light, custom)
+    if (!glass)
+        return t
+    // Shade from the text colour: white on dark looks, black on light ones.
+    const ink = Qt.color(t.windowText)
+    const wash = ink.hslLightness > 0.5 ? a => Qt.rgba(1, 1, 1, a) : a => Qt.rgba(0, 0, 0, a * 0.7)
+    t.base = wash(0.08)
+    t.alternateBase = wash(0.11)
+    t.button = wash(0.16)
+    t.dark = wash(0.22)
+    return t
+}
+
+function solidThemeColors(light, custom) {
     if (custom) {
         const bg = Qt.color(custom)
         const dark = wantsDarkText(bg)

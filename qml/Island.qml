@@ -27,7 +27,7 @@ Item {
     property real fillOpacity: 1
     property bool blurBehind: false
     readonly property bool translucent: fillOpacity < 0.999
-    readonly property var theme: L.themeColors(lightTheme, customColor.a > 0 ? customColor : "")
+    readonly property var theme: L.themeColors(lightTheme, customColor.a > 0 ? customColor : "", translucent)
     // Dark text on a custom colour counts as the light look (it gets the faint edge too).
     readonly property bool lightLook: customColor.a > 0 ? theme.light === true : lightTheme
     palette.window: theme.window
