@@ -444,27 +444,25 @@ private Q_SLOTS:
 
     void testUpdatesParse()
     {
-        QCOMPARE(UpdatesWatcher::parse(0, "linux 6.1-1 -> 6.2-1\nfoo 1-1 -> 1-2\n"), 2);
-        QCOMPARE(UpdatesWatcher::parse(2, ""), 0);
+        QCOMPARE(UpdatesWatcher::parse(100, "Upgrades\nkernel.x86_64  6.2-1.fc45  updates\nfoo.noarch  1:1-2.fc45  updates\n"), 2);
+        QCOMPARE(UpdatesWatcher::parse(0, ""), 0);
         QCOMPARE(UpdatesWatcher::parse(1, "boom"), -1);
     }
 
     void testUpdatesList()
     {
-        const QVariantList list = UpdatesWatcher::parseList("linux 6.1-1 -> 6.2-1\n  foo  1-1  ->  1-2 \nnot a package line\n\n");
+        const QVariantList list = UpdatesWatcher::parseList("Upgrades\nkernel-core.x86_64   6.2-1.fc45   updates\n  ark-libs.x86_64  26.12.0-1.fc45  updates \nObsoleting packages\n\n");
         QCOMPARE(list.size(), 2);
-        QCOMPARE(list.at(0).toMap().value(QStringLiteral("name")).toString(), QStringLiteral("linux"));
-        QCOMPARE(list.at(0).toMap().value(QStringLiteral("from")).toString(), QStringLiteral("6.1-1"));
-        QCOMPARE(list.at(0).toMap().value(QStringLiteral("to")).toString(), QStringLiteral("6.2-1"));
-        QCOMPARE(list.at(1).toMap().value(QStringLiteral("name")).toString(), QStringLiteral("foo"));
+        QCOMPARE(list.at(0).toMap().value(QStringLiteral("name")).toString(), QStringLiteral("kernel-core"));
+        QCOMPARE(list.at(0).toMap().value(QStringLiteral("from")).toString(), QString());
+        QCOMPARE(list.at(0).toMap().value(QStringLiteral("to")).toString(), QStringLiteral("6.2-1.fc45"));
+        QCOMPARE(list.at(1).toMap().value(QStringLiteral("name")).toString(), QStringLiteral("ark-libs"));
         QVERIFY(UpdatesWatcher::parseList("").isEmpty());
     }
 
     void testUpgradeCommand()
     {
-        QCOMPARE(UpdatesWatcher::upgradeCommand(true, true), QStringList({QStringLiteral("paru"), QStringLiteral("-Syu")}));
-        QCOMPARE(UpdatesWatcher::upgradeCommand(false, true), QStringList({QStringLiteral("yay"), QStringLiteral("-Syu")}));
-        QCOMPARE(UpdatesWatcher::upgradeCommand(false, false), QStringList({QStringLiteral("sudo"), QStringLiteral("pacman"), QStringLiteral("-Syu")}));
+        QCOMPARE(UpdatesWatcher::upgradeCommand(), QStringList({QStringLiteral("sudo"), QStringLiteral("dnf"), QStringLiteral("upgrade")}));
     }
 };
 

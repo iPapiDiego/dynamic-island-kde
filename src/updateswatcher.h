@@ -22,12 +22,12 @@ class UpdatesWatcher : public QObject
 public:
     explicit UpdatesWatcher(QObject *parent = nullptr);
 
-    // checkupdates exits 0 with one line per update, 2 with none, anything else is an error.
+    // dnf check-upgrade exits 100 with one line per update, 0 with none, anything else is an error.
     static int parse(int exitCode, const QByteArray &out);
-    // "name old -> new" lines into {name, from, to}.
+    // dnf5 "name.arch  version  repo" lines into {name, from, to}; from stays "" (dnf doesn't print it).
     static QVariantList parseList(const QByteArray &out);
-    // The command that upgrades everything: an AUR helper if there is one, else pacman.
-    static QStringList upgradeCommand(bool hasParu, bool hasYay);
+    // The command that upgrades everything.
+    static QStringList upgradeCommand();
 
     bool enabled() const { return m_timer.isActive(); }
     void setEnabled(bool on);

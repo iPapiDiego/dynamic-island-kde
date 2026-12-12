@@ -304,37 +304,6 @@ Item {
     }
 
     Row {
-        objectName: "quakeAlert"
-        visible: view.a.kind === "quake"
-        anchors.centerIn: parent
-        spacing: 8
-        Kirigami.Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 16
-            height: 16
-            source: "dialog-warning"
-            color: "#ff453a"
-            isMask: true
-        }
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "M" + Number(view.a.magnitude || 0).toFixed(1) + " earthquake"
-            color: palette.windowText
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
-        }
-        Text {
-            objectName: "quakeAlertWhere"
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, 120)
-            text: (view.a.km || 0) + " km · " + (view.a.place || "")
-            color: palette.placeholderText
-            font.pixelSize: 12
-            elide: Text.ElideRight
-        }
-    }
-
-    Row {
         objectName: "vpnAlert"
         visible: view.a.kind === "vpn"
         anchors.centerIn: parent
@@ -442,37 +411,6 @@ Item {
             text: "Click to see why"
             color: palette.placeholderText
             font.pixelSize: 12
-        }
-    }
-
-    Row {
-        objectName: "prayerAlert"
-        visible: view.a.kind === "prayer" || view.a.kind === "prayerSoon"
-        anchors.centerIn: parent
-        spacing: 8
-        Kirigami.Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 16
-            height: 16
-            source: "qrc:/data/prayer.svg"
-            color: palette.accent
-            isMask: true
-        }
-        Text {
-            objectName: "prayerAlertName"
-            anchors.verticalCenter: parent.verticalCenter
-            text: view.a.name || ""
-            color: palette.windowText
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
-        }
-        Text {
-            objectName: "prayerAlertTime"
-            anchors.verticalCenter: parent.verticalCenter
-            text: view.a.time || ""
-            color: palette.placeholderText
-            font.pixelSize: 12
-            font.features: { "tnum": 1 }
         }
     }
 

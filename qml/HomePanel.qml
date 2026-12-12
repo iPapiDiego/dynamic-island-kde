@@ -44,7 +44,6 @@ Item {
     property var timer: null
     property var weather: null
     property var calendar: null
-    property var prayers: null
     property bool hour12: false
     property string tab: "home"
     // Esc closes the panel. A focused search box handles its own Esc first.
@@ -452,13 +451,6 @@ Item {
                         timer: panel.timer
                         hour12: panel.hour12
                     }
-                }
-                PrayerCard {
-                    objectName: "prayerLine"
-                    width: 200
-                    prayers: panel.prayers
-                    now: panel.now
-                    hour12: panel.hour12
                 }
             }
         }

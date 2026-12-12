@@ -1219,29 +1219,6 @@ Item {
             compare(island.open, false)
         }
 
-        function test_home_prayer_line() {
-            const { island } = make(null)
-            const at = (h, m) => new Date(2026, 0, 15, h, m).getTime()
-            const today = [{ key: "subuh", name: "Subuh", ms: at(4, 28) }, { key: "dzuhur", name: "Dzuhur", ms: at(12, 6) },
-                           { key: "ashar", name: "Ashar", ms: at(15, 30) }, { key: "maghrib", name: "Maghrib", ms: at(18, 19) },
-                           { key: "isya", name: "Isya", ms: at(19, 33) }]
-            island.now = () => new Date(2026, 0, 15, 15, 18)
-            island.prayers = { day: n => n === 0 ? today : [], next: nowMs => today.find(p => p.ms > nowMs) || null }
-            island.open = true
-            tryCompare(island, "height", island.size.h)
-            const line = findChild(island, "prayerLine")
-            tryCompare(line, "visible", true)
-            compare(line.times.map(p => p.name + " " + p.time), ["Subuh 04:28", "Dzuhur 12:06", "Ashar 15:30", "Maghrib 18:19", "Isya 19:33"])
-            compare(line.nextKey, "ashar")
-            // Under the timer, right of Up next.
-            const up = findChild(island, "upNext")
-            verify(line.mapToItem(island, 0, 0).x >= up.mapToItem(island, up.width, 0).x)
-            island.prayers = { day: n => [], next: nowMs => null }
-            tryCompare(findChild(island, "prayerNoPlace"), "visible", true)
-            island.prayers = null
-            tryCompare(findChild(island, "prayerLine"), "visible", false)
-        }
-
         function test_peek_shows_current_activity() {
             const { island, timer } = make(null, true)
             mouseMove(island, 10, 10)
@@ -1579,7 +1556,7 @@ Item {
             compare(island.alert, null)
         }
 
-        function test_event_quake_vpn_alerts() {
+        function test_event_vpn_alerts() {
             const { island } = make(null)
             let opened = ""
             island.linkRequested.connect(u => opened = u)
@@ -1588,8 +1565,6 @@ Item {
             verify(findChild(island, "eventAlert").width < island.width - 20, "event fits: " + findChild(island, "eventAlert").width)
             mouseClick(island)
             compare(opened, "https://meet.google.com/x")
-            island.showAlert({ kind: "quake", magnitude: 5.2, km: 80, place: "Lebak", link: "https://bmkg" }, 3000)
-            verify(findChild(island, "quakeAlert").width < island.width - 20, "quake fits: " + findChild(island, "quakeAlert").width)
             island.showAlert({ kind: "memory", value: 93 }, 3000)
             verify(findChild(island, "memoryAlert").width < island.width - 20, "memory fits: " + findChild(island, "memoryAlert").width)
             island.showAlert({ kind: "vpn", name: "sonar-dataOps_ali_sonar-data-Ops", on: false }, 3000)
@@ -1686,26 +1661,6 @@ Item {
             compare(opened, "file:///home/alnyz/Downloads")
             compare(island.mode, "idle")
             compare(island.open, false)
-        }
-
-        function test_prayer_alert_click_closes_it() {
-            const { island } = make(null)
-            island.showAlert({ kind: "prayer", name: "Maghrib", time: "17:58" }, 5000)
-            const row = findChild(island, "prayerAlert")
-            tryCompare(row, "visible", true)
-            compare(findChild(island, "prayerAlertName").text, "Maghrib")
-            compare(findChild(island, "prayerAlertTime").text, "17:58")
-            mouseClick(island, island.width / 2, 10)
-            compare(island.alert, null)
-            compare(island.open, false)
-        }
-
-        function test_prayer_reminder_alert() {
-            const { island } = make(null)
-            island.showAlert({ kind: "prayerSoon", name: "Dzuhur", time: "in 25 min" }, 5000)
-            tryCompare(findChild(island, "prayerAlert"), "visible", true)
-            compare(findChild(island, "prayerAlertName").text, "Dzuhur")
-            compare(findChild(island, "prayerAlertTime").text, "in 25 min")
         }
 
         function test_device_alert() {

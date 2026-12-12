@@ -70,7 +70,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width * 0.5
                 horizontalAlignment: Text.AlignRight
-                text: modelData.from + "  →  " + modelData.to
+                text: (modelData.from ? modelData.from + "  →  " : "") + modelData.to
                 color: palette.placeholderText
                 font.pixelSize: 12
                 font.features: { "tnum": 1 }

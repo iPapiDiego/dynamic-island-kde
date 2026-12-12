@@ -9,10 +9,10 @@ UpdatesWatcher::UpdatesWatcher(QObject *parent)
     m_timer.setInterval(30 * 60 * 1000);
     connect(&m_timer, &QTimer::timeout, this, &UpdatesWatcher::check);
 
-    // Watch local pacman database for package changes (installs, upgrades, removals)
+    // Watch the rpm database for package changes (installs, upgrades, removals)
     auto *watcher = new QFileSystemWatcher(this);
-    watcher->addPath(QStringLiteral("/var/lib/pacman/local"));
-    // Only while the count is wanted: otherwise every install would run checkupdates for nothing.
+    watcher->addPath(QStringLiteral("/usr/lib/sysimage/rpm"));
+    // Only while the count is wanted: otherwise every install would run dnf check-upgrade for nothing.
     // An upgrade changes it once per package, so wait until it has been quiet for a few seconds.
     m_settle.setSingleShot(true);
     m_settle.setInterval(5000);
@@ -24,7 +24,7 @@ UpdatesWatcher::UpdatesWatcher(QObject *parent)
 
     connect(&m_proc, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
         const QByteArray out = m_proc.readAllStandardOutput();
-        m_packages = status == QProcess::NormalExit && code == 0 ? parseList(out) : QVariantList();
+        m_packages = status == QProcess::NormalExit && code == 100 ? parseList(out) : QVariantList();
         const int n = status == QProcess::NormalExit ? parse(code, out) : -1;
         if (n == m_count)
             Q_EMIT countChanged(); // the list may have changed with the same count
@@ -61,7 +61,7 @@ void UpdatesWatcher::setEnabled(bool on)
 void UpdatesWatcher::check()
 {
     if (m_proc.state() == QProcess::NotRunning)
-        m_proc.start(QStringLiteral("checkupdates"), {});
+        m_proc.start(QStringLiteral("dnf"), {QStringLiteral("check-upgrade"), QStringLiteral("-q")});
     else
         m_again = true;
 }
@@ -76,11 +76,11 @@ void UpdatesWatcher::setCount(int n)
 
 int UpdatesWatcher::parse(int exitCode, const QByteArray &out)
 {
-    if (exitCode == 2)
+    if (exitCode == 0)
         return 0;
-    if (exitCode != 0)
+    if (exitCode != 100)
         return -1;
-    return out.trimmed().isEmpty() ? 0 : out.trimmed().split('\n').size();
+    return parseList(out).size();
 }
 
 QVariantList UpdatesWatcher::parseList(const QByteArray &out)
@@ -88,29 +88,26 @@ QVariantList UpdatesWatcher::parseList(const QByteArray &out)
     QVariantList list;
     for (const QByteArray &raw : out.split('\n')) {
         const QList<QByteArray> parts = raw.simplified().split(' ');
-        // name old -> new
-        if (parts.size() < 4 || parts.at(2) != "->")
+        // name.arch version repo; headers ("Upgrades", "Obsoleting packages") have one word.
+        if (parts.size() != 3)
             continue;
-        list.append(QVariantMap{{QStringLiteral("name"), QString::fromUtf8(parts.at(0))},
-                                {QStringLiteral("from"), QString::fromUtf8(parts.at(1))},
-                                {QStringLiteral("to"), QString::fromUtf8(parts.at(3))}});
+        const QByteArray &pkg = parts.at(0);
+        const qsizetype dot = pkg.lastIndexOf('.');
+        list.append(QVariantMap{{QStringLiteral("name"), QString::fromUtf8(dot > 0 ? pkg.left(dot) : pkg)},
+                                {QStringLiteral("from"), QString()},
+                                {QStringLiteral("to"), QString::fromUtf8(parts.at(1))}});
     }
     return list;
 }
 
-QStringList UpdatesWatcher::upgradeCommand(bool hasParu, bool hasYay)
+QStringList UpdatesWatcher::upgradeCommand()
 {
-    if (hasParu)
-        return {QStringLiteral("paru"), QStringLiteral("-Syu")};
-    if (hasYay)
-        return {QStringLiteral("yay"), QStringLiteral("-Syu")};
-    return {QStringLiteral("sudo"), QStringLiteral("pacman"), QStringLiteral("-Syu")};
+    return {QStringLiteral("sudo"), QStringLiteral("dnf"), QStringLiteral("upgrade")};
 }
 
 void UpdatesWatcher::upgrade()
 {
-    const QStringList cmd = upgradeCommand(!QStandardPaths::findExecutable(QStringLiteral("paru")).isEmpty(),
-                                           !QStandardPaths::findExecutable(QStringLiteral("yay")).isEmpty());
+    const QStringList cmd = upgradeCommand();
     // --hold keeps the window open to read the result.
     QProcess::startDetached(QStringLiteral("konsole"), QStringList{QStringLiteral("--hold"), QStringLiteral("-e")} + cmd);
 }
