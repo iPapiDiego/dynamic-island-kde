@@ -210,7 +210,7 @@ Window {
 
     // Plasma's own box and popups go away while the island shows the same thing.
     readonly property bool islandLevels: prefs.show.levels
-    readonly property bool islandNotifications: prefs.show.notifications
+    readonly property bool islandNotifications: prefs.show.notifications && notificationWatcher.active
     onIslandLevelsChanged: PlasmaSettings.setOsdEnabled(!islandLevels)
     onIslandNotificationsChanged: PlasmaSettings.setPopupsEnabled(!islandNotifications)
 

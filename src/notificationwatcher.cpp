@@ -107,6 +107,7 @@ NotificationWatcher::NotificationWatcher(QObject *parent)
     dbus_connection_get_unix_fd(m_conn, &fd);
     m_notifier = new QSocketNotifier(fd, QSocketNotifier::Read, this);
     connect(m_notifier, &QSocketNotifier::activated, this, &NotificationWatcher::dispatch);
+    m_active = true;
     dispatch();
 }
 
@@ -122,6 +123,10 @@ void NotificationWatcher::dispatch()
 {
     if (!dbus_connection_read_write(m_conn, 0)) {
         m_notifier->setEnabled(false);
+        if (m_active) {
+            m_active = false;
+            Q_EMIT activeChanged();
+        }
         return;
     }
     while (dbus_connection_dispatch(m_conn) == DBUS_DISPATCH_DATA_REMAINS) {

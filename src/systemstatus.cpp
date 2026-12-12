@@ -150,6 +150,14 @@ void SystemStatus::run(const QString &program, const QStringList &args, std::fun
             done(QString::fromUtf8(proc->readAllStandardOutput()));
         proc->deleteLater();
     });
+    // A missing program sends no finished().
+    connect(proc, &QProcess::errorOccurred, this, [proc, done](QProcess::ProcessError e) {
+        if (e != QProcess::FailedToStart)
+            return;
+        if (done)
+            done({});
+        proc->deleteLater();
+    });
     proc->start(program, args);
 }
 

@@ -4,6 +4,11 @@ project(dynamic-island LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Without this an unset type builds with no optimisation at all.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick QuickTest DBus Network Widgets ShaderTools Concurrent)
 find_package(KF6CalendarCore REQUIRED)
 find_package(KF6GuiAddons REQUIRED)
@@ -31,10 +36,14 @@ include(GNUInstallDirs)
 install(TARGETS dynamic-island)
 
 enable_testing()
-find_program(QMLTESTRUNNER qmltestrunner HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib/qt6/bin REQUIRED)
+find_program(QMLTESTRUNNER qmltestrunner HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib64/qt6/bin /usr/lib/qt6/bin REQUIRED)
 add_test(NAME qml COMMAND ${QMLTESTRUNNER} -input ${CMAKE_SOURCE_DIR}/tests -import ${CMAKE_BINARY_DIR})
 # Hidden window: the tests simulate the mouse, and a visible one pops up on screen and catches the real pointer.
 set_tests_properties(qml PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+
+# Runs the built island on a private bus and a throwaway HOME.
+add_test(NAME lifecycle COMMAND ${CMAKE_SOURCE_DIR}/tests/lifecycle.sh $<TARGET_FILE:dynamic-island>)
+set_tests_properties(lifecycle PROPERTIES TIMEOUT 90)
 
 configure_file(data/dynamic-island.desktop.in dynamic-island.desktop @ONLY)
 install(FILES ${CMAKE_BINARY_DIR}/dynamic-island.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

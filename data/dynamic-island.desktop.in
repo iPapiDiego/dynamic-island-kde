@@ -2,8 +2,11 @@
 Type=Application
 Name=Dynamic Island
 Comment=Music, alerts and quick tools in a notch at the top of the screen
+Comment[es]=Música, avisos y herramientas rápidas en una muesca en lo alto de la pantalla
 Exec=@CMAKE_INSTALL_FULL_BINDIR@/dynamic-island
 Icon=media-playback-start
 Terminal=false
+StartupNotify=false
+Categories=Utility;
 X-KDE-autostart-after=panel
 X-KDE-DBUS-Restricted-Interfaces=org.kde.kwin.ColorPicker

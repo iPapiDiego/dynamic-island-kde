@@ -53,6 +53,13 @@ DBusMessage *ownerChanged(const char *name, const char *newOwner)
     dbus_message_append_args(m, DBUS_TYPE_STRING, &name, DBUS_TYPE_STRING, &name, DBUS_TYPE_STRING, &newOwner, DBUS_TYPE_INVALID);
     return m;
 }
+
+void writeFile(const QString &path, const QByteArray &content)
+{
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write(content);
+}
 }
 
 class TestWatchers : public QObject
@@ -323,10 +330,8 @@ private Q_SLOTS:
     void testPlasmaSettings()
     {
         QTemporaryDir dir;
-        QFile rc(dir.filePath(QStringLiteral("plasmanotifyrc")));
-        QVERIFY(rc.open(QIODevice::WriteOnly));
-        rc.write("[Applications][discord]\nSeen=true\n\n[Applications][brave-browser]\nSeen=true\n");
-        rc.close();
+        writeFile(dir.filePath(QStringLiteral("plasmanotifyrc")),
+                  "[Applications][discord]\nSeen=true\n\n[Applications][brave-browser]\nSeen=true\n\n[Applications][vlc]\nShowPopups=false\n");
         PlasmaSettings s(dir.path());
 
         s.setOsdEnabled(false);
@@ -338,10 +343,43 @@ private Q_SLOTS:
         QCOMPARE(s.popupsEnabled(QStringLiteral("discord")), false);
         QCOMPARE(s.popupsEnabled(QStringLiteral("brave-browser")), false);
         s.hidePopupsFor(QStringLiteral("org.telegram.desktop"));
+        s.hidePopupsFor(QStringLiteral("vlc"));
         QCOMPARE(s.popupsEnabled(QStringLiteral("org.telegram.desktop")), false);
+        // Every start silences again; what it silenced before must not be forgotten.
+        s.setPopupsEnabled(false);
+
+        // The next run of the island gives back only what the island took.
+        PlasmaSettings later(dir.path());
+        later.setPopupsEnabled(true);
+        QCOMPARE(later.popupsEnabled(QStringLiteral("discord")), true);
+        QCOMPARE(later.popupsEnabled(QStringLiteral("brave-browser")), true);
+        QCOMPARE(later.popupsEnabled(QStringLiteral("org.telegram.desktop")), true);
+        QCOMPARE(later.popupsEnabled(QStringLiteral("vlc")), false);
+    }
+
+    // Versions before the list silenced every app and kept no record: an island that has run before
+    // (tourSeen) takes those as its own, once.
+    void plasmaPopupsSilencedByAnOlderVersion()
+    {
+        QTemporaryDir dir;
+        writeFile(dir.filePath(QStringLiteral("plasmanotifyrc")), "[Applications][discord]\nShowPopups=false\n");
+        writeFile(dir.filePath(QStringLiteral("dynamic-island.conf")), "[behaviour]\ntourSeen=true\n");
+        PlasmaSettings s(dir.path());
+        s.setPopupsEnabled(false);
         s.setPopupsEnabled(true);
         QCOMPARE(s.popupsEnabled(QStringLiteral("discord")), true);
-        QCOMPARE(s.popupsEnabled(QStringLiteral("org.telegram.desktop")), true);
+
+        // With the list in place, a switch the user turns off later is theirs.
+        writeFile(dir.filePath(QStringLiteral("plasmanotifyrc")), "[Applications][discord]\nShowPopups=false\n");
+        s.setPopupsEnabled(false);
+        s.setPopupsEnabled(true);
+        QCOMPARE(s.popupsEnabled(QStringLiteral("discord")), false);
+    }
+
+    void notificationWatcherSaysWhetherItMonitors()
+    {
+        NotificationWatcher watcher;
+        QVERIFY(watcher.property("active").toBool());
     }
 
     void testJobReadProps()

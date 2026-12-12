@@ -1,5 +1,6 @@
 #include "systemstatus.h"
 
+#include <QProcess>
 #include <QTest>
 
 class TestSystemStatus : public QObject
@@ -105,6 +106,26 @@ private Q_SLOTS:
         QCOMPARE(SystemStatus::dndUntilActive(QStringLiteral("2026-10-23T16:00:00"), now), true);
         QCOMPARE(SystemStatus::dndUntilActive(QStringLiteral("2026-10-23T14:00:00"), now), false);
         QCOMPARE(SystemStatus::dndUntilActive(QString(), now), false);
+    }
+
+    // QProcess sends no finished() for a program that is missing: the caller still needs its answer.
+    void testRunAnswersWhenTheProgramCannotStart()
+    {
+        SystemStatus status;
+        const QString program = QStringLiteral("/nonexistent/program");
+        int calls = 0;
+        QString answer = QStringLiteral("unset");
+        status.run(program, {}, [&](const QString &out) {
+            ++calls;
+            answer = out;
+        });
+        QTRY_COMPARE_WITH_TIMEOUT(calls, 1, 2000);
+        QVERIFY(answer.isEmpty());
+        const auto left = [&] {
+            const auto processes = status.findChildren<QProcess *>();
+            return std::count_if(processes.begin(), processes.end(), [&](QProcess *p) { return p->program() == program; });
+        };
+        QTRY_COMPARE_WITH_TIMEOUT(left(), 0, 2000);
     }
 };
 

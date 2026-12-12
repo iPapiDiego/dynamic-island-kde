@@ -17,9 +17,14 @@ class NotificationWatcher : public QObject
     Q_OBJECT
     QML_ELEMENT
 
+    // Whether notifications are being seen. When not, Plasma's popups must stay.
+    Q_PROPERTY(bool active READ active NOTIFY activeChanged)
+
 public:
     explicit NotificationWatcher(QObject *parent = nullptr);
     ~NotificationWatcher() override;
+
+    bool active() const { return m_active; }
 
     // {app, desktopEntry, icon, title, body}; empty when there's nothing worth showing.
     static QVariantMap describe(const QString &appName, const QString &appIcon, const QString &summary, const QString &body, const QVariantMap &hints);
@@ -35,6 +40,7 @@ Q_SIGNALS:
     // describe()'s map plus replaces, the Notify replaces_id (0 for a new notification). With actions it
     // also has serverId (Plasma's id for it), buttons and hasDefault.
     void notified(const QVariantMap &notification);
+    void activeChanged();
 
 private:
     friend class TestWatchers;
@@ -47,4 +53,5 @@ private:
 
     DBusConnection *m_conn = nullptr;
     QSocketNotifier *m_notifier = nullptr;
+    bool m_active = false;
 };

@@ -105,6 +105,7 @@ private Q_SLOTS:
     void onBrightnessChanged(const QString &display, int value, const QString &sourceClient, const QString &sourceContext);
 
 private:
+    friend class TestSystemStatus;
     void run(const QString &program, const QStringList &args, std::function<void(const QString &)> done = {});
     void readBattery();
     void readDnd();
