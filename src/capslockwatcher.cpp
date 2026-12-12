@@ -1,9 +1,22 @@
 #include "capslockwatcher.h"
 
+#include <QTimer>
+
+namespace
+{
+// Long enough for the compositor to report what is already locked.
+constexpr int kSettleMs = 500;
+}
+
 CapsLockWatcher::CapsLockWatcher(QObject *parent)
     : QObject(parent)
 {
     connect(&m_keys, &KModifierKeyInfo::keyLocked, this, &CapsLockWatcher::keyLocked);
+    // Known already if the backend answered at once; otherwise it reports it from the event loop, so
+    // the wait is counted from when that runs.
+    m_capsLocked = m_keys.isKeyLocked(Qt::Key_CapsLock);
+    m_numLocked = m_keys.isKeyLocked(Qt::Key_NumLock);
+    QTimer::singleShot(0, this, [this] { QTimer::singleShot(kSettleMs, this, [this] { m_settling = false; }); });
 }
 
 void CapsLockWatcher::setEnabled(bool on)
@@ -40,6 +53,8 @@ void CapsLockWatcher::keyLocked(Qt::Key key, bool locked)
         return;
     const bool caps = m_on, num = m_num;
     show(m_capsLocked, m_numLocked);
+    if (m_settling)
+        return;
     if (m_on != caps)
         Q_EMIT capsLockPressed();
     if (m_num != num)

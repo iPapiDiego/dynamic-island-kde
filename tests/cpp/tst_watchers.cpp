@@ -461,6 +461,7 @@ private Q_SLOTS:
         CapsLockWatcher watcher;
         QSignalSpy caps(&watcher, &CapsLockWatcher::capsLockPressed);
         QSignalSpy num(&watcher, &CapsLockWatcher::numLockPressed);
+        QTest::qWait(700);
         // The keyboard's state arrives whether or not the alerts are on.
         Q_EMIT watcher.m_keys.keyLocked(Qt::Key_NumLock, true);
         QCOMPARE(watcher.numLock(), false);
@@ -481,6 +482,22 @@ private Q_SLOTS:
         Q_EMIT watcher.m_keys.keyLocked(Qt::Key_CapsLock, true);
         QCOMPARE(caps.count(), 1);
         QCOMPARE(watcher.on(), true);
+    }
+
+    // A key already locked when the island starts is reported a moment later: that is not a press.
+    void testLockStateAtStartupIsNotAKeyPress()
+    {
+        CapsLockWatcher watcher;
+        watcher.setEnabled(true);
+        QSignalSpy caps(&watcher, &CapsLockWatcher::capsLockPressed);
+        Q_EMIT watcher.m_keys.keyLocked(Qt::Key_CapsLock, true);
+        QCOMPARE(watcher.on(), true);
+        QCOMPARE(caps.count(), 0);
+        // From then on it is: the first one switches it off.
+        QTest::qWait(700);
+        Q_EMIT watcher.m_keys.keyLocked(Qt::Key_CapsLock, false);
+        QCOMPARE(watcher.on(), false);
+        QCOMPARE(caps.count(), 1);
     }
 
     void testCameraWatchesDeviceEvents()

@@ -26,8 +26,8 @@ Q_SIGNALS:
     void enabledChanged();
     void onChanged();
     void numLockChanged();
-    // A key was pressed, unlike the changes above, which also follow enabled being switched.
-    // The state at startup arrives as a change too; Main.qml ignores alerts for the first seconds.
+    // A key was pressed, unlike the changes above, which also follow enabled being switched
+    // and the state found at startup.
     void capsLockPressed();
     void numLockPressed();
 
@@ -38,6 +38,8 @@ private:
 
     KModifierKeyInfo m_keys;
     // The keyboard's state, followed whether or not the alerts are on.
+    // Until then a report is the state found at startup.
+    bool m_settling = true;
     bool m_capsLocked = false;
     bool m_numLocked = false;
     bool m_enabled = false;
