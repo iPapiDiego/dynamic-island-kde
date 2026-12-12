@@ -54,9 +54,10 @@ Item {
     }
 
     CoverArt {
+        objectName: "flyerArt"
         anchors.fill: parent
         radius: Math.round(width * 0.2)
-        source: flyer.island && flyer.island.player ? flyer.island.artUrl : ""
+        source: flyer.visible && flyer.island && flyer.island.player ? flyer.island.artUrl : ""
         fallbackIcon: flyer.island && flyer.island.player ? flyer.island.player.iconName || flyer.island.player.desktopEntry || "" : ""
     }
     NumberAnimation on progress {

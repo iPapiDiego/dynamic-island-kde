@@ -57,6 +57,7 @@ QtObject {
     }
     // Deferred: syncing while the binding above is still being worked out makes a binding loop.
     onPlayerChanged: Qt.callLater(sync)
+    onActiveChanged: if (active) tick++
     onPlayingChanged: hold()
     onRateChanged: hold()
 

@@ -43,6 +43,8 @@ private Q_SLOTS:
     void onObjectsChanged();
 
 private:
+    friend class TestWatchers;
+    void setBattery(const QString &path, int percent);
     void report(const QString &path, bool connected);
     QVariantList m_devices;
 };

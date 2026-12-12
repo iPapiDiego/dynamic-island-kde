@@ -78,4 +78,16 @@ TestCase {
         const c = createTemporaryObject(clockComp, tc, { player: { playbackStatus: L.Status.Playing, length: 0, position: 5000000 } })
         tryVerify(() => c.value >= 5000000)
     }
+
+    // Off screen nothing ticks; on coming back the time is right at once, not a tick later.
+    function test_waking_up_shows_the_time_at_once() {
+        const p = createTemporaryObject(playerComp, tc)
+        const c = createTemporaryObject(clockComp, tc, { player: p })
+        tryVerify(() => c.value >= 4000000)
+        c.active = false
+        const before = c.value
+        wait(400)
+        c.active = true
+        verify(c.value >= before + 350000)
+    }
 }

@@ -1,7 +1,7 @@
 #pragma once
 
+#include <QCache>
 #include <QDBusContext>
-#include <QHash>
 #include <functional>
 #include <QObject>
 #include <qqmlintegration.h>
@@ -40,5 +40,5 @@ private:
     // Identity and title -> bus address, so the bus is searched once per song.
     // ponytail: two players with one name on the same title can't be told apart; Plasma's QML
     // doesn't give the bus address.
-    QHash<QString, QString> m_services;
+    QCache<QString, QString> m_services{50};
 };

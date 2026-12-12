@@ -31,9 +31,9 @@ CalendarSource::CalendarSource(QObject *parent)
     m_retry.setSingleShot(true);
     m_retry.setInterval(kRetryMs);
     connect(&m_retry, &QTimer::timeout, this, &CalendarSource::refresh);
+    // Runs only while there are links to refresh.
     m_timer.setInterval(kRefreshMs);
     connect(&m_timer, &QTimer::timeout, this, &CalendarSource::refresh);
-    m_timer.start();
 }
 
 CalendarSource::Parsed CalendarSource::parse(const QByteArray &icsDoc)
@@ -104,7 +104,7 @@ void CalendarSource::setRefreshMinutes(int minutes)
 {
     if (minutes < 1 || minutes == refreshMinutes())
         return;
-    m_timer.start(minutes * 60000);
+    m_timer.setInterval(minutes * 60000);
     Q_EMIT changed();
 }
 
@@ -118,6 +118,10 @@ void CalendarSource::setUrls(const QStringList &urls)
     if (urls == m_urls)
         return;
     m_urls = urls;
+    if (urls.isEmpty())
+        m_timer.stop();
+    else if (!m_timer.isActive())
+        m_timer.start();
     m_hashes.clear();
     m_parsed.clear();
     // Whatever is still on its way belongs to the old links and no longer counts.

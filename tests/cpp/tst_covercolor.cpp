@@ -1,5 +1,6 @@
 #include "covercolor.h"
 
+#include <QBuffer>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -68,6 +69,22 @@ private Q_SLOTS:
         QVERIFY(cc.color().hslHue() > 100 && cc.color().hslHue() < 150);
         cc.setSource(QUrl());
         QVERIFY(!cc.valid());
+    }
+
+    // Only 32x32 is looked at, so a large cover is not decoded whole.
+    void largeCoversAreDecodedSmall()
+    {
+        const auto decoded = [](int w, int h) {
+            QImage img(w, h, QImage::Format_RGB32);
+            img.fill(QColor(200, 30, 30));
+            QBuffer buffer;
+            buffer.open(QIODevice::ReadWrite);
+            img.save(&buffer, "PNG");
+            buffer.seek(0);
+            return CoverColor::decode(&buffer).size();
+        };
+        QCOMPARE(decoded(1024, 512), QSize(256, 128));
+        QCOMPARE(decoded(64, 64), QSize(64, 64));
     }
 };
 

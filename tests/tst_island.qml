@@ -1523,7 +1523,9 @@ Item {
             const { island } = make(null)
             island.showAlert({ kind: "numlock", on: true }, 3000)
             tryCompare(findChild(island, "numLockAlert"), "visible", true)
-            compare(findChild(island, "capsLockAlert").visible, false)
+            // Only the alert showing is built.
+            tryVerify(() => findChild(island, "capsLockAlert") === null)
+            compare(findChild(island, "jobAlert"), null)
             compare(findChild(island, "numLockAlertText").text, "Num Lock on")
             tryCompare(island, "height", 32)
             island.showAlert({ kind: "numlock", on: false }, 3000)
@@ -1681,8 +1683,41 @@ Item {
             tryVerify(() => island.width > 180)
         }
 
+        function test_song_clock_rests_while_nothing_shows_it() {
+            const { island } = make({})
+            compare(island.mode, "compact")
+            compare(island.songClock.active, false)
+            const lyrics = createTemporaryObject(lyricsFake, stage)
+            island.lyrics = lyrics
+            compare(island.songClock.active, true)
+        }
+
+        function test_music_tab_is_built_when_first_shown() {
+            const { island } = make({})
+            island.animateOpen = false
+            island.open = true
+            tryCompare(island, "mode", "open")
+            const panel = findChild(island, "homePanel")
+            compare(findChild(island, "musicPlayer"), null)
+            panel.tab = "music"
+            const music = findChild(island, "musicPlayer")
+            verify(music !== null)
+            // Kept until the panel closes, so switching tabs forgets nothing.
+            panel.tab = "home"
+            compare(findChild(island, "musicPlayer"), music)
+        }
+
+        function test_notifications_tab_groups_the_saved_items() {
+            const { island } = make(null)
+            island.history = { settings: { save: true }, lastSeen: 0, markSeen() {}, remove() {}, clear() {},
+                               items: [{ id: 1, app: "Telegram", icon: "", title: "a", body: "", time: 2 },
+                                       { id: 2, app: "Telegram", icon: "", title: "b", body: "", time: 1 }] }
+            openTab(island, "notifications")
+            compare(findChild(island, "notificationsTab").item.groups.length, 1)
+        }
+
         function fakeHistory(save) {
-            return { settings: { save: save }, groups: [], lastSeen: 0, markSeen() {}, remove() {}, clear() {} }
+            return { settings: { save: save }, items: [], lastSeen: 0, markSeen() {}, remove() {}, clear() {} }
         }
 
         function test_notifications_tab_badge() {

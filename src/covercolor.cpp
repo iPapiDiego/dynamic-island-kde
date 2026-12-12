@@ -1,5 +1,8 @@
 #include "covercolor.h"
 
+#include <QBuffer>
+#include <QFile>
+#include <QImageReader>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -23,7 +26,8 @@ void CoverColor::setSource(const QUrl &url)
         m_reply = nullptr;
     }
     if (url.isLocalFile()) {
-        setImage(QImage(url.toLocalFile()));
+        QFile file(url.toLocalFile());
+        setImage(file.open(QIODevice::ReadOnly) ? decode(&file) : QImage());
     } else if (url.scheme() == QLatin1String("https") || url.scheme() == QLatin1String("http")) {
         if (!m_net)
             m_net = new QNetworkAccessManager(this);
@@ -32,13 +36,24 @@ void CoverColor::setSource(const QUrl &url)
         connect(reply, &QNetworkReply::finished, this, [this, reply] {
             if (reply == m_reply) {
                 m_reply = nullptr;
-                setImage(reply->error() == QNetworkReply::NoError ? QImage::fromData(reply->readAll()) : QImage());
+                QBuffer data;
+                data.setData(reply->error() == QNetworkReply::NoError ? reply->readAll() : QByteArray());
+                setImage(data.open(QIODevice::ReadOnly) ? decode(&data) : QImage());
             }
             reply->deleteLater();
         });
     } else {
         setImage(QImage());
     }
+}
+
+QImage CoverColor::decode(QIODevice *device)
+{
+    QImageReader reader(device);
+    const QSize size = reader.size();
+    if (size.width() > 256 || size.height() > 256)
+        reader.setScaledSize(size.scaled(256, 256, Qt::KeepAspectRatio));
+    return reader.read();
 }
 
 void CoverColor::setImage(const QImage &image)

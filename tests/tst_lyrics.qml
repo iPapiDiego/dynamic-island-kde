@@ -263,4 +263,15 @@ TestCase {
         wait(50)
         compare(requests.length, 0)
     }
+
+    function test_cache_stays_bounded() {
+        answers = { "lrclib.net/api/get": [null, { syncedLyrics: "[00:01.00] a" }] }
+        const l = make()
+        l.wanted = true
+        for (let i = 0; i < 60; i++) {
+            l.title = "Song " + i
+            l.load()
+        }
+        compare(l.cache.size, 50)
+    }
 }

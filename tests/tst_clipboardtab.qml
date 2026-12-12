@@ -86,5 +86,14 @@ Item {
             compare(findChild(t, "clipEmpty").visible, true)
             compare(findChild(t, "clipCopy").enabled, false)
         }
+
+        function test_image_preview_is_decoded_at_screen_size() {
+            const t = make([{ id: "i", kind: "image", image: "file:///nonexistent.png", preview: "", text: "", pinned: false, time: Date.now() }])
+            const preview = findChild(t, "clipImage")
+            verify(preview.width > 0)
+            compare(preview.sourceSize.width, Math.round(preview.width * Screen.devicePixelRatio))
+            compare(preview.sourceSize.height, Math.round(preview.height * Screen.devicePixelRatio))
+            compare(preview.cache, false)
+        }
     }
 }

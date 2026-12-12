@@ -1187,3 +1187,20 @@ function rememberApp(apps, n) {
         return apps
     return apps.concat([{ key: key, name: n.app, icon: n.icon, kind: kind }])
 }
+
+// Caches that live as long as the session keep only the entries used most recently.
+const CACHE_LIMIT = 50
+function recall(map, key) {
+    if (!map.has(key))
+        return undefined
+    const value = map.get(key)
+    map.delete(key)
+    map.set(key, value)
+    return value
+}
+function remember(map, key, value, limit) {
+    map.delete(key)
+    map.set(key, value)
+    if (map.size > (limit || CACHE_LIMIT))
+        map.delete(map.keys().next().value)
+}

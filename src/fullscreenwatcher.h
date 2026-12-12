@@ -25,7 +25,7 @@ public:
     QString screenName() const { return m_screen; }
     void setScreenName(const QString &name);
     bool active() const { return m_active; }
-    // Whether this instance owns the D-Bus name and its script is loaded into KWin.
+    // Whether its script is loaded into KWin, which needs the app's D-Bus name.
     bool loaded() const { return m_loaded; }
 
 public Q_SLOTS:

@@ -282,6 +282,20 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(source.occurrences(QDate(2026, 10, 1), QDate(2026, 10, 31)).size() == 1, 3000);
         QCOMPARE(source.isOk(), true);
     }
+
+    void testTimerRunsOnlyWithLinks()
+    {
+        CalendarSource source;
+        QCOMPARE(source.m_timer.isActive(), false);
+        source.setRefreshMinutes(5);
+        QCOMPARE(source.m_timer.isActive(), false);
+        QCOMPARE(source.refreshMinutes(), 5);
+        source.setUrls({QStringLiteral("file:///nonexistent.ics")});
+        QCOMPARE(source.m_timer.isActive(), true);
+        QCOMPARE(source.refreshMinutes(), 5);
+        source.setUrls({});
+        QCOMPARE(source.m_timer.isActive(), false);
+    }
 };
 
 QTEST_GUILESS_MAIN(TestCalendar)

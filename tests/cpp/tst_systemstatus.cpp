@@ -1,6 +1,9 @@
 #include "systemstatus.h"
 
+#include <QFile>
 #include <QProcess>
+#include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 
 class TestSystemStatus : public QObject
@@ -126,6 +129,46 @@ private Q_SLOTS:
             return std::count_if(processes.begin(), processes.end(), [&](QProcess *p) { return p->program() == program; });
         };
         QTRY_COMPARE_WITH_TIMEOUT(left(), 0, 2000);
+    }
+
+    void testSignalsOnlyOnRealChanges()
+    {
+        QTemporaryDir bin;
+        const auto tool = [&](const char *name, const char *answer) {
+            QFile f(bin.filePath(QString::fromLatin1(name)));
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(QByteArray("#!/bin/sh\necho '") + answer + "'\n");
+            QVERIFY(f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+        };
+        tool("wpctl", "Volume: 0.45");
+        tool("nmcli", "enabled");
+        tool("bluetoothctl", "Powered: yes");
+        const QByteArray path = qgetenv("PATH");
+        qputenv("PATH", bin.path().toUtf8());
+        qputenv("DYNAMIC_ISLAND_BATTERY", "50");
+        SystemStatus status;
+        QTRY_COMPARE(status.property("volume").toInt(), 45);
+        QTRY_VERIFY(status.property("wifi").toBool() && status.property("bluetooth").toBool());
+        QTest::qWait(500);
+
+        QSignalSpy battery(&status, &SystemStatus::batteryChanged);
+        QSignalSpy volume(&status, &SystemStatus::volumeChanged);
+        QSignalSpy network(&status, &SystemStatus::networkChanged);
+        QSignalSpy dnd(&status, &SystemStatus::dndChanged);
+        QSignalSpy awake(&status, &SystemStatus::keepAwakeChanged);
+        status.refresh();
+        QTest::qWait(500);
+        QCOMPARE(battery.count() + volume.count() + network.count() + dnd.count() + awake.count(), 0);
+
+        tool("wpctl", "Volume: 0.30");
+        status.refresh();
+        QTRY_COMPARE(volume.count(), 1);
+        qputenv("DYNAMIC_ISLAND_BATTERY", "40");
+        status.refreshBattery();
+        QCOMPARE(battery.count(), 1);
+        QCOMPARE(network.count(), 0);
+        qputenv("PATH", path);
+        qunsetenv("DYNAMIC_ISLAND_BATTERY");
     }
 };
 

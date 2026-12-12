@@ -249,10 +249,14 @@ Item {
                 elide: Text.ElideRight
             }
             Image {
+                objectName: "clipImage"
                 visible: tab.selected !== null && tab.selected.kind === "image"
                 anchors.fill: parent
                 anchors.margins: 10
                 source: tab.selected && tab.selected.kind === "image" ? tab.selected.image : ""
+                // Copied screenshots are large: decode what the screen shows and keep no spare.
+                sourceSize: Qt.size(Math.round(width * Screen.devicePixelRatio), Math.round(height * Screen.devicePixelRatio))
+                cache: false
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
             }

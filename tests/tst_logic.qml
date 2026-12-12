@@ -930,4 +930,16 @@ TestCase {
         compare(L.batteryLine(60, false, -1, -1), "60%")
         compare(L.gb(11.2e9), "11.2"); compare(L.gb(473e9), "473"); compare(L.gb(54.0e9), "54"); compare(L.gb(15.62e9), "15.6")
     }
+
+    // A bounded cache that drops what was used longest ago.
+    function test_cache_drops_the_least_recently_used() {
+        const m = new Map()
+        L.remember(m, "a", 1, 3)
+        L.remember(m, "b", 2, 3)
+        L.remember(m, "c", 3, 3)
+        compare(L.recall(m, "a"), 1)
+        L.remember(m, "d", 4, 3)
+        compare(Array.from(m.keys()), ["c", "a", "d"])
+        compare(L.recall(m, "b"), undefined)
+    }
 }

@@ -4,6 +4,7 @@
 #include "fullscreenwatcher.h"
 #include "inputregion.h"
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include "jobwatcher.h"
 #include "notificationwatcher.h"
 #include "plasmasettings.h"
@@ -309,6 +310,31 @@ private Q_SLOTS:
         QDBusConnection::disconnectFromBus(QStringLiteral("tst_watchers_other"));
     }
 
+    // The name is main.cpp's, which keeps a second island out: the watcher may use it, never take or drop it.
+    void fullScreenWatcherLeavesTheNameAlone()
+    {
+        // Loading the script here would replace the real island's in KWin.
+        if (!qEnvironmentVariableIsSet("ISLAND_PRIVATE_BUS"))
+            QSKIP("needs a private session bus");
+        const QString name = QStringLiteral("io.github.alnyz.DynamicIsland");
+        auto bus = QDBusConnection::sessionBus();
+        {
+            FullScreenWatcher w;
+            w.setEnabled(true);
+            QVERIFY(!w.loaded());
+            QVERIFY(!bus.interface()->isServiceRegistered(name));
+        }
+        QVERIFY(bus.registerService(name));
+        {
+            FullScreenWatcher w;
+            w.setEnabled(true);
+            QVERIFY(w.loaded());
+            w.setEnabled(false);
+        }
+        QCOMPARE(bus.interface()->serviceOwner(name).value(), bus.baseService());
+        bus.unregisterService(name);
+    }
+
     void notificationUrgency()
     {
         const QVariantMap critical = NotificationWatcher::describe(QStringLiteral("x"), QString(), QStringLiteral("t"), QString(), {{QStringLiteral("urgency"), 2}});
@@ -432,52 +458,100 @@ private Q_SLOTS:
 
     void testLockAlertsOnlyForKeyPresses()
     {
-        QTemporaryDir leds;
-        QVERIFY(leds.isValid());
-        const auto setLed = [&](const char *value) {
-            QDir(leds.path()).mkpath(QStringLiteral("input2::numlock"));
-            QFile f(leds.filePath(QStringLiteral("input2::numlock/brightness")));
-            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
-            f.write(value);
-        };
-        setLed("1");
         CapsLockWatcher watcher;
-        watcher.setLedRoot(leds.path());
-        QSignalSpy pressed(&watcher, &CapsLockWatcher::numLockPressed);
+        QSignalSpy caps(&watcher, &CapsLockWatcher::capsLockPressed);
+        QSignalSpy num(&watcher, &CapsLockWatcher::numLockPressed);
+        // The keyboard's state arrives whether or not the alerts are on.
+        Q_EMIT watcher.m_keys.keyLocked(Qt::Key_NumLock, true);
+        QCOMPARE(watcher.numLock(), false);
         // Num Lock already on: switching the alerts on or off says nothing about the key.
         watcher.setEnabled(true);
         QCOMPARE(watcher.numLock(), true);
-        QCOMPARE(pressed.count(), 0);
         watcher.setEnabled(false);
         QCOMPARE(watcher.numLock(), false);
-        QCOMPARE(pressed.count(), 0);
         watcher.setEnabled(true);
-        QCOMPARE(pressed.count(), 0);
-        setLed("0");
-        watcher.pollNow();
-        QCOMPARE(pressed.count(), 1);
+        QCOMPARE(num.count(), 0);
+
+        Q_EMIT watcher.m_keys.keyLocked(Qt::Key_NumLock, false);
+        Q_EMIT watcher.m_keys.keyLocked(Qt::Key_NumLock, false);
+        QCOMPARE(num.count(), 1);
+        QCOMPARE(watcher.numLock(), false);
+        Q_EMIT watcher.m_keys.keyLocked(Qt::Key_ScrollLock, true);
+        QCOMPARE(caps.count(), 0);
+        Q_EMIT watcher.m_keys.keyLocked(Qt::Key_CapsLock, true);
+        QCOMPARE(caps.count(), 1);
+        QCOMPARE(watcher.on(), true);
     }
 
-    void testCapsLockRead()
+    void testCameraWatchesDeviceEvents()
     {
-        QTemporaryDir leds;
-        auto fakeLed = [&](const QString &name, const QString &value) {
-            QDir(leds.path()).mkpath(name);
-            QFile f(leds.filePath(name + QStringLiteral("/brightness")));
-            QVERIFY(f.open(QIODevice::WriteOnly));
-            f.write(value.toUtf8() + "\n");
+        QTemporaryDir proc, dev;
+        auto fakeUser = [&](const QString &pid, const QString &comm) {
+            QDir(proc.path()).mkpath(pid + QStringLiteral("/fd"));
+            writeFile(proc.filePath(pid + QStringLiteral("/comm")), comm.toUtf8() + "\n");
+            QVERIFY(QFile::link(QStringLiteral("/dev/video0"), proc.filePath(pid + QStringLiteral("/fd/3"))));
         };
-        fakeLed(QStringLiteral("input2::numlock"), QStringLiteral("1"));
-        fakeLed(QStringLiteral("input2::capslock"), QStringLiteral("0"));
-        QVERIFY(!CapsLockWatcher::read(leds.path()));
-        fakeLed(QStringLiteral("input11::capslock"), QStringLiteral("1"));
-        QVERIFY(CapsLockWatcher::read(leds.path()));
-        QVERIFY(!CapsLockWatcher::read(leds.filePath(QStringLiteral("missing"))));
-        // Num Lock reads from its own LED.
-        QVERIFY(CapsLockWatcher::read(leds.path(), QStringLiteral("numlock")));
-        fakeLed(QStringLiteral("input2::numlock"), QStringLiteral("0"));
-        QVERIFY(!CapsLockWatcher::read(leds.path(), QStringLiteral("numlock")));
-        QVERIFY(!CapsLockWatcher::read(leds.path(), QStringLiteral("scrolllock")));
+        const QString node = dev.filePath(QStringLiteral("video0"));
+        const auto openNode = [&] {
+            QFile f(node);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+        };
+        fakeUser(QStringLiteral("100"), QStringLiteral("brave"));
+        CameraWatcher watcher;
+        watcher.setRoots(proc.path(), dev.path());
+        watcher.setEnabled(true);
+        // No camera on the machine: nothing is scanned.
+        QTest::qWait(500);
+        QVERIFY(watcher.apps().isEmpty());
+
+        // Plugged in. Well inside the old three-second poll.
+        writeFile(node, "");
+        QTRY_COMPARE_WITH_TIMEOUT(watcher.apps(), QStringList{QStringLiteral("brave")}, 1000);
+        QVERIFY(QFile::remove(proc.filePath(QStringLiteral("100/fd/3"))));
+        openNode();
+        QTRY_VERIFY_WITH_TIMEOUT(watcher.apps().isEmpty(), 1000);
+        // Opening the device is what wakes it: nothing is looked for in between.
+        fakeUser(QStringLiteral("200"), QStringLiteral("zoom"));
+        QTest::qWait(500);
+        QVERIFY(watcher.apps().isEmpty());
+        openNode();
+        QTRY_COMPARE_WITH_TIMEOUT(watcher.apps(), QStringList{QStringLiteral("zoom")}, 1000);
+        watcher.setEnabled(false);
+        QVERIFY(watcher.apps().isEmpty());
+    }
+
+    void testBluetoothBatteryChangeUpdatesThatDeviceOnly()
+    {
+        BluetoothWatcher watcher;
+        const QString path = QStringLiteral("/org/bluez/hci9/dev_TEST");
+        watcher.m_devices = {QVariantMap{{QStringLiteral("name"), QStringLiteral("Buds")}, {QStringLiteral("battery"), 80}, {QStringLiteral("path"), path}}};
+        QSignalSpy changed(&watcher, &BluetoothWatcher::devicesChanged);
+        const auto report = [&](int percent) {
+            watcher.onPropertiesChanged(QStringLiteral("org.bluez.Battery1"), {{QStringLiteral("Percentage"), percent}}, {},
+                                        QDBusMessage::createSignal(path, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("PropertiesChanged")));
+        };
+        report(79);
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(watcher.devices().first().toMap().value(QStringLiteral("battery")).toInt(), 79);
+        report(79);
+        QCOMPARE(changed.count(), 1);
+    }
+
+    // The monitor's own rules must still report a program that leaves the bus.
+    void testJobSenderLeavingTheBus()
+    {
+        JobWatcher w;
+        QSignalSpy gone(&w, &JobWatcher::ownerGone);
+        w.setEnabled(true);
+        QVERIFY(w.enabled());
+        QString name;
+        {
+            auto other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("tst_watchers_job"));
+            QVERIFY(other.isConnected());
+            name = other.baseService();
+        }
+        QDBusConnection::disconnectFromBus(QStringLiteral("tst_watchers_job"));
+        QTRY_VERIFY(std::any_of(gone.begin(), gone.end(), [&](const QList<QVariant> &args) { return args.first().toString() == name; }));
     }
 
     void testUpdatesParse()

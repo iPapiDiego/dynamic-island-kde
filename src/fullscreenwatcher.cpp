@@ -1,6 +1,7 @@
 #include "fullscreenwatcher.h"
 
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusReply>
 #include <QDir>
@@ -79,15 +80,14 @@ void FullScreenWatcher::update()
 void FullScreenWatcher::loadScript()
 {
     auto bus = QDBusConnection::sessionBus();
-    // Another running island owns the name; its script must stay loaded.
-    if (!bus.registerService(kService)) {
-        qWarning("FullScreenWatcher: could not take %s on the session bus", qPrintable(kService));
+    // main.cpp takes the name for the one island there may be, and the script calls back through it.
+    // Without it, another island's script may be the one loaded, and it must stay.
+    if (!bus.interface() || bus.interface()->serviceOwner(kService).value() != bus.baseService()) {
+        qWarning("FullScreenWatcher: %s is not ours on the session bus", qPrintable(kService));
         return;
     }
-    if (!bus.registerObject(kPath, this, QDBusConnection::ExportScriptableSlots)) {
-        bus.unregisterService(kService);
+    if (!bus.registerObject(kPath, this, QDBusConnection::ExportScriptableSlots))
         return;
-    }
     m_loaded = true;
     // KWin loads scripts from a file, so the bundled one is copied out first.
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
@@ -117,5 +117,4 @@ void FullScreenWatcher::unloadScript()
     auto bus = QDBusConnection::sessionBus();
     bus.call(scripting(QStringLiteral("unloadScript")) << kScriptName);
     bus.unregisterObject(kPath);
-    bus.unregisterService(kService);
 }

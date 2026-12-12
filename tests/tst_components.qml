@@ -10,6 +10,43 @@ Item {
     height: 300
 
     Component {
+        id: barsComp
+        Bars {}
+    }
+    Component {
+        id: coverComp
+        CoverArt { width: 120; height: 120 }
+    }
+    Component {
+        id: flyerIslandFake
+        Item {
+            width: 330
+            height: 60
+            property var size: ({ w: 330, h: 60 })
+            property var player: ({ iconName: "" })
+            property string artUrl: "file:///nonexistent-cover.png"
+        }
+    }
+    Component {
+        id: flyerComp
+        CoverFlyer {}
+    }
+    Component {
+        id: lazyComp
+        LazyWindow {
+            sourceComponent: Window {
+                property int page: 0
+                width: 100
+                height: 100
+            }
+        }
+    }
+    Component {
+        id: idleArtComp
+        IdleArt { width: 180; height: 32 }
+    }
+
+    Component {
         id: slideComp
         Slide { width: 200; height: 40 }
     }
@@ -95,6 +132,65 @@ Item {
             wait(Qt.styleHints.mouseDoubleClickInterval + 50)
             mouseClick(findChild(menu, "menu-timer-25"))
             compare(isl.picked, ["settings", "timers:25"])
+        }
+    }
+
+    TestCase {
+        name: "Lighter"
+        when: windowShown
+
+        function test_hidden_bars_do_not_animate() {
+            const bars = createTemporaryObject(barsComp, stage, { running: true, visible: false })
+            const bar = findChild(bars, "bar1")
+            wait(300)
+            compare(bar.height, 3)
+            bars.visible = true
+            tryVerify(() => bar.height > 3)
+        }
+
+        function test_cover_is_decoded_sharp_enough_for_scaled_screens() {
+            const art = createTemporaryObject(coverComp, stage)
+            compare(findChild(art, "coverImage").sourceSize.width, 256)
+        }
+
+        function test_idle_flyer_loads_no_cover() {
+            const fake = createTemporaryObject(flyerIslandFake, stage)
+            const flyer = createTemporaryObject(flyerComp, stage, { island: fake })
+            const art = findChild(flyer, "flyerArt")
+            compare(String(art.source), "")
+            flyer.visible = true
+            compare(String(art.source), fake.artUrl)
+        }
+
+        function test_window_exists_only_while_open() {
+            const lazy = createTemporaryObject(lazyComp, stage)
+            compare(lazy.item, null)
+            lazy.open()
+            verify(lazy.item !== null)
+            tryCompare(lazy.item, "visible", true)
+            lazy.item.page = 3
+            lazy.close()
+            tryCompare(lazy, "item", null)
+            // Reopens where it was left.
+            lazy.open()
+            compare(lazy.item.page, 3)
+            // Closed and opened again before it was torn down: it stays.
+            lazy.close()
+            lazy.open()
+            wait(100)
+            verify(lazy.item !== null && lazy.item.visible)
+        }
+
+        function test_pixel_cat_is_built_only_when_chosen() {
+            const art = createTemporaryObject(idleArtComp, stage, { name: "aurora" })
+            compare(findChild(art, "pixelCat"), null)
+            art.name = "cat"
+            verify(findChild(art, "pixelCat") !== null)
+            // Kept from then on, so the cat stays where it was.
+            const cat = findChild(art, "pixelCat")
+            art.name = ""
+            art.name = "cat"
+            compare(findChild(art, "pixelCat"), cat)
         }
     }
 }

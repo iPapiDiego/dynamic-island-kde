@@ -28,8 +28,9 @@ QtObject {
         if (!coverLookup || !p || held.url || !p.track || !p.artist)
             return
         if (lookups.has(held.key)) {
-            if (lookups.get(held.key))
-                held = { key: held.key, url: lookups.get(held.key) }
+            const url = L.recall(lookups, held.key)
+            if (url)
+                held = { key: held.key, url: url }
             return
         }
         lookupTimer.restart()
@@ -74,7 +75,7 @@ QtObject {
                 if (err || !data)
                     return
                 const url = L.pickCover(data.results, artist, track)
-                source.lookups.set(key, url)
+                L.remember(source.lookups, key, url)
                 if (url && source.held.key === key && !source.held.url)
                     source.held = { key: key, url: url }
             })

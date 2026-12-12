@@ -5,7 +5,10 @@
 #include <QTimer>
 #include <qqmlintegration.h>
 
-// Names of programs holding a camera (/dev/video*) open, checked every few seconds while enabled.
+class QSocketNotifier;
+
+// Names of programs holding a camera (/dev/video*) open. Looked for when a camera is opened, closed or
+// plugged in (inotify), and every few seconds while one is in use.
 class CameraWatcher : public QObject
 {
     Q_OBJECT
@@ -16,20 +19,36 @@ class CameraWatcher : public QObject
 
 public:
     explicit CameraWatcher(QObject *parent = nullptr);
+    ~CameraWatcher() override;
 
     static QStringList scan(const QString &procRoot);
 
-    bool enabled() const { return m_timer.isActive(); }
+    bool enabled() const { return m_enabled; }
     void setEnabled(bool on);
     QStringList apps() const { return m_apps; }
+    // For tests; /proc and /dev otherwise. Set before enabling.
+    void setRoots(const QString &procRoot, const QString &devRoot);
 
 Q_SIGNALS:
     void enabledChanged();
     void appsChanged();
 
 private:
+    void start();
+    void stop();
+    void readEvents();
+    void watchCameras();
+    bool hasCamera() const;
     void poll();
 
-    QTimer m_timer;
+    QString m_procRoot = QStringLiteral("/proc");
+    QString m_devRoot = QStringLiteral("/dev");
+    bool m_enabled = false;
+    int m_inotify = -1;
+    int m_devWatch = -1;
+    QSocketNotifier *m_notifier = nullptr;
+    // Gathers a burst of events into one look.
+    QTimer m_soon;
+    QTimer m_inUse;
     QStringList m_apps;
 };

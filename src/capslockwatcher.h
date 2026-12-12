@@ -1,11 +1,10 @@
 #pragma once
 
+#include <KModifierKeyInfo>
 #include <QObject>
-#include <QTimer>
 #include <qqmlintegration.h>
 
-// Whether Caps Lock and Num Lock are on, read from the keyboard LEDs under /sys/class/leds while enabled.
-// ponytail: polled every 250 ms because sysfs has no change events; swap in a libinput/evdev watch if that ever shows in a profile.
+// Whether Caps Lock and Num Lock are on, as the compositor announces it while enabled.
 class CapsLockWatcher : public QObject
 {
     Q_OBJECT
@@ -18,33 +17,30 @@ class CapsLockWatcher : public QObject
 public:
     explicit CapsLockWatcher(QObject *parent = nullptr);
 
-    // True when any *capslock LED under ledRoot is lit.
-    static bool read(const QString &ledRoot);
-    // The same for any LED whose name ends in suffix ("numlock").
-    static bool read(const QString &ledRoot, const QString &suffix);
-
-    bool enabled() const { return m_timer.isActive(); }
+    bool enabled() const { return m_enabled; }
     void setEnabled(bool on);
     bool on() const { return m_on; }
     bool numLock() const { return m_num; }
-    // For tests; the real LEDs otherwise.
-    void setLedRoot(const QString &root) { m_ledRoot = root; }
-    // The same as one timer tick.
-    void pollNow() { poll(); }
 
 Q_SIGNALS:
     void enabledChanged();
     void onChanged();
     void numLockChanged();
     // A key was pressed, unlike the changes above, which also follow enabled being switched.
+    // The state at startup arrives as a change too; Main.qml ignores alerts for the first seconds.
     void capsLockPressed();
     void numLockPressed();
 
 private:
-    void poll(bool announce = true);
+    friend class TestWatchers;
+    void keyLocked(Qt::Key key, bool locked);
+    void show(bool caps, bool num);
 
-    QString m_ledRoot = QStringLiteral("/sys/class/leds");
-    QTimer m_timer;
+    KModifierKeyInfo m_keys;
+    // The keyboard's state, followed whether or not the alerts are on.
+    bool m_capsLocked = false;
+    bool m_numLocked = false;
+    bool m_enabled = false;
     bool m_on = false;
     bool m_num = false;
 };

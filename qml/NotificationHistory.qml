@@ -13,7 +13,6 @@ QtObject {
     // Every app that has sent something, for the per-app switches in Settings.
     property var apps: []
     readonly property int newCount: settings.save ? L.newCount(items, lastSeen) : 0
-    readonly property var groups: L.historyGroups(items)
 
     signal itemsEdited(var items)
     signal appsEdited(var apps)

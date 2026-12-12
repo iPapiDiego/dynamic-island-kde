@@ -29,9 +29,22 @@ Item {
         }
     }
 
-    PixelCat {
+    // Built the first time the cat is on screen, then kept, so it stays where it was.
+    property bool catBuilt: false
+    function keepCat() {
+        if (visible && name === "cat")
+            catBuilt = true
+    }
+    onNameChanged: keepCat()
+    onVisibleChanged: keepCat()
+    Component.onCompleted: keepCat()
+    Loader {
         anchors.fill: parent
+        active: art.catBuilt || (art.visible && art.name === "cat")
         visible: art.name === "cat"
-        playing: art.playing
+        sourceComponent: PixelCat {
+            objectName: "pixelCat"
+            playing: art.playing
+        }
     }
 }

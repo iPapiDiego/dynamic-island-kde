@@ -90,6 +90,7 @@ private:
     bool m_roundFailed = false;
     QDateTime m_lastSuccess;
     QDateTime m_lastAttempt;
+    friend class TestCalendar;
     QTimer m_timer;
     QTimer m_retry;
 };

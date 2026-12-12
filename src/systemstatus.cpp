@@ -18,6 +18,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <KIdleTime>
+#include <malloc.h>
 
 namespace
 {
@@ -25,6 +26,16 @@ const QString kSink = QStringLiteral("@DEFAULT_AUDIO_SINK@");
 const QString kBattery = QStringLiteral("/sys/class/power_supply/BAT0/");
 // PolicyAgent inhibition type for screen dimming/locking.
 constexpr uint kChangeScreenSettings = 4;
+
+// Stores a new reading; true when it differs.
+template<typename T>
+bool update(T &member, const T &value)
+{
+    if (member == value)
+        return false;
+    member = value;
+    return true;
+}
 
 QDBusMessage notifyCall(const QString &method)
 {
@@ -81,13 +92,13 @@ SystemStatus::SystemStatus(QObject *parent)
     auto *idle = KIdleTime::instance();
     idle->addIdleTimeout(60 * 1000);
     connect(idle, &KIdleTime::timeoutReached, this, [this, idle] {
-        m_userIdle = true;
-        Q_EMIT changed();
+        if (update(m_userIdle, true))
+            Q_EMIT userIdleChanged();
         idle->catchNextResumeEvent();
     });
     connect(idle, &KIdleTime::resumingFromIdle, this, [this] {
-        m_userIdle = false;
-        Q_EMIT changed();
+        if (update(m_userIdle, false))
+            Q_EMIT userIdleChanged();
     });
 }
 
@@ -161,6 +172,11 @@ void SystemStatus::run(const QString &program, const QStringList &args, std::fun
     proc->start(program, args);
 }
 
+void SystemStatus::releaseMemory()
+{
+    malloc_trim(0);
+}
+
 void SystemStatus::refresh()
 {
     readBattery();
@@ -168,18 +184,17 @@ void SystemStatus::refresh()
     readKeepAwake();
     run(QStringLiteral("wpctl"), {QStringLiteral("get-volume"), kSink}, [this](const QString &out) {
         if (const auto v = parseWpctlVolume(out)) {
-            m_volume = v->first;
-            m_muted = v->second;
-            Q_EMIT changed();
+            if (update(m_volume, v->first) | update(m_muted, v->second))
+                Q_EMIT volumeChanged();
         }
     });
     run(QStringLiteral("nmcli"), {QStringLiteral("radio"), QStringLiteral("wifi")}, [this](const QString &out) {
-        m_wifi = parseNmcliRadio(out);
-        Q_EMIT changed();
+        if (update(m_wifi, parseNmcliRadio(out)))
+            Q_EMIT networkChanged();
     });
     run(QStringLiteral("bluetoothctl"), {QStringLiteral("show")}, [this](const QString &out) {
-        m_bluetooth = parseBluetoothPowered(out);
-        Q_EMIT changed();
+        if (update(m_bluetooth, parseBluetoothPowered(out)))
+            Q_EMIT networkChanged();
     });
 }
 
@@ -199,11 +214,8 @@ void SystemStatus::readVpns()
     run(QStringLiteral("nmcli"), {QStringLiteral("-t"), QStringLiteral("-f"), QStringLiteral("NAME,TYPE"), QStringLiteral("connection"), QStringLiteral("show"),
                                   QStringLiteral("--active")},
         [this](const QString &out) {
-            const QStringList vpns = parseActiveVpns(out);
-            if (vpns != m_vpns) {
-                m_vpns = vpns;
-                Q_EMIT changed();
-            }
+            if (update(m_vpns, parseActiveVpns(out)))
+                Q_EMIT vpnsChanged();
         });
 }
 
@@ -247,27 +259,28 @@ void SystemStatus::readBattery()
 {
     // DYNAMIC_ISLAND_BATTERY=12 pretends the battery is at 12% and unplugged, to preview the low-battery glance.
     const QString fake = qEnvironmentVariable("DYNAMIC_ISLAND_BATTERY");
-    const auto [capacity, charging] = !fake.isEmpty() ? parseBattery(fake, QStringLiteral("Discharging"))
-                                                      : parseBattery(readFile(kBattery + QStringLiteral("capacity")), readFile(kBattery + QStringLiteral("status")));
+    const auto [capacity, fromStatus] = !fake.isEmpty() ? parseBattery(fake, QStringLiteral("Discharging"))
+                                                        : parseBattery(readFile(kBattery + QStringLiteral("capacity")), readFile(kBattery + QStringLiteral("status")));
     // No battery (a desktop): -1 keeps it out of the pill instead of reading as 0%.
-    m_battery = fake.isEmpty() && !QFile::exists(kBattery + QStringLiteral("capacity")) ? -1 : capacity;
-    m_charging = charging;
+    const int percent = fake.isEmpty() && !QFile::exists(kBattery + QStringLiteral("capacity")) ? -1 : capacity;
+    bool charging = fromStatus;
     if (fake.isEmpty()) {
         // The charger's own flag flips the moment it's plugged or pulled; the battery's status lags.
         QList<std::pair<QString, bool>> supplies;
         const QDir dir(QStringLiteral("/sys/class/power_supply"));
         for (const QString &name : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
             supplies.append({readFile(dir.filePath(name) + QStringLiteral("/type")).trimmed(), readFile(dir.filePath(name) + QStringLiteral("/online")).trimmed() == QLatin1String("1")});
-        m_charging = pluggedIn(supplies, readFile(kBattery + QStringLiteral("status")));
+        charging = pluggedIn(supplies, readFile(kBattery + QStringLiteral("status")));
     }
-    m_batteryState = fake.isEmpty() ? readFile(kBattery + QStringLiteral("status")).trimmed() : QStringLiteral("Discharging");
+    const QString state = fake.isEmpty() ? readFile(kBattery + QStringLiteral("status")).trimmed() : QStringLiteral("Discharging");
     // Energy (µWh, µW) on most laptops; charge (µAh, µA) on some.
     const bool energy = QFile::exists(kBattery + QStringLiteral("energy_now"));
     auto num = [](const QString &path) { return readFile(path).trimmed().toLongLong(); };
-    m_batteryMinutes = !fake.isEmpty() ? -1
-        : energy ? minutesLeft(m_batteryState, num(kBattery + QStringLiteral("energy_now")), num(kBattery + QStringLiteral("energy_full")), num(kBattery + QStringLiteral("power_now")))
-                 : minutesLeft(m_batteryState, num(kBattery + QStringLiteral("charge_now")), num(kBattery + QStringLiteral("charge_full")), num(kBattery + QStringLiteral("current_now")));
-    Q_EMIT changed();
+    const int minutes = !fake.isEmpty() ? -1
+        : energy ? minutesLeft(state, num(kBattery + QStringLiteral("energy_now")), num(kBattery + QStringLiteral("energy_full")), num(kBattery + QStringLiteral("power_now")))
+                 : minutesLeft(state, num(kBattery + QStringLiteral("charge_now")), num(kBattery + QStringLiteral("charge_full")), num(kBattery + QStringLiteral("current_now")));
+    if (update(m_battery, percent) | update(m_charging, charging) | update(m_batteryState, state) | update(m_batteryMinutes, minutes))
+        Q_EMIT batteryChanged();
 }
 
 int SystemStatus::minutesLeft(const QString &status, qint64 now, qint64 full, qint64 rate)
@@ -301,8 +314,8 @@ void SystemStatus::readDnd()
     get << QStringLiteral("org.freedesktop.Notifications") << QStringLiteral("Inhibited");
     callAsync(this, get, [this](const QDBusMessage &reply) {
         m_inhibited = !reply.arguments().isEmpty() && reply.arguments().first().value<QDBusVariant>().variant().toBool();
-        m_dnd = silenced(m_dndCookie, m_trayDnd, m_inhibited, false);
-        Q_EMIT changed();
+        if (update(m_dnd, silenced(m_dndCookie, m_trayDnd, m_inhibited, false)))
+            Q_EMIT dndChanged();
     });
 }
 
@@ -313,10 +326,8 @@ void SystemStatus::refreshEditMode()
     get << QStringLiteral("org.kde.PlasmaShell") << QStringLiteral("editMode");
     callAsync(this, get, [this](const QDBusMessage &reply) {
         const bool on = !reply.arguments().isEmpty() && reply.arguments().first().value<QDBusVariant>().variant().toBool();
-        if (on != m_editMode) {
-            m_editMode = on;
-            Q_EMIT changed();
-        }
+        if (update(m_editMode, on))
+            Q_EMIT editModeChanged();
     });
 }
 
@@ -327,8 +338,8 @@ void SystemStatus::readKeepAwake()
     has << kChangeScreenSettings;
     callAsync(this, has, [this](const QDBusMessage &reply) {
         const bool held = !reply.arguments().isEmpty() && reply.arguments().first().toBool();
-        m_keepAwake = m_awakeCookie || held;
-        Q_EMIT changed();
+        if (update(m_keepAwake, m_awakeCookie != 0 || held))
+            Q_EMIT keepAwakeChanged();
     });
 }
 

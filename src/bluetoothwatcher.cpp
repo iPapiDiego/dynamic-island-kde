@@ -72,7 +72,9 @@ QVariantList BluetoothWatcher::connectedDevices(const BluezObjects &objects)
 void BluetoothWatcher::onPropertiesChanged(const QString &interface, const QVariantMap &changed, const QStringList &, const QDBusMessage &message)
 {
     if (interface == QLatin1String("org.bluez.Battery1")) {
-        refresh();
+        // Only that device's number moved: no need to ask for BlueZ's whole tree.
+        if (changed.contains(QStringLiteral("Percentage")))
+            setBattery(message.path(), changed.value(QStringLiteral("Percentage")).toInt());
         return;
     }
     if (interface != QLatin1String("org.bluez.Device1") || !changed.contains(QStringLiteral("Connected")))
@@ -84,6 +86,19 @@ void BluetoothWatcher::onPropertiesChanged(const QString &interface, const QVari
     const QString path = message.path();
     // Battery1 shows up a moment after the connection, so give it time.
     QTimer::singleShot(connected ? 2500 : 0, this, [this, path, connected] { report(path, connected); });
+}
+
+void BluetoothWatcher::setBattery(const QString &path, int percent)
+{
+    for (QVariant &entry : m_devices) {
+        QVariantMap device = entry.toMap();
+        if (device.value(QStringLiteral("path")).toString() != path || device.value(QStringLiteral("battery")).toInt() == percent)
+            continue;
+        device.insert(QStringLiteral("battery"), percent);
+        entry = device;
+        Q_EMIT devicesChanged();
+        return;
+    }
 }
 
 void BluetoothWatcher::report(const QString &path, bool connected)

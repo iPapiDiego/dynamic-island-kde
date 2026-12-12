@@ -43,16 +43,30 @@ Window {
 
     BlurSettings { id: blurSettings }
 
-    SettingsWindow {
+    // Built when first asked for and torn down when closed.
+    LazyWindow {
         id: settingsWindow
-        prefs: prefs
-        calendar: calendarSource
-        placeCountry: root.placeCountry
-        appConfig: AppConfig
-        blur: blurSettings
-        onTourRequested: {
-            settingsWindow.close()
-            island.startTour()
+        onActiveChanged: if (!active) trimMemory.restart()
+        sourceComponent: SettingsWindow {
+            prefs: prefs
+            calendar: calendarSource
+            placeCountry: root.placeCountry
+            appConfig: AppConfig
+            blur: blurSettings
+            onTourRequested: {
+                settingsWindow.close()
+                island.startTour()
+            }
+        }
+    }
+
+    // What the panel and the settings window used goes back to the system once they're gone.
+    Timer {
+        id: trimMemory
+        interval: 2000
+        onTriggered: {
+            gc()
+            SystemStatus.releaseMemory()
         }
     }
 
@@ -165,7 +179,11 @@ Window {
     }
     Connections {
         target: island
-        function onOpenChanged() { root.flushAlerts() }
+        function onOpenChanged() {
+            if (!island.open)
+                trimMemory.restart()
+            root.flushAlerts()
+        }
         function onAlertChanged() { root.flushAlerts() }
     }
 
@@ -587,9 +605,7 @@ Window {
     }
 
     function showSettings() {
-        settingsWindow.show()
-        settingsWindow.raise()
-        settingsWindow.requestActivate()
+        settingsWindow.open()
     }
     // "Pause notifications for 1 hour" and "Hide for 1 hour" from the pill's menu.
     Timer {
@@ -600,7 +616,7 @@ Window {
     // Turned off elsewhere (Plasma's tray): the hour is over, so it can't end a later pause.
     Connections {
         target: SystemStatus
-        function onChanged() { if (!SystemStatus.dnd) dndHour.stop() }
+        function onDndChanged() { if (!SystemStatus.dnd) dndHour.stop() }
     }
     Timer {
         id: hideHour
@@ -617,17 +633,19 @@ Window {
         onTriggered: SystemStatus.refreshBattery()
     }
 
-    // Plasma's edit mode puts its toolbar where the island sits. It sends no change signal, so ask once a second.
+    // Plasma's edit mode puts its toolbar where the island sits. It sends no change signal, so ask once a
+    // second, while the island is closed and showing (or hidden by edit mode itself).
     Timer {
         interval: 1000
         repeat: true
-        running: true
+        triggeredOnStart: true
+        running: (!island.open && !island.hiddenByUser) || SystemStatus.editMode
         onTriggered: SystemStatus.refreshEditMode()
     }
 
     Connections {
         target: SystemStatus
-        function onChanged() {
+        function onEditModeChanged() {
             if (root.visible === SystemStatus.editMode) {
                 island.open = false
                 root.visible = !SystemStatus.editMode

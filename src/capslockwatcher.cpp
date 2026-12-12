@@ -1,67 +1,47 @@
 #include "capslockwatcher.h"
 
-#include <QDir>
-#include <QFile>
-
 CapsLockWatcher::CapsLockWatcher(QObject *parent)
     : QObject(parent)
 {
-    m_timer.setInterval(250);
-    connect(&m_timer, &QTimer::timeout, this, [this] { poll(); });
+    connect(&m_keys, &KModifierKeyInfo::keyLocked, this, &CapsLockWatcher::keyLocked);
 }
 
 void CapsLockWatcher::setEnabled(bool on)
 {
-    if (on == enabled())
+    if (on == m_enabled)
         return;
-    if (on) {
-        m_timer.start();
-        // What's already on isn't news: only keys pressed from now on get an alert.
-        poll(false);
-    } else {
-        m_timer.stop();
-        if (m_on) {
-            m_on = false;
-            Q_EMIT onChanged();
-        }
-        if (m_num) {
-            m_num = false;
-            Q_EMIT numLockChanged();
-        }
-    }
+    m_enabled = on;
+    // What's already on isn't news: only keys pressed from now on get an alert.
+    show(on && m_capsLocked, on && m_numLocked);
     Q_EMIT enabledChanged();
 }
 
-void CapsLockWatcher::poll(bool announce)
+void CapsLockWatcher::show(bool caps, bool num)
 {
-    const bool now = read(m_ledRoot);
-    if (now != m_on) {
-        m_on = now;
+    if (caps != m_on) {
+        m_on = caps;
         Q_EMIT onChanged();
-        if (announce)
-            Q_EMIT capsLockPressed();
     }
-    const bool num = read(m_ledRoot, QStringLiteral("numlock"));
     if (num != m_num) {
         m_num = num;
         Q_EMIT numLockChanged();
-        if (announce)
-            Q_EMIT numLockPressed();
     }
 }
 
-bool CapsLockWatcher::read(const QString &ledRoot)
+void CapsLockWatcher::keyLocked(Qt::Key key, bool locked)
 {
-    return read(ledRoot, QStringLiteral("capslock"));
-}
-
-bool CapsLockWatcher::read(const QString &ledRoot, const QString &suffix)
-{
-    const QDir root(ledRoot);
-    for (const QString &led : root.entryList({QStringLiteral("*") + suffix}, QDir::Dirs | QDir::NoDotAndDotDot)) {
-        QFile f(root.filePath(led + QStringLiteral("/brightness")));
-        if (f.open(QIODevice::ReadOnly) && f.readAll().trimmed().toInt() > 0)
-            return true;
-    }
-    return false;
+    if (key == Qt::Key_CapsLock)
+        m_capsLocked = locked;
+    else if (key == Qt::Key_NumLock)
+        m_numLocked = locked;
+    else
+        return;
+    if (!m_enabled)
+        return;
+    const bool caps = m_on, num = m_num;
+    show(m_capsLocked, m_numLocked);
+    if (m_on != caps)
+        Q_EMIT capsLockPressed();
+    if (m_num != num)
+        Q_EMIT numLockPressed();
 }

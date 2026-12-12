@@ -3,7 +3,7 @@ import QtQuick.Controls as QQC
 import org.kde.kirigami as Kirigami
 import "logic.js" as L
 
-// Saved notifications as NotificationHistory.groups gives them, one card per app. Changes go out as signals.
+// Saved notifications as logic.js historyGroups() gives them, one card per app. Changes go out as signals.
 Item {
     id: tab
 

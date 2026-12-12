@@ -9,6 +9,7 @@
 
 #include <csignal>
 #include <fcntl.h>
+#include <malloc.h>
 #include <unistd.h>
 
 namespace
@@ -43,6 +44,9 @@ void quitOnSignals(QCoreApplication &app)
 
 int main(int argc, char *argv[])
 {
+    // glibc keeps a heap per thread for itself; two are plenty here. Before any thread starts.
+    mallopt(M_ARENA_MAX, 2);
+
     // QApplication, not QGuiApplication: the settings window uses the desktop style, which needs QtWidgets.
     QApplication app(argc, argv);
     // KGlobalAccel files the shortcut under this app in System Settings → Shortcuts.

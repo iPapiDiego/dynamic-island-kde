@@ -78,7 +78,8 @@ void JobWatcher::setEnabled(bool on)
     const char *rules[] = {
         "type='method_call',interface='org.kde.JobViewV3',member='update'",
         "type='method_call',interface='org.kde.JobViewV3',member='terminate'",
-        "type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged'",
+        // Only names that are gone (arg2, the new owner, is empty).
+        "type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg2=''",
     };
     const char **rulesPtr = rules;
     dbus_uint32_t flags = 0;

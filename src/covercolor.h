@@ -29,6 +29,8 @@ public:
     bool valid() const { return m_color.isValid(); }
 
     // The pick itself: an invalid colour when the image has too little colour to choose from.
+    // A large picture is decoded at 256 px or less: its colour is all that is wanted.
+    static QImage decode(QIODevice *device);
     static QColor pick(const QImage &image);
 
 Q_SIGNALS:

@@ -57,8 +57,7 @@ void MprisSeeks::askPosition(const QString &identity, const QString &song)
     if (identity.isEmpty())
         return;
     const QString key = identity + QLatin1Char('\n') + song;
-    const auto known = m_services.constFind(key);
-    if (known != m_services.constEnd()) {
+    if (const QString *known = m_services.object(key)) {
         readPosition(identity, song, *known);
         return;
     }
@@ -73,7 +72,7 @@ void MprisSeeks::askPosition(const QString &identity, const QString &song)
             title(name, [this, name, identity, song, key](const QString &found) {
                 if (found != song || m_services.contains(key))
                     return;
-                m_services.insert(key, name);
+                m_services.insert(key, new QString(name));
                 readPosition(identity, song, name);
             });
         });

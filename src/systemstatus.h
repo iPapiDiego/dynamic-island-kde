@@ -14,23 +14,23 @@ class SystemStatus : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    Q_PROPERTY(int battery MEMBER m_battery NOTIFY changed)
-    Q_PROPERTY(bool charging MEMBER m_charging NOTIFY changed)
+    Q_PROPERTY(int battery MEMBER m_battery NOTIFY batteryChanged)
+    Q_PROPERTY(bool charging MEMBER m_charging NOTIFY batteryChanged)
     // The battery's own status ("Charging", "Discharging", "Full", "Not charging"), and the
     // minutes until full or empty at the current draw; -1 when it can't be told.
-    Q_PROPERTY(QString batteryState MEMBER m_batteryState NOTIFY changed)
-    Q_PROPERTY(int batteryMinutes MEMBER m_batteryMinutes NOTIFY changed)
-    Q_PROPERTY(int volume MEMBER m_volume NOTIFY changed)
-    Q_PROPERTY(bool muted MEMBER m_muted NOTIFY changed)
-    Q_PROPERTY(bool wifi MEMBER m_wifi NOTIFY changed)
-    Q_PROPERTY(bool bluetooth MEMBER m_bluetooth NOTIFY changed)
-    Q_PROPERTY(bool dnd MEMBER m_dnd NOTIFY changed)
-    Q_PROPERTY(bool keepAwake MEMBER m_keepAwake NOTIFY changed)
-    Q_PROPERTY(bool editMode MEMBER m_editMode NOTIFY changed)
+    Q_PROPERTY(QString batteryState MEMBER m_batteryState NOTIFY batteryChanged)
+    Q_PROPERTY(int batteryMinutes MEMBER m_batteryMinutes NOTIFY batteryChanged)
+    Q_PROPERTY(int volume MEMBER m_volume NOTIFY volumeChanged)
+    Q_PROPERTY(bool muted MEMBER m_muted NOTIFY volumeChanged)
+    Q_PROPERTY(bool wifi MEMBER m_wifi NOTIFY networkChanged)
+    Q_PROPERTY(bool bluetooth MEMBER m_bluetooth NOTIFY networkChanged)
+    Q_PROPERTY(bool dnd MEMBER m_dnd NOTIFY dndChanged)
+    Q_PROPERTY(bool keepAwake MEMBER m_keepAwake NOTIFY keepAwakeChanged)
+    Q_PROPERTY(bool editMode MEMBER m_editMode NOTIFY editModeChanged)
     // Names of the VPNs up now (NetworkManager's vpn, wireguard and tun connections, Tailscale included).
-    Q_PROPERTY(QStringList vpns MEMBER m_vpns NOTIFY changed)
+    Q_PROPERTY(QStringList vpns MEMBER m_vpns NOTIFY vpnsChanged)
     // No keyboard or pointer input for a minute; the idle animation pauses.
-    Q_PROPERTY(bool userIdle MEMBER m_userIdle NOTIFY changed)
+    Q_PROPERTY(bool userIdle MEMBER m_userIdle NOTIFY userIdleChanged)
 
 public:
     explicit SystemStatus(QObject *parent = nullptr);
@@ -56,6 +56,8 @@ public:
     static bool silenced(bool ownDnd, bool trayDnd, bool inhibited, bool ignoreHolds);
 
     Q_INVOKABLE void refresh();
+    // Hands freed memory back to the system, once the panel or the settings window are gone.
+    Q_INVOKABLE void releaseMemory();
     Q_INVOKABLE void refreshBattery() { readBattery(); }
     // Plasma announces no change to its edit mode, so it has to be asked.
     Q_INVOKABLE void refreshEditMode();
@@ -92,7 +94,15 @@ public:
     Q_INVOKABLE void pickColor();
 
 Q_SIGNALS:
-    void changed();
+    // Each only when one of its values differs.
+    void batteryChanged();
+    void volumeChanged();
+    void networkChanged();
+    void dndChanged();
+    void keepAwakeChanged();
+    void editModeChanged();
+    void vpnsChanged();
+    void userIdleChanged();
     void aboutToScreenshot();
     void brightnessChanged(int percent);
     void colorPicked(const QString &hex);

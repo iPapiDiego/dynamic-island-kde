@@ -12,7 +12,7 @@ Item {
     // The position to show, counted on between the player's own updates.
     readonly property real livePosition: clock.value
     readonly property LivePosition songClock: clock
-    LivePosition { id: clock; player: island.player; active: island.mode === "peek" || island.mode === "open" || island.wantsLyrics }
+    LivePosition { id: clock; player: island.player; active: island.mode === "peek" || island.mode === "open" || island.showsLyricLine }
     // Players to pick from in the Music tab (PlayerSource.choices), and the pick.
     property var playerChoices: []
     signal playerPicked(var p)

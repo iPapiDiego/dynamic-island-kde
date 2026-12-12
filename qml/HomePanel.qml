@@ -26,7 +26,7 @@ Item {
         if (tab === "home")
             return findCover(homeTab, "cardCover")
         if (tab === "music")
-            return findCover(musicTab, "musicCover")
+            return findCover(musicTab.item, "musicCover")
         return null
     }
     function findCover(item, name) {
@@ -46,6 +46,11 @@ Item {
     property var calendar: null
     property bool hour12: false
     property string tab: "home"
+    property bool musicBuilt: false
+    function keepMusic() {
+        if (tab === "music")
+            musicBuilt = true
+    }
     // Esc closes the panel. A focused search box handles its own Esc first.
     signal closeRequested()
     focus: true
@@ -101,8 +106,12 @@ Item {
     // Leaving the Notifications tab marks everything in it seen. The panel is destroyed on close, so that counts too.
     signal notificationsLeft()
     property string shownTab
-    Component.onCompleted: shownTab = tab
+    Component.onCompleted: {
+        shownTab = tab
+        keepMusic()
+    }
     onTabChanged: {
+        keepMusic()
         if (shownTab === "notifications")
             notificationsLeft()
         shownTab = tab
@@ -454,20 +463,24 @@ Item {
                 }
             }
         }
-        MusicPlayer {
+        // Built the first time it's shown, then kept while the panel is up: it remembers the lyrics view.
+        Loader {
             id: musicTab
-            objectName: "musicPlayer"
-            choices: panel.playerChoices
-            onPicked: p => panel.playerPicked(p)
-            coverHidden: panel.coverHidden
-            lyrics: panel.lyrics
             anchors.fill: parent
+            active: panel.musicBuilt || panel.tab === "music"
             visible: panel.tab === "music"
-            player: panel.player
-            clock: panel.songClock
-            artUrl: panel.artUrl
-            tint: panel.musicTint
-            accentTint: panel.accentTint
+            sourceComponent: MusicPlayer {
+                objectName: "musicPlayer"
+                choices: panel.playerChoices
+                onPicked: p => panel.playerPicked(p)
+                coverHidden: panel.coverHidden
+                lyrics: panel.lyrics
+                player: panel.player
+                clock: panel.songClock
+                artUrl: panel.artUrl
+                tint: panel.musicTint
+                accentTint: panel.accentTint
+            }
         }
         Loader {
             objectName: "mixerTab"
@@ -554,7 +567,7 @@ Item {
             anchors.fill: parent
             active: panel.tab === "notifications" && panel.history !== null
             sourceComponent: NotificationsTab {
-                groups: panel.history.groups
+                groups: L.historyGroups(panel.history.items)
                 lastSeen: panel.history.lastSeen
                 onOpenRequested: (id, entry, origin) => {
                     panel.history.markSeen(id)

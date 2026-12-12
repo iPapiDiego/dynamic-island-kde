@@ -93,7 +93,7 @@ QtObject {
             return
         }
         if (cache.has(key)) {
-            show(cache.get(key))
+            show(L.recall(cache, key))
             return
         }
         if (partial && partial.key === key) {
@@ -189,7 +189,7 @@ QtObject {
                 asking = ""
                 // A word-timed answer can't be bettered; anything else might be, once the failed source is back.
                 if (!failed || (r.lines && r.lines.some(x => x.words)))
-                    cache.set(k, r)
+                    L.remember(cache, k, r)
                 else if (r.state !== "none")
                     partial = { key: k, result: r }
                 show(r)

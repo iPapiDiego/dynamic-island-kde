@@ -13,11 +13,13 @@ Rectangle {
 
     Image {
         id: cover
+        objectName: "coverImage"
         anchors.fill: parent
         source: art.source
         fillMode: Image.PreserveAspectCrop
-        // Covers arrive at 640px; decode small and mipmap so the 18px pill icon isn't jagged.
-        sourceSize: Qt.size(128, 128)
+        // Covers arrive at 640px; decode smaller (still sharp on a scaled screen) and mipmap so the 18px
+        // pill icon isn't jagged.
+        sourceSize: Qt.size(256, 256)
         mipmap: true
         asynchronous: true
         visible: false
