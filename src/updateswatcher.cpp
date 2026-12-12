@@ -109,5 +109,6 @@ void UpdatesWatcher::upgrade()
 {
     const QStringList cmd = upgradeCommand();
     // --hold keeps the window open to read the result.
-    QProcess::startDetached(QStringLiteral("konsole"), QStringList{QStringLiteral("--hold"), QStringLiteral("-e")} + cmd);
+    if (!QProcess::startDetached(QStringLiteral("konsole"), QStringList{QStringLiteral("--hold"), QStringLiteral("-e")} + cmd))
+        qWarning("UpdatesWatcher: konsole could not be started");
 }

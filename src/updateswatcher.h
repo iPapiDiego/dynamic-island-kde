@@ -6,17 +6,17 @@
 #include <QTimer>
 #include <qqmlintegration.h>
 
-// How many repo packages have an update waiting, from `checkupdates` (pacman-contrib), run every 30 minutes while enabled.
-// ponytail: repo packages only; AUR (`paru -Qua`) would be a second command and a second count.
+// How many packages have an update waiting, from `dnf check-upgrade`, run every 30 minutes while enabled
+// and again after the rpm database changes.
 class UpdatesWatcher : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
 
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
-    // -1 until the first check finishes, or when checkupdates is missing or failed.
+    // -1 until the first check finishes, or when dnf is missing or failed.
     Q_PROPERTY(int count READ count NOTIFY countChanged)
-    // [{name, from, to}] for the updates found, in checkupdates' order.
+    // [{name, from, to}] for the updates found, in dnf's order.
     Q_PROPERTY(QVariantList packages READ packages NOTIFY countChanged)
 
 public:

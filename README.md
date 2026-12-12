@@ -10,6 +10,8 @@ https://github.com/user-attachments/assets/41d47ead-64d6-4dfa-99cd-7c2cd56dae01
 
 I wanted something like the Dynamic Island on macOS for my Arch setup, inspired by Notchy. I built it with Claude as a coding assistant: Claude wrote most of the code, and I decided what it should do and tried it out on my laptop (CachyOS, Plasma 6, Wayland) as it grew.
 
+> **This fork** (branch `diego`) is adapted to Fedora: updates through dnf, Fedora's connectivity check, no prayer times or BMKG earthquake alerts, a Spanish interface that follows the system language, font sizes that follow Plasma's, and lighter on CPU and memory.
+
 ## Install
 
 ### Requirements
@@ -18,12 +20,13 @@ I wanted something like the Dynamic Island on macOS for my Arch setup, inspired 
 - It uses Plasma's private music and volume modules. A Plasma update can change those and break the music or mixer parts.
 - Browser downloads only show if Plasma's browser integration add-on is installed in the browser.
 
-Packages on Arch:
+Packages on Fedora:
 
 ```sh
-sudo pacman -S --needed cmake ninja qt6-base qt6-declarative qt6-shadertools \
-    layer-shell-qt kirigami kcalendarcore kguiaddons kconfig kidletime kglobalaccel kwindowsystem \
-    plasma-workspace plasma-pa wireplumber networkmanager bluez-utils spectacle
+sudo dnf install cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools-devel qt6-qttools-devel \
+    layer-shell-qt-devel kf6-kirigami kf6-kcalendarcore-devel kf6-kguiaddons-devel kf6-kconfig-devel \
+    kf6-kidletime-devel kf6-kglobalaccel-devel kf6-kwindowsystem-devel dbus-devel \
+    plasma-pa wireplumber NetworkManager bluez spectacle
 ```
 
 ### Build and run
@@ -85,9 +88,8 @@ Short alerts pop up in the pill for:
 - Notifications. These replace Plasma's popups. Click one to open its app, or use the app's own buttons (Mark as read, Accept, ...) right on the alert. Typed replies still go through Plasma's popup, because only Plasma can deliver them to the app.
 - Downloads and copies finishing or failing. Click a finished one to open its folder.
 - An app starting to use the microphone or camera, a Bluetooth device connecting, and the charger being plugged in or out.
-- The internet going down while Wi-Fi is on, and coming back. Once a minute the island loads Arch's small NetworkManager test page (ping.archlinux.org) to tell.
+- The internet going down while Wi-Fi is on, and coming back. Once a minute the island loads Fedora's NetworkManager test page (fedoraproject.org/static/hotspot.txt) to tell.
 - A calendar event 5 minutes before it starts. Click it to join when the event has a Meet, Zoom or Teams link.
-- An earthquake felt near you, in Indonesia only. Every 2 minutes the island downloads BMKG's public list of felt earthquakes and works out the distance on your computer, so BMKG never learns where you are. Click it for BMKG's page.
 - A VPN connecting or dropping, Tailscale and WireGuard included.
 - Memory reaching 90% used, and the processor staying at 95°C or more for a minute. Each warns once, then again only after it has come back down.
 - A drive getting past 90% full, once until it drops back under 85%. Click it to open Filelight (or the file manager) on your home folder.
@@ -98,7 +100,7 @@ Over a full-screen game or film, alerts still show for a moment. Notifications o
 
 ### Panel tabs
 
-- **Home:** today's prayer times (if turned on), music, the month calendar, weather for the next few hours, upcoming events and the timer. Click a day in the calendar to see its events; public holidays are orange and festivals have an orange dot. Click the weather for the full forecast on weather.com. Events with a Meet, Zoom or Teams link get a Join button.
+- **Home:** music, the month calendar, weather for the next few hours, upcoming events and the timer. Click a day in the calendar to see its events; public holidays are orange and festivals have an orange dot. Click the weather for the full forecast on weather.com. Events with a Meet, Zoom or Teams link get a Join button.
 - **Music:** the cover with a soft colour glow, seeking, shuffle, repeat and player volume. With more than one player open, pick which one the island follows. The lyrics button shows synced lyrics; click a line to jump to it. The level bars, seek bars and a thin edge on the pill can take the cover's main colour (Settings → Look).
 - **Timer:** drag the minute tape or pick a preset, or start a Pomodoro (25 minutes of focus, 5 minute breaks, a long break every fourth). The pill's countdown is red while you focus and green on a break.
 - **Sound mixer:** output and input devices, mic level, and volume for each app.
@@ -131,14 +133,6 @@ Open Settings with the gear button in the panel. It covers style and accent colo
 ### Weather
 
 Weather comes from [Open-Meteo](https://open-meteo.com). Your location is found from your IP address through geojs.io, or you can set a city in Settings. If the IP lookup gives no city name, the place is named from its coordinates through BigDataCloud.
-
-### Prayer times
-
-- Off by default. Turn them on in Settings → Prayer times.
-- They're worked out on your computer from the weather location, with no extra service.
-- The method follows your country: Kemenag in Indonesia, JAKIM in Malaysia, MUIS in Singapore, Umm al-Qura in Saudi Arabia, and so on, with Muslim World League elsewhere. You can also pick one yourself, and move each prayer a few minutes to match your mosque.
-- From half an hour before each prayer, a short reminder pops up every 5 minutes. An alert comes at the prayer time.
-- The call to prayer has its own switch, also off by default. While it plays, the alert stays; click the alert to stop the sound. The built-in recording is [Beautiful adhan](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg) by Adam-synagda (CC0), with the voice lightly brought forward. "Use my own…" plays an MP3, OGG, Opus, FLAC or WAV file of your choice instead, and Subuh can have its own.
 
 ### Lyrics and missing covers
 

@@ -36,7 +36,7 @@ The interface tests are in `tests/`. To run one file while you work on it:
 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/tst_island.qml -import build
 ```
 
-(`/usr/lib/qt6/bin` is where Arch puts it; other distributions may use another folder.)
+(`/usr/lib64/qt6/bin` on Fedora, `/usr/lib/qt6/bin` on Arch; other distributions may use another folder.)
 
 All tests must pass before a pull request is merged. A change to how something behaves should come with a test that fails without the change.
 
