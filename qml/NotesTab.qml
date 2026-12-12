@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC
 import "logic.js" as L
+import org.kde.kirigami as Kirigami
 
 // Notes from NotesStore (or fakes in tests); saves a moment after typing stops.
 Item {
@@ -67,7 +68,7 @@ Item {
             Text {
                 text: qsTr("NOTES")
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.6
             }
@@ -76,7 +77,7 @@ Item {
                 anchors.right: parent.right
                 text: qsTr("+ New")
                 color: newArea.containsMouse ? Qt.lighter(palette.accent, 1.15) : palette.accent
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.Medium
                 MouseArea {
                     id: newArea
@@ -115,7 +116,7 @@ Item {
                         width: parent.width
                         text: note.modelData.title
                         color: palette.windowText
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -123,7 +124,7 @@ Item {
                         width: parent.width
                         text: L.noteWhen(note.modelData.modified, tab.now(), tab.hour12) + (note.modelData.preview ? " · " + note.modelData.preview : "")
                         color: palette.placeholderText
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                         elide: Text.ElideRight
                     }
                 }
@@ -160,7 +161,7 @@ Item {
                 selectionColor: palette.accent
                 placeholderText: qsTr("Write something…")
                 placeholderTextColor: palette.mid
-                font.pixelSize: 14
+                font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
                 background: null
                 onTextChanged: if (activeFocus) saveTimer.restart()
             }
@@ -173,7 +174,7 @@ Item {
             Text {
                 text: qsTr("First line is the title")
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
             Text {
                 objectName: "noteDelete"
@@ -182,7 +183,7 @@ Item {
                 anchors.rightMargin: 14
                 text: qsTr("Delete")
                 color: deleteArea.containsMouse ? "#ff8a8a" : palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 MouseArea {
                     id: deleteArea
                     anchors.fill: parent
@@ -198,7 +199,7 @@ Item {
                 anchors.right: parent.right
                 text: saveTimer.running ? qsTr("Saving…") : qsTr("Saved")
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
         }
     }

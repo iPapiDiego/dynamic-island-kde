@@ -38,7 +38,7 @@ Column {
             leftPadding: 10
             rightPadding: 10
             clip: true
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             verticalAlignment: TextInput.AlignVCenter
             onAccepted: todo.submit()
 
@@ -55,7 +55,7 @@ Column {
                 x: 10
                 text: qsTr("Add a task")
                 color: palette.mid
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
         }
 
@@ -71,7 +71,7 @@ Column {
                 text: qsTr("Add")
                 color: "#ffffff"
                 font.bold: true
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
 
             MouseArea {
@@ -86,7 +86,7 @@ Column {
         visible: todo.items.length === 0
         text: qsTr("Nothing to do. Add a task above; the next one shows on the idle pill.")
         color: palette.placeholderText
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
     }
 
     ListView {
@@ -119,7 +119,7 @@ Column {
                     anchors.centerIn: parent
                     text: "✓"
                     color: "#ffffff"
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                     visible: row.modelData.done
                 }
 
@@ -137,7 +137,7 @@ Column {
                 text: row.modelData.text
                 color: row.modelData.done ? palette.mid : palette.windowText
                 font.strikeout: row.modelData.done
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -154,7 +154,7 @@ Column {
                     anchors.centerIn: parent
                     text: "✕"
                     color: deleteArea.containsMouse ? "#ff8a8a" : palette.mid
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
 
                 MouseArea {
@@ -173,7 +173,7 @@ Column {
         visible: todo.doneCount > 0
         text: qsTr("Clear %1 done").arg(todo.doneCount)
         color: clearArea.containsMouse ? palette.windowText : palette.placeholderText
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         MouseArea {
             id: clearArea
             anchors.fill: parent

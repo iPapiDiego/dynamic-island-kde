@@ -1,5 +1,6 @@
 import QtQuick
 import "logic.js" as L
+import org.kde.kirigami as Kirigami
 
 Item {
     id: tab
@@ -23,7 +24,7 @@ Item {
             Text {
                 text: tab.clock.slice(0, parent.split)
                 color: palette.windowText
-                font.pixelSize: 84
+                font.pixelSize: Math.round(84 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.ExtraLight
                 font.letterSpacing: -2
                 font.features: { "tnum": 1 }
@@ -32,7 +33,7 @@ Item {
                 anchors.baseline: parent.children[0].baseline
                 text: tab.clock.slice(parent.split)
                 color: palette.placeholderText
-                font.pixelSize: 40
+                font.pixelSize: Math.round(40 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.Light
                 font.features: { "tnum": 1 }
             }
@@ -44,7 +45,7 @@ Item {
                 : tab.timer.paused ? qsTr("Paused")
                 : qsTr("Ends at %1").arg(L.clockTime(new Date(tab.timer.endMs), tab.hour12))
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
 
         Item { width: 1; height: 22 }
@@ -100,7 +101,7 @@ Item {
             bottomPadding: 10
             text: !tab.timer.pomodoro ? "" : qsTr("%1 · round %2").arg(tab.timer.phase === "work" ? qsTr("Focus") : tab.timer.phase === "longBreak" ? qsTr("Long break") : qsTr("Break")).arg(tab.timer.round)
             color: tab.timer.phase === "work" ? "#ff6b5a" : "#30d158"
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
         }
 

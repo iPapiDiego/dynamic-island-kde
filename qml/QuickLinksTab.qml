@@ -19,7 +19,7 @@ Item {
         Text {
             text: qsTr("QUICK LINKS")
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             font.letterSpacing: 0.6
         }
@@ -29,7 +29,7 @@ Item {
             anchors.right: parent.right
             text: qsTr("Edit")
             color: editArea.containsMouse ? Qt.lighter(palette.accent, 1.15) : palette.accent
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.Medium
             MouseArea {
                 id: editArea
@@ -51,7 +51,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: qsTr("Sites and folders you open every day, one click away")
             color: palette.placeholderText
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
         Pill {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -111,7 +111,7 @@ Item {
                         width: parent.width
                         text: tile.modelData.name || L.linkName(tile.modelData.url)
                         color: palette.windowText
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -119,7 +119,7 @@ Item {
                         width: parent.width
                         text: tile.folder ? decodeURIComponent(tile.modelData.url.substring(7)).replace(tab.home, "~") : L.linkName(tile.modelData.url)
                         color: palette.placeholderText
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                         elide: Text.ElideMiddle
                     }
                 }

@@ -1,6 +1,7 @@
 import QtQuick
 import "logic.js" as L
 import QtQuick.Controls as QQC
+import org.kde.kirigami as Kirigami
 
 // Lyrics from LyricsSource: synced ones follow the song and seek on click; plain ones scroll.
 // Synced lyrics move like Spotifry's lyrics page: the line coming up grows a little before its
@@ -92,12 +93,12 @@ Item {
             : view.state === "off" ? qsTr("Lyrics are off in Settings")
             : qsTr("No lyrics found for this song")
         color: palette.placeholderText
-        font.pixelSize: 13
+        font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
     }
 
     FontMetrics {
         id: metrics
-        font.pixelSize: 14
+        font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
         font.weight: Font.DemiBold
     }
 
@@ -240,7 +241,7 @@ Item {
             width: view.width - 12
             text: view.plain
             color: palette.text
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
             lineHeight: 1.2
             wrapMode: Text.WordWrap
         }

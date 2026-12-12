@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC
+import org.kde.kirigami as Kirigami
 
 // The packages waiting for an update (UpdatesWatcher), and a button that upgrades them in a terminal.
 Item {
@@ -19,7 +20,7 @@ Item {
             text: tab.packages.length === 0 ? qsTr("Everything is up to date")
                 : tab.packages.length === 1 ? qsTr("1 update waiting") : qsTr("%1 updates waiting").arg(tab.packages.length)
             color: palette.windowText
-            font.pixelSize: 15
+            font.pixelSize: Math.round(15 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
         }
         Pill {
@@ -60,7 +61,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: modelData.name
                 color: palette.windowText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -72,7 +73,7 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 text: (modelData.from ? modelData.from + "  →  " : "") + modelData.to
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.features: { "tnum": 1 }
                 elide: Text.ElideLeft
             }

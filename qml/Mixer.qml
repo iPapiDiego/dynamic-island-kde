@@ -118,7 +118,7 @@ Item {
                 anchors.right: parent.right
                 text: qsTr("Reset all to 100%")
                 color: resetArea.containsMouse ? Qt.lighter(palette.accent, 1.15) : palette.accent
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 MouseArea {
                     id: resetArea
                     anchors.fill: parent
@@ -134,7 +134,7 @@ Item {
             topPadding: 6
             text: qsTr("No apps are playing sound")
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
 
         Repeater {
@@ -162,7 +162,7 @@ Item {
                         width: parent.width
                         text: row.appName
                         color: row.modelData.muted ? palette.mid : palette.windowText
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -170,7 +170,7 @@ Item {
                         width: parent.width
                         text: row.modelData.muted ? qsTr("Muted") : row.modelData.corked ? qsTr("Paused") : row.modelData.name
                         color: palette.placeholderText
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                         elide: Text.ElideRight
                     }
                 }
@@ -188,7 +188,7 @@ Item {
                     horizontalAlignment: Text.AlignRight
                     text: Math.round(row.modelData.volume / mixer.full * 100) + "%"
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.features: { "tnum": 1 }
                 }
                 MuteButton {
@@ -202,7 +202,7 @@ Item {
 
     component Heading: Text {
         color: palette.placeholderText
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         font.weight: Font.DemiBold
         font.letterSpacing: 0.6
     }
@@ -263,7 +263,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: dv.device ? Math.round(dv.device.volume / mixer.full * 100) + "%" : ""
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.features: { "tnum": 1 }
         }
     }

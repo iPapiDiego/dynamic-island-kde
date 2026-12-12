@@ -29,14 +29,14 @@ Item {
                 anchors.baseline: parent.children[1].baseline
                 text: qsTr("Notifications")
                 color: palette.windowText
-                font.pixelSize: 15
+                font.pixelSize: Math.round(15 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
             }
             Text {
                 objectName: "notifHeader"
                 text: tab.newCount ? qsTr("%1 new").arg(tab.newCount) : qsTr("all seen")
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
         }
         Rectangle {
@@ -52,7 +52,7 @@ Item {
                 anchors.centerIn: parent
                 text: qsTr("Clear all")
                 color: clearArea.containsMouse ? palette.windowText : palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
             MouseArea {
                 id: clearArea
@@ -107,14 +107,14 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: qsTr("No notifications")
             color: palette.windowText
-            font.pixelSize: 14
+            font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: qsTr("New ones will be saved here.")
             color: palette.placeholderText
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
     }
 
@@ -153,7 +153,7 @@ Item {
                     anchors.verticalCenter: appIcon.verticalCenter
                     text: card.modelData.app
                     color: palette.text
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -164,7 +164,7 @@ Item {
                     anchors.verticalCenter: appIcon.verticalCenter
                     text: card.modelData.rows.length > 1 ? card.modelData.rows.length : ""
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
             }
 
@@ -203,7 +203,7 @@ Item {
                         width: timeText.x - x - 10
                         text: row.modelData.title
                         color: row.isNew ? palette.windowText : palette.text
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.weight: row.isNew ? Font.DemiBold : Font.Normal
                         elide: Text.ElideRight
                     }
@@ -215,7 +215,7 @@ Item {
                         anchors.baseline: titleText.baseline
                         text: L.ago(row.modelData.time, tab.now())
                         color: palette.mid
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.features: { "tnum": 1 }
                     }
                     Text {
@@ -225,7 +225,7 @@ Item {
                         width: removeButton.x - x - 10
                         text: row.modelData.body
                         color: palette.placeholderText
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                         elide: Text.ElideRight
                     }
                     Rectangle {

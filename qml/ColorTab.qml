@@ -47,7 +47,7 @@ Item {
                 wrapMode: Text.Wrap
                 text: qsTr("Pick any colour on your screen")
                 color: palette.placeholderText
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
         }
         Pill {
@@ -86,7 +86,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.label
                     color: palette.placeholderText
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.6
                 }
@@ -95,7 +95,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: parent.value
                     color: tab.formats ? palette.windowText : palette.mid
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.features: { "tnum": 1 }
                 }
                 Row {
@@ -109,7 +109,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: qsTr("Copied")
                         color: palette.accent
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                     }
                     Kirigami.Icon {
                         anchors.verticalCenter: parent.verticalCenter
@@ -137,7 +137,7 @@ Item {
             visible: tab.colors.length > 0
             text: qsTr("RECENT")
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             font.letterSpacing: 0.6
         }

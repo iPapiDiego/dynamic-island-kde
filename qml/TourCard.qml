@@ -30,7 +30,7 @@ Slide {
             width: parent.width
             text: L.tr(parent.parent.step.title)
             color: palette.windowText
-            font.pixelSize: 14
+            font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
         }
         Text {
@@ -38,7 +38,7 @@ Slide {
             width: parent.width
             text: L.tr(parent.parent.step.body)
             color: palette.text
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight
@@ -75,7 +75,7 @@ Slide {
             height: 26
             radius: 13
             color: skipArea.containsMouse ? Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.12) : "transparent"
-            Text { id: skipText; anchors.centerIn: parent; text: qsTr("Skip"); color: palette.placeholderText; font.pixelSize: 12 }
+            Text { id: skipText; anchors.centerIn: parent; text: qsTr("Skip"); color: palette.placeholderText; font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10) }
             MouseArea { id: skipArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: island.skipTour() }
         }
         Rectangle {
@@ -89,7 +89,7 @@ Slide {
                 anchors.centerIn: parent
                 text: island.tourStep + 1 < L.TOUR.length ? qsTr("Next") : qsTr("Got it")
                 color: "#ffffff"
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
             }
             MouseArea { id: nextArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: island.nextTourStep() }

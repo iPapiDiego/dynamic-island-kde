@@ -83,7 +83,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: sr.label
             color: palette.windowText
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
             elide: Text.ElideRight
         }
         Item {
@@ -116,7 +116,7 @@ Item {
             text: sr.valueText
             textFormat: Text.StyledText
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             elide: Text.ElideRight
         }
     }
@@ -138,7 +138,7 @@ Item {
             y: 14
             text: qsTr("Processor")
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
         Row {
             x: 16
@@ -148,7 +148,7 @@ Item {
                 objectName: "cpuLoad"
                 text: tab.stats.cpuPercent >= 0 ? tab.stats.cpuPercent + "%" : "—"
                 color: palette.windowText
-                font.pixelSize: 28
+                font.pixelSize: Math.round(28 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -156,7 +156,7 @@ Item {
                 visible: tab.stats.cpuTemp >= 0
                 text: tab.stats.cpuTemp + "°C"
                 color: tab.amber
-                font.pixelSize: 15
+                font.pixelSize: Math.round(15 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
             }
         }
@@ -168,7 +168,7 @@ Item {
             Row {
                 spacing: 5
                 Rectangle { width: 12; height: 2; y: 5; color: palette.windowText }
-                Text { text: qsTr("Use"); color: palette.placeholderText; font.pixelSize: 11 }
+                Text { text: qsTr("Use"); color: palette.placeholderText; font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10) }
             }
             Row {
                 spacing: 5
@@ -185,7 +185,7 @@ Item {
                         PathLine { x: 12; y: 6 }
                     }
                 }
-                Text { text: qsTr("Heat"); color: palette.placeholderText; font.pixelSize: 11 }
+                Text { text: qsTr("Heat"); color: palette.placeholderText; font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10) }
             }
         }
 
@@ -231,7 +231,7 @@ Item {
             anchors.bottomMargin: 10
             text: qsTr("1 min ago")
             color: palette.mid
-            font.pixelSize: 10
+            font.pixelSize: Math.round(10 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
         Text {
             anchors.right: parent.right
@@ -240,7 +240,7 @@ Item {
             anchors.bottomMargin: 10
             text: qsTr("now")
             color: palette.mid
-            font.pixelSize: 10
+            font.pixelSize: Math.round(10 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
     }
     Item {
@@ -252,14 +252,14 @@ Item {
             x: 4
             text: qsTr("%1 threads").arg(tab.stats.threads) + (tab.stats.clockGHz > 0 ? " · " + L.decimal(tab.stats.clockGHz, 1) + " GHz" : "")
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
         Text {
             anchors.right: parent.right
             anchors.rightMargin: 4
             text: L.uptimeText(tab.stats.uptimeSeconds)
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
     }
 
@@ -317,7 +317,7 @@ Item {
                 textFormat: Text.StyledText
                 text: "↓ " + tab.bold(L.rateText(tab.stats.rxRate)) + "   ↑ " + tab.bold(L.rateText(tab.stats.txRate))
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 elide: Text.ElideRight
             }
         }
@@ -329,7 +329,7 @@ Item {
             Text {
                 text: qsTr("Using the most right now")
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
             Text {
                 objectName: "openMonitor"
@@ -337,7 +337,7 @@ Item {
                 anchors.right: parent.right
                 text: qsTr("Open System Monitor")
                 color: palette.link
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -380,7 +380,7 @@ Item {
                     text: app.modelData.name
                     textFormat: Text.PlainText
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     elide: Text.ElideRight
                 }
                 Text {
@@ -392,7 +392,7 @@ Item {
                     textFormat: Text.StyledText
                     text: app.modelData.cpu >= 0 ? tab.bold(app.modelData.cpu + "%") + " CPU" : "—"
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
                 Text {
                     visible: !app.asking
@@ -402,7 +402,7 @@ Item {
                     horizontalAlignment: Text.AlignRight
                     text: L.formatSize(app.modelData.memory)
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
                 Item {
                     visible: !app.asking
@@ -418,7 +418,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: qsTr("Desktop")
                         color: palette.mid
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                     }
                     Rectangle {
                         objectName: "appQuit-" + app.index
@@ -434,7 +434,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTr("Stop")
                             color: palette.windowText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                         }
                         MouseArea {
                             id: quitArea
@@ -457,7 +457,7 @@ Item {
                             textFormat: Text.StyledText
                             text: qsTr("Stop %1?").arg(app.modelData.name.replace(/&/g, "&amp;").replace(/</g, "&lt;")) + " <font color='" + palette.placeholderText + "'>" + qsTr("Unsaved work in it is lost.") + "</font>"
                             color: palette.windowText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                             elide: Text.ElideRight
                         }
                         Row {
@@ -471,7 +471,7 @@ Item {
                                 height: 24
                                 radius: 12
                                 color: palette.button
-                                Text { id: cancelLabel; anchors.centerIn: parent; text: qsTr("Cancel"); color: palette.windowText; font.pixelSize: 12 }
+                                Text { id: cancelLabel; anchors.centerIn: parent; text: qsTr("Cancel"); color: palette.windowText; font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10) }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tab.confirming = "" }
                             }
                             Rectangle {
@@ -480,7 +480,7 @@ Item {
                                 height: 24
                                 radius: 12
                                 color: "#d70015"
-                                Text { id: confirmLabel; anchors.centerIn: parent; text: qsTr("Stop"); color: "#ffffff"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                Text { id: confirmLabel; anchors.centerIn: parent; text: qsTr("Stop"); color: "#ffffff"; font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10); font.weight: Font.DemiBold }
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor

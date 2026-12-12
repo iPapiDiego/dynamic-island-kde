@@ -24,7 +24,7 @@ QQC.Popup {
         Text {
             text: qsTr("BLUETOOTH DEVICES")
             color: palette.placeholderText
-            font.pixelSize: 11
+            font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             font.letterSpacing: 0.6
         }
@@ -33,7 +33,7 @@ QQC.Popup {
             visible: popup.devices.length === 0
             text: qsTr("No devices connected")
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
         Repeater {
             model: popup.devices
@@ -63,7 +63,7 @@ QQC.Popup {
                             width: parent.width - batteryText.implicitWidth - 8
                             text: modelData.name
                             color: palette.windowText
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                         }
@@ -73,7 +73,7 @@ QQC.Popup {
                             anchors.right: parent.right
                             text: modelData.battery >= 0 ? modelData.battery + "%" : "—"
                             color: modelData.battery >= 0 && modelData.battery <= 15 ? "#ff6b6b" : palette.placeholderText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                             font.features: { "tnum": 1 }
                         }
                     }

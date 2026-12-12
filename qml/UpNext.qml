@@ -1,5 +1,6 @@
 import QtQuick
 import "logic.js" as L
+import org.kde.kirigami as Kirigami
 
 Column {
     id: up
@@ -53,7 +54,7 @@ Column {
             objectName: "upNextHeading"
             text: up.day ? L.dayName(up.day, up.now()).toUpperCase() : qsTr("UP NEXT")
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             font.letterSpacing: 0.6
         }
@@ -63,7 +64,7 @@ Column {
             anchors.right: parent.right
             text: qsTr("Upcoming")
             color: backArea.containsMouse ? palette.windowText : palette.accent
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             MouseArea {
                 id: backArea
                 anchors.fill: parent
@@ -85,7 +86,7 @@ Column {
                 width: up.hour12 ? 58 : 48
                 text: modelData.holiday ? (modelData.publicHoliday ? qsTr("Holiday") : qsTr("Festival")) : L.eventWhen(modelData, up.hour12)
                 color: modelData.holiday ? "#ff9f0a" : palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.features: { "tnum": 1 }
                 topPadding: 1
             }
@@ -96,14 +97,14 @@ Column {
                     width: parent.width
                     text: modelData.title
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
                 Text {
                     text: L.eventDetail(modelData, new Date(), up.day !== null)
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
             }
             Pill {
@@ -122,7 +123,7 @@ Column {
         visible: up.day !== null && up.events.length > up.dayLimit
         text: qsTr("+%1 more").arg(up.events.length - up.dayLimit)
         color: palette.placeholderText
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
     }
 
     Text {
@@ -131,7 +132,7 @@ Column {
         visible: up.events.length === 0
         wrapMode: Text.WordWrap
         color: palette.placeholderText
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         text: !up.calendar || !up.calendar.configured ? qsTr("Add your Google Calendar link to see events here")
             : !up.calendar.loaded ? qsTr("Loading events…")
             : !up.calendar.ok && up.calendar.lastSuccess.getTime() > 0

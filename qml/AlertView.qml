@@ -61,7 +61,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: Math.round(view.a.value || 0)
             color: palette.windowText
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }
@@ -133,7 +133,7 @@ Item {
                         width: parent.width
                         text: view.a.title || ""
                         color: view.a.ok ? palette.windowText : "#ff8a8a"
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -142,7 +142,7 @@ Item {
                         width: parent.width
                         text: view.a.body || ""
                         color: palette.placeholderText
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                         elide: Text.ElideRight
                     }
                 }
@@ -179,7 +179,7 @@ Item {
                         width: parent.width
                         text: view.a.title || ""
                         color: palette.windowText
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -188,7 +188,7 @@ Item {
                         width: parent.width
                         text: view.a.body || ""
                         color: palette.placeholderText
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                         elide: Text.ElideRight
                     }
                 }
@@ -199,7 +199,7 @@ Item {
                     anchors.topMargin: 2
                     text: qsTr("now")
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
             }
 
@@ -227,7 +227,7 @@ Item {
                             width: Math.min(implicitWidth, 126)
                             text: modelData.label
                             color: palette.windowText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                         }
@@ -263,14 +263,14 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: view.a.kind === "color" ? String(view.a.value).toUpperCase() : ""
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Copied")
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
             }
         }
@@ -296,7 +296,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Math.round(view.a.value || 0) + "%"
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                 }
@@ -304,7 +304,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: !view.a.plugged ? qsTr("On battery") : view.a.value >= 100 ? qsTr("Plugged in, full") : qsTr("Charging")
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
             }
         }
@@ -331,7 +331,7 @@ Item {
                     width: Math.min(implicitWidth, view.a.link ? 140 : 190)
                     text: view.a.title || ""
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -339,7 +339,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: view.a.time || ""
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
                 Rectangle {
                     visible: !!view.a.link
@@ -353,7 +353,7 @@ Item {
                         anchors.centerIn: parent
                         text: qsTr("Join")
                         color: "black"
-                        font.pixelSize: 11
+                        font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -381,7 +381,7 @@ Item {
                     width: Math.min(implicitWidth, 140)
                     text: view.a.name || "VPN"
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -389,7 +389,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: view.a.on ? qsTr("connected") : qsTr("disconnected")
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
             }
         }
@@ -415,7 +415,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: view.a.kind === "heat" ? qsTr("Processor %1°C").arg(Math.round(view.a.value || 0)) : qsTr("Memory %1% full").arg(Math.round(view.a.value || 0))
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                 }
@@ -423,7 +423,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: view.a.kind === "heat" ? qsTr("running hot") : qsTr("close some apps")
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
             }
         }
@@ -448,7 +448,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: view.a.online ? qsTr("Back online") : qsTr("No internet")
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                 }
             }
@@ -474,7 +474,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Drive %1% full").arg(Math.round(view.a.value || 0))
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                 }
@@ -482,7 +482,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Click to see why")
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
             }
         }
@@ -509,7 +509,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: view.a.on ? qsTr("Num Lock on") : qsTr("Num Lock off")
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                 }
             }
@@ -537,7 +537,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: view.a.on ? qsTr("Caps Lock on") : qsTr("Caps Lock off")
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                 }
             }
@@ -565,7 +565,7 @@ Item {
                     width: Math.min(implicitWidth, 140)
                     text: view.a.app || ""
                     color: palette.windowText
-                    font.pixelSize: 13
+                    font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -574,7 +574,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: view.a.device === "camera" ? qsTr("is using the camera") : qsTr("is using the microphone")
                     color: palette.placeholderText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
             }
         }
@@ -620,7 +620,7 @@ Item {
                         width: parent.width
                         text: view.a.name || ""
                         color: deviceCircle.parent.on ? palette.windowText : palette.placeholderText
-                        font.pixelSize: 14
+                        font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -656,7 +656,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: view.a.battery + "%"
                                 color: chipRow.parent.low ? "#ff8a8a" : palette.windowText
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                                 font.features: { "tnum": 1 }
                             }
                         }

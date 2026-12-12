@@ -20,7 +20,7 @@ Column {
             id: deg
             text: card.hasData ? card.weather.temperature + "°" : ""
             color: palette.windowText
-            font.pixelSize: 52
+            font.pixelSize: Math.round(52 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.ExtraLight
             font.letterSpacing: -1
             font.features: { "tnum": 1 }
@@ -42,7 +42,7 @@ Column {
                 Text {
                     text: card.info.text
                     color: palette.windowText
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                 }
             }
@@ -51,7 +51,7 @@ Column {
                 elide: Text.ElideRight
                 text: card.hasData ? (card.weather.city ? card.weather.city + " · " : "") + qsTr("H %1° L %2°").arg(card.weather.high).arg(card.weather.low) : ""
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
         }
     }
@@ -68,14 +68,14 @@ Column {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: modelData.hour + ":00"
                     color: palette.placeholderText
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.features: { "tnum": 1 }
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: modelData.temperature + "°"
                     color: palette.windowText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.Medium
                     font.features: { "tnum": 1 }
                 }
@@ -87,7 +87,7 @@ Column {
         visible: !card.hasData
         text: qsTr("Weather unavailable")
         color: palette.placeholderText
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
     }
 
     // Handlers, not a MouseArea: a Column places its children itself.

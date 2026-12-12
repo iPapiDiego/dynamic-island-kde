@@ -1,5 +1,6 @@
 import QtQuick
 import "logic.js" as L
+import org.kde.kirigami as Kirigami
 
 Column {
     id: card
@@ -15,7 +16,7 @@ Column {
     Text {
         text: qsTr("TIMER")
         color: palette.placeholderText
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         font.weight: Font.DemiBold
         font.letterSpacing: 0.6
     }
@@ -23,7 +24,7 @@ Column {
     Text {
         text: card.active ? L.countdownText(card.leftMs) : "0:00"
         color: card.active ? palette.windowText : palette.mid
-        font.pixelSize: 40
+        font.pixelSize: Math.round(40 * Kirigami.Theme.defaultFont.pointSize / 10)
         font.weight: Font.ExtraLight
         font.letterSpacing: -1
         font.features: { "tnum": 1 }
@@ -47,7 +48,7 @@ Column {
         visible: card.active
         text: card.timer.paused ? qsTr("Paused") : qsTr("Ends at %1").arg(L.clockTime(new Date(card.timer.endMs), card.hour12))
         color: palette.placeholderText
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
     }
 
     Flow {

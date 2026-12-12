@@ -1,5 +1,6 @@
 import QtQuick
 import "logic.js" as L
+import org.kde.kirigami as Kirigami
 
 Column {
     id: cal
@@ -88,7 +89,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             text: cal.monthName(cal.month0) + " " + cal.year
             color: palette.windowText
-            font.pixelSize: 14
+            font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
         }
         Row {
@@ -114,7 +115,7 @@ Column {
                 horizontalAlignment: Text.AlignHCenter
                 text: modelData
                 color: palette.mid
-                font.pixelSize: 10
+                font.pixelSize: Math.round(10 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
         }
 
@@ -163,7 +164,7 @@ Column {
                     // Public holidays in orange; white on the accent circle in either theme.
                     color: isToday ? "#ffffff" : holiday === "public" ? (modelData.inMonth ? "#ff9f0a" : Qt.darker("#ff9f0a", 1.6))
                          : modelData.inMonth ? palette.windowText : palette.mid
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: isToday ? Font.Bold : Font.Normal
                 }
                 Rectangle {

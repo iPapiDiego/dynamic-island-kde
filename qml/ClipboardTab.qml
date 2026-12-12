@@ -60,7 +60,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 color: palette.windowText
                 selectionColor: palette.accent
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                 clip: true
                 text: tab.query
                 onTextEdited: tab.query = text
@@ -114,7 +114,7 @@ Item {
                     anchors.bottomMargin: 6
                     text: row.modelData.header || ""
                     color: palette.mid
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
 
                 Rectangle {
@@ -163,7 +163,7 @@ Item {
                                 ? qsTr("Image · %1 × %2").arg(row.modelData.width).arg(row.modelData.height)
                                 : (row.modelData.text || "").replace(/\s+/g, " ")
                             color: palette.windowText
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                             elide: Text.ElideRight
                         }
                         Item {
@@ -187,7 +187,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: row.modelData.time ? L.ago(row.modelData.time, tab.now()) : ""
                                 color: palette.mid
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                                 font.features: { "tnum": 1 }
                             }
                         }
@@ -210,7 +210,7 @@ Item {
         y: 130
         text: tab.items.length ? qsTr("Nothing matches") : qsTr("Nothing copied yet")
         color: palette.placeholderText
-        font.pixelSize: 13
+        font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
     }
 
     Column {
@@ -223,7 +223,7 @@ Item {
         Text {
             text: qsTr("PREVIEW")
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             font.letterSpacing: 0.6
         }
@@ -243,7 +243,7 @@ Item {
                 anchors.margins: 16
                 text: tab.selected && tab.selected.kind !== "image" ? tab.selected.text : ""
                 color: tab.selected && tab.selected.kind === "link" ? "#7cb8ff" : palette.text
-                font.pixelSize: 14
+                font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
                 lineHeight: 1.3
                 wrapMode: Text.Wrap
                 elide: Text.ElideRight
@@ -267,7 +267,7 @@ Item {
             objectName: "clipMeta"
             text: tab.selected ? L.clipMeta(tab.selected, tab.now()) : " "
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
 
         Item {
@@ -338,7 +338,7 @@ Item {
             anchors.centerIn: parent
             text: qsTr("Copied")
             color: palette.window
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
         }
         Timer {

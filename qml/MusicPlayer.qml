@@ -36,7 +36,7 @@ Item {
         anchors.centerIn: parent
         text: qsTr("Nothing playing")
         color: palette.placeholderText
-        font.pixelSize: 13
+        font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
     }
 
     // The cover, blurred and faded to black at the edges, so each song tints the panel.
@@ -124,7 +124,7 @@ Item {
                     width: parent.width
                     text: music.player ? L.displayTitle(music.player.track) : ""
                     color: palette.windowText
-                    font.pixelSize: 26
+                    font.pixelSize: Math.round(26 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.Bold
                     elide: Text.ElideRight
                 }
@@ -133,7 +133,7 @@ Item {
                     topPadding: 6
                     text: music.player ? [music.player.artist, music.player.album].filter(s => s).join(" · ") : ""
                     color: music.dim
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
                     elide: Text.ElideRight
                 }
                 // With more than one player open, pick which one the island follows.
@@ -161,7 +161,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: modelData.label
                                 color: parent.current ? palette.window : palette.windowText
-                                font.pixelSize: 11
+                                font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                                 font.weight: Font.DemiBold
                             }
                             MouseArea {
@@ -249,7 +249,7 @@ Item {
                             Text {
                                 text: qsTr("Open %1").arg(music.player ? music.player.identity : "")
                                 color: palette.windowText
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                             }
                         }
                         MouseArea {
@@ -285,13 +285,13 @@ Item {
             Text {
                 text: music.player ? L.formatTime(music.clock ? music.clock.value : 0) : ""
                 color: music.dim
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
             Text {
                 anchors.right: parent.right
                 text: music.player ? L.formatTime(music.player.length) : ""
                 color: music.dim
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
         }
 

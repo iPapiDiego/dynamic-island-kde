@@ -33,7 +33,7 @@ Slide {
             anchors.verticalCenter: parent.verticalCenter
             text: row.label
             color: palette.windowText
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
             elide: Text.ElideRight
         }
         MouseArea {
@@ -94,7 +94,7 @@ Slide {
                                 anchors.centerIn: parent
                                 text: qsTr("%1 min").arg(parent.modelData)
                                 color: palette.windowText
-                                font.pixelSize: 12
+                                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                                 font.weight: Font.DemiBold
                             }
                             MouseArea {

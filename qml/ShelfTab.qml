@@ -30,7 +30,7 @@ Item {
         Text {
             text: qsTr("SHELF")
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             font.letterSpacing: 0.6
         }
@@ -40,7 +40,7 @@ Item {
             anchors.right: parent.right
             text: qsTr("Clear")
             color: clearArea.containsMouse ? Qt.lighter(palette.accent, 1.15) : palette.accent
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.Medium
             MouseArea {
                 id: clearArea
@@ -69,7 +69,7 @@ Item {
             anchors.centerIn: parent
             text: qsTr("Drag files here to keep them for later")
             color: palette.placeholderText
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
 
         Flow {
@@ -126,7 +126,7 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             text: tab.nameOf(file.modelData)
                             color: palette.text
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                             elide: Text.ElideMiddle
                         }
                     }

@@ -221,7 +221,7 @@ Item {
             anchors.baseline: parent.children[1].baseline
             text: L.clockTime(panel.clock, panel.hour12)
             color: palette.windowText
-            font.pixelSize: 15
+            font.pixelSize: Math.round(15 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }
@@ -231,7 +231,7 @@ Item {
             visible: panel.showDate && clockRow.gap >= (panel.showTime ? parent.children[0].implicitWidth + 8 : 0) + implicitWidth + 24
             text: panel.clock.toLocaleDateString(Qt.locale(), "ddd d MMM")
             color: palette.placeholderText
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
         }
     }
 
@@ -289,7 +289,7 @@ Item {
                             opacity: grow
                             text: modelData.label || ""
                             color: palette.windowText
-                            font.pixelSize: 13
+                            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                             font.weight: Font.DemiBold
                         }
                         Rectangle {
@@ -306,7 +306,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: panel.newNotifications
                                 color: "#1a1205"
-                                font.pixelSize: 10
+                                font.pixelSize: Math.round(10 * Kirigami.Theme.defaultFont.pointSize / 10)
                                 font.weight: Font.DemiBold
                                 font.features: { "tnum": 1 }
                             }
@@ -644,14 +644,14 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: panel.pendingUndo ? panel.pendingUndo.text : ""
                 color: palette.windowText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
             Text {
                 objectName: "undoButton"
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Undo")
                 color: undoArea.containsMouse ? Qt.lighter(palette.accent, 1.2) : palette.accent
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 MouseArea {
                     id: undoArea
@@ -722,7 +722,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.label
                             color: palette.windowText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                             font.weight: Font.DemiBold
                         }
                     }

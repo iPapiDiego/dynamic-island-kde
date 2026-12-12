@@ -2383,22 +2383,22 @@
     <message>
         <location filename="../qml/logic.js" line="1132"/>
         <source>On for 1 day</source>
-        <translation>Encendido hace 1 día</translation>
+        <translation>Encendido desde hace 1 día</translation>
     </message>
     <message>
         <location filename="../qml/logic.js" line="1132"/>
         <source>On for %1 days</source>
-        <translation>Encendido hace %1 días</translation>
+        <translation>Encendido desde hace %1 días</translation>
     </message>
     <message>
         <location filename="../qml/logic.js" line="1134"/>
         <source>On for %1 h</source>
-        <translation>Encendido hace %1 h</translation>
+        <translation>Encendido desde hace %1 h</translation>
     </message>
     <message>
         <location filename="../qml/logic.js" line="1134"/>
         <source>On for %1 min</source>
-        <translation>Encendido hace %1 min</translation>
+        <translation>Encendido desde hace %1 min</translation>
     </message>
     <message>
         <location filename="../qml/logic.js" line="1159"/>

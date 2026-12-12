@@ -1,5 +1,6 @@
 import QtQuick
 import "logic.js" as L
+import org.kde.kirigami as Kirigami
 
 // A strip of minute marks that slides under a fixed line; the line sits on `minutes`.
 Item {
@@ -43,7 +44,7 @@ Item {
                 y: 30
                 text: parent.minute
                 color: palette.placeholderText
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.Medium
                 font.features: { "tnum": 1 }
             }

@@ -54,7 +54,7 @@ Item {
     // The line's own width, so the pill can grow to fit it rather than scroll it.
     TextMetrics {
         id: lyricMetrics
-        font.pixelSize: 12
+        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
         font.weight: Font.DemiBold
         text: island.pillLyric
     }
@@ -573,7 +573,7 @@ Item {
                     visible: todoCheckArea.containsMouse
                     text: "✓"
                     color: "#ffffff"
-                    font.pixelSize: 9
+                    font.pixelSize: Math.round(9 * Kirigami.Theme.defaultFont.pointSize / 10)
                 }
                 MouseArea {
                     id: todoCheckArea
@@ -602,7 +602,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: island.glance.title || ""
                 color: parent.kind === "batteryLow" || parent.kind === "deviceLow" ? "#ff8a8a" : palette.windowText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
                 elide: Text.ElideRight
@@ -613,7 +613,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: island.glance.detail || ""
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
 
             Rectangle {
@@ -629,7 +629,7 @@ Item {
                     anchors.centerIn: parent
                     text: qsTr("Join")
                     color: "#ffffff"
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                 }
                 MouseArea {
@@ -647,7 +647,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: island.glance.time || ""
                 color: palette.windowText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
             }
@@ -673,7 +673,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: island.weather ? island.weather.temperature + "°" : ""
                 color: palette.windowText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
             }
@@ -704,7 +704,7 @@ Item {
                     objectName: "glanceUpdates"
                     text: island.glance.updates || ""
                     color: palette.windowText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                 }
@@ -813,7 +813,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: island.newNotifications
                     color: "#ffb340"
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                 }
@@ -895,7 +895,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: (island.jobs.count > 1 ? island.jobs.count + " · " : "") + island.jobs.percent + "%"
                 color: island.jobInk
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
             }
@@ -981,7 +981,7 @@ Item {
                     objectName: "compactTitleText"
                     text: compactTitle.title
                     color: palette.windowText
-                    font.pixelSize: 12
+                    font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                 }
                 // A second copy follows the first, so the loop has no jump.
@@ -1032,7 +1032,7 @@ Item {
                 width: parent.width
                 text: island.player ? island.player.track : ""
                 color: palette.windowText
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
@@ -1041,7 +1041,7 @@ Item {
                 width: parent.width
                 text: island.player ? island.player.artist : ""
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 elide: Text.ElideRight
             }
         }
@@ -1121,7 +1121,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: island.timerText
             color: island.timerTint
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
         }
@@ -1134,13 +1134,13 @@ Item {
             Text {
                 text: island.timerActive && island.timer.paused ? qsTr("Timer paused") : qsTr("Timer")
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
             Text {
                 objectName: "peekTimerText"
                 text: island.timerText
                 color: island.timer && island.timer.pomodoro ? island.timerTint : palette.windowText
-                font.pixelSize: 15
+                font.pixelSize: Math.round(15 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
             }
@@ -1181,7 +1181,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: island.jobs.count === 1 ? L.jobName(island.jobs.shown[0]) : qsTr("%1 jobs").arg(island.jobs.count)
             color: palette.windowText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: Font.DemiBold
             elide: Text.ElideRight
         }
@@ -1194,7 +1194,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: island.jobs.percent + "%"
             color: palette.placeholderText
-            font.pixelSize: 12
+            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             font.features: { "tnum": 1 }
         }
         // Combined progress along the bottom edge.
@@ -1244,7 +1244,7 @@ Item {
                             width: parent.width
                             text: L.jobName(row.modelData)
                             color: palette.windowText
-                            font.pixelSize: 12
+                            font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                         }
@@ -1256,7 +1256,7 @@ Item {
                                   + (row.modelData.speed > 0 ? " · " + L.formatSize(row.modelData.speed) + "/s" : "") + (timeLeft ? " · " + qsTr("%1 left").arg(timeLeft) : "")
                                   : L.jobVerb(row.modelData) + (timeLeft ? " · " + qsTr("%1 left").arg(timeLeft) : "")
                             color: palette.placeholderText
-                            font.pixelSize: 11
+                            font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                             elide: Text.ElideRight
                         }
                         Rectangle {
@@ -1278,7 +1278,7 @@ Item {
                         y: 4
                         text: (row.modelData.percent || 0) + "%"
                         color: palette.placeholderText
-                        font.pixelSize: 12
+                        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                         font.features: { "tnum": 1 }
                     }
                 }
@@ -1291,7 +1291,7 @@ Item {
                 leftPadding: 28
                 text: qsTr("+%1 more").arg(island.jobs.count - 3)
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
         }
     }
@@ -1362,7 +1362,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: island.shelf.length
                 color: palette.placeholderText
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.features: { "tnum": 1 }
             }
         }

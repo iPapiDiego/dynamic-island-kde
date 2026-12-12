@@ -1,5 +1,6 @@
 import QtQuick
 import "logic.js" as L
+import org.kde.kirigami as Kirigami
 
 Column {
     id: card
@@ -37,7 +38,7 @@ Column {
                 width: parent.width
                 text: card.player ? card.player.track : qsTr("Nothing playing")
                 color: card.player ? palette.windowText : palette.placeholderText
-                font.pixelSize: 14
+                font.pixelSize: Math.round(14 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: card.player ? Font.DemiBold : Font.Normal
                 elide: Text.ElideRight
             }
@@ -46,7 +47,7 @@ Column {
                 visible: card.player !== null
                 text: card.player ? card.player.artist : ""
                 color: palette.placeholderText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
                 elide: Text.ElideRight
             }
         }
@@ -76,14 +77,14 @@ Column {
                 id: elapsed
                 text: card.hasLength ? L.formatTime(card.position) : ""
                 color: palette.placeholderText
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.features: { "tnum": 1 }
             }
             Text {
                 anchors.right: parent.right
                 text: card.hasLength ? L.formatTime(card.player.length) : ""
                 color: palette.placeholderText
-                font.pixelSize: 11
+                font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.features: { "tnum": 1 }
             }
         }

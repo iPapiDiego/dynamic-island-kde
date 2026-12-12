@@ -39,7 +39,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: pill.text
             color: pill.ink
-            font.pixelSize: pill.height > 32 ? 13 : 12
+            font.pixelSize: Math.round((pill.height > 32 ? 13 : 12) * Kirigami.Theme.defaultFont.pointSize / 10)
             font.weight: pill.primary || pill.selected ? Font.DemiBold : Font.Normal
         }
     }

@@ -41,7 +41,7 @@ Row {
                 anchors.verticalCenter: parent.verticalCenter
                 text: SystemStatus.battery + "%"
                 color: palette.windowText
-                font.pixelSize: 12
+                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
             }
         }
     }
@@ -99,7 +99,7 @@ Row {
                     anchors.verticalCenter: parent.verticalCenter
                     text: SystemStatus.muted ? qsTr("Muted") : SystemStatus.volume + "%"
                     color: palette.windowText
-                    font.pixelSize: 11
+                    font.pixelSize: Math.round(11 * Kirigami.Theme.defaultFont.pointSize / 10)
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                 }
@@ -198,7 +198,7 @@ Row {
                 anchors.centerIn: parent
                 text: button.badge
                 color: Number(button.badge) <= 15 ? "#ffffff" : palette.windowText
-                font.pixelSize: 8
+                font.pixelSize: Math.round(8 * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.Bold
             }
         }
