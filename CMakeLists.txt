@@ -55,7 +55,8 @@ set_tests_properties(lifecycle PROPERTIES TIMEOUT 90)
 
 add_test(NAME menu_translations COMMAND ${CMAKE_SOURCE_DIR}/tests/menu_translations.sh)
 # The menu's style runs on a staged copy: its logic.js is the island's, put in place by CMake.
-foreach(file IN ITEMS menu/package/contents/ui/IslaStyle.qml:ui/IslaStyle.qml qml/logic.js:code/logic.js menu/tests/tst_islastyle.qml:tst_islastyle.qml)
+foreach(file IN ITEMS menu/package/contents/ui/IslaStyle.qml:ui/IslaStyle.qml qml/logic.js:code/logic.js menu/tests/tst_islastyle.qml:tst_islastyle.qml
+        menu/package/contents/ui/IslaShape.qml:ui/IslaShape.qml menu/tests/tst_islashape.qml:tst_islashape.qml)
     string(REPLACE ":" ";" file ${file})
     list(GET file 0 from)
     list(GET file 1 to)

@@ -25,10 +25,6 @@ EmptyPage {
     id: root
 
     // kickoff is Kickoff.qml
-    leftPadding: -kickoff.backgroundMetrics.leftPadding
-    rightPadding: -kickoff.backgroundMetrics.rightPadding
-    topPadding: 0
-    bottomPadding: -kickoff.backgroundMetrics.bottomPadding
     readonly property var appletInterface: kickoff
 
     // The island's colours for every text and icon (they inherit from here).
@@ -41,34 +37,53 @@ EmptyPage {
     Kirigami.Theme.hoverColor: kickoff.isla.accent
     Kirigami.Theme.focusColor: kickoff.isla.accent
 
-    // The island's background, as see-through as the island, in place of the frame Plasma draws from
-    // its theme. It covers the frame's margins too. In a plain window
-    // (plasmawindowed) there is no such frame and nothing to cover.
+    // The island's shape and fill (IslaShape.qml) in place of the frame Plasma draws from its theme,
+    // drawn across the whole popup. In a plain window (plasmawindowed) there is no frame to replace.
     readonly property var popup: Window.window
     readonly property bool framed: popup !== null && popup.topPadding !== undefined
-    topInset: framed ? -popup.topPadding : 0
-    bottomInset: framed ? -popup.bottomPadding : 0
-    leftInset: framed ? -popup.leftPadding : 0
-    rightInset: framed ? -popup.rightPadding : 0
-    background: Rectangle {
+    // Kickoff's content reaches into the frame's margins; in a popup it fills the shape's body, clear
+    // of the ears, whatever margins the frame has on the sides that don't touch an edge.
+    leftPadding: framed ? kickoff.isla.ears - popup.leftPadding : -kickoff.backgroundMetrics.leftPadding
+    rightPadding: framed ? kickoff.isla.ears - popup.rightPadding : -kickoff.backgroundMetrics.rightPadding
+    topPadding: 0
+    bottomPadding: framed ? -popup.bottomPadding : -kickoff.backgroundMetrics.bottomPadding
+
+    IslaShape {
+        parent: root.framed ? root.popup.contentItem : root
+        anchors.fill: parent
+        z: -1
+        bodyX: kickoff.isla.ears
+        bodyWidth: width - 2 * kickoff.isla.ears
         radius: kickoff.isla.radius
-        color: Qt.alpha(kickoff.isla.colors.window, kickoff.isla.fillOpacity)
-        border.width: kickoff.isla.lightLook ? 1 : 0
-        border.color: Qt.rgba(0, 0, 0, 0.14)
+        ears: kickoff.isla.ears
+        pill: kickoff.isla.pill
+        fill: Qt.alpha(kickoff.isla.colors.window, kickoff.isla.fillOpacity)
+        edge: kickoff.isla.lightLook
     }
+
     onFramedChanged: dressPopup()
+    Connections {
+        target: kickoff.isla
+        function onGapChanged() { root.dressPopup() }
+    }
     function dressPopup() {
         if (!framed)
             return
         for (const child of popup.contentItem.children) {
             if (String(child).startsWith("PlasmaQuick::DialogBackground"))
                 child.opacity = 0
+            // Plasma rules a line between the popup and the panel; the notch joins them.
+            for (const item of child.children) {
+                if (item.elementId === "horizontal-line" || item.elementId === "vertical-line")
+                    item.opacity = 0
+            }
         }
-        // Apart from the panel and the screen's edge, so all four corners show.
-        popup.margin = Kirigami.Units.smallSpacing * 2
+        // The notch hangs from the panel; the pill floats a little below it, as the island's does.
+        popup.margin = kickoff.isla.gap
     }
-
-    Layout.minimumWidth: implicitWidth
+    // A spare pixel: the frame's margins are fractions, and a content a hair under 4 grid columns
+    // wide would drop one.
+    Layout.minimumWidth: Math.ceil(implicitWidth) + 1
     Layout.minimumHeight: {
         const stackView = normalPage.contentItem as HorizontalStackView
         const basePage = stackView.currentItem as BasePage
