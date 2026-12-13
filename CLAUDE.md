@@ -27,6 +27,20 @@ pkill -x dynamic-island; setsid ~/.local/bin/dynamic-island &   # reiniciar la i
 Un archivo de tests suelto:
 `QT_QPA_PLATFORM=offscreen /usr/lib64/qt6/bin/qmltestrunner -input tests/tst_island.qml -import build`
 
+## Un solo ecosistema (obligatorio)
+
+Regla del usuario: **todo lo que se cree o cambie tiene que ser igual a la isla dinámica** (temas, colores, efectos, animaciones, ajustes y rendimiento), como un solo producto. Vale para la isla, el Menú Isla (`menu/`) y cualquier pieza nueva. Si algo no puede igualarse, avisar al usuario antes de entregar, no después.
+
+- **Una sola configuración:** `~/.config/dynamic-island.conf`. Nada de ajustes de aspecto propios: cada pieza lee de ahí `theme`, `color`, `accent`, `opacity` y `translucent` (desenfoque), al abrirse, y **nunca escribe** en él (solo la ventana de ajustes de la isla). Una opción nueva va en *Ajustes de la isla*, traducida.
+- **Colores y medidas:** las fórmulas de `qml/logic.js` (`themeColors`, `islandOpacity`, `panelRadius`, `pillGap`). CMake copia el archivo; no duplicar fórmulas ni fijar colores a mano.
+- **Formas:** redondeadas como la isla. El Menú Isla tiene siempre las cuatro esquinas redondeadas, aunque la isla esté en muesca (lo pidió el usuario).
+- **Efectos:** el desenfoque sigue exactamente la forma, sin filos ni sombras ajenas.
+- **Animaciones:** el mismo resorte (`qml/Spring.qml`) y el mismo fundido del contenido. **Abrir y cerrar se sienten igual que en la isla**, se cierre como se cierre.
+- **Letra e idioma:** tamaños relativos a `Kirigami.Theme` y todo en español.
+- **Comportamiento:** respetar *No molestar* y la pantalla completa como la isla.
+- **Rendimiento:** la sección siguiente es parte de esta regla.
+- **Antes de entregar:** cambiar color, opacidad y tema en los ajustes de la isla y ver que se aplica en todas las piezas; probar abrir y cerrar; entregar las medidas; tests en verde.
+
 ## Rendimiento (obligatorio)
 
 Regla del usuario: **mantener siempre un buen rendimiento**. Vale para la isla y para el Menú Isla (`menu/`), que no puede rendir peor que la isla. Un cambio que no la cumpla no se une a `main`.
