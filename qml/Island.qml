@@ -64,11 +64,11 @@ Item {
         text: island.pillLyric
     }
     // The width the compact pill needs for the line, and the most it may take on the screen.
-    // 8 + 18 for the cover, 8 either side of the words, 18 for the bars and 10 at the edge.
+    // 8 + 18 for the cover, 8 either side of the words, 30 for the bars and 10 at the edge.
     readonly property int compactPillWidth: {
         if (!showsLyricLine)
             return compactWidth
-        const room = Math.ceil(lyricMetrics.advanceWidth) + 8 + 18 + 8 + 8 + 18 + 10 + 4
+        const room = Math.ceil(lyricMetrics.advanceWidth) + 8 + 18 + 8 + 8 + 30 + 10 + 4
         if (room <= compactWidth)
             return compactWidth
         // A line that needs a wider pill gets a little air on either side of it.
@@ -958,6 +958,7 @@ Item {
             running: island.playing
             level: island.audioLevel
             color: island.coverTinted ? island.coverTint : palette.brightText
+            rainbow: !island.coverTinted
             anchors.right: parent.right
             anchors.rightMargin: 10 + island.indicatorWidth
             anchors.verticalCenter: parent.verticalCenter
@@ -994,7 +995,7 @@ Item {
             readonly property int gap: 40
             // The room the words will have once the pill has settled: while it grows for a lyric
             // line this is already the end width, so a line that fits never starts scrolling.
-            readonly property real room: lyric ? Math.max(0, island.compactPillWidth - 70) : width
+            readonly property real room: lyric ? Math.max(0, island.compactPillWidth - 82) : width
             readonly property bool scrolls: compactTitleText.implicitWidth > room
             readonly property real distance: compactTitleText.implicitWidth + gap
             // 0 at the start of a pass; the marquee moves it left while a line scrolls.

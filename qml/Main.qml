@@ -76,6 +76,7 @@ Window {
     SoundSource {
         id: soundSource
         monitorOutput: prefs.style.liveBars && island.wantsLevel
+        player: island.player
     }
 
     ClipboardHistory { id: clipboardHistory }

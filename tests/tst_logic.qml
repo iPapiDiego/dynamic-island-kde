@@ -614,20 +614,33 @@ TestCase {
         compare(L.wantsDarkText("#0b1f33"), false)
     }
 
-    function test_bar_height() {
-        for (let i = 0; i < 4; ++i) {
-            compare(L.barHeight(0, i, 0), 3)
-            verify(L.barHeight(1, i, 0) <= 14)
-            verify(L.barHeight(1, i, 0) > 8)
-            // Out-of-range levels are clamped.
-            compare(L.barHeight(-1, i, 0), 3)
-            compare(L.barHeight(5, i, 1), L.barHeight(1, i, 1))
+    function test_wave_height() {
+        for (let i = 0; i < 7; ++i) {
+            compare(L.waveHeight(0, i, 0), 3)
+            verify(L.waveHeight(1, i, 0) <= 18)
+            compare(L.waveHeight(-1, i, 0), 3)
+            compare(L.waveHeight(5, i, 1), L.waveHeight(1, i, 1))
         }
-        // Louder is taller; bars differ from each other.
-        verify(L.barHeight(0.8, 1, 0) > L.barHeight(0.2, 1, 0))
-        verify(L.barHeight(0.8, 0, 0) !== L.barHeight(0.8, 3, 0))
-        // The sway moves a bar over time.
-        verify(L.barHeight(0.8, 2, 0) !== L.barHeight(0.8, 2, 1.5))
+        verify(L.waveHeight(1, 3, 0) > 10)
+        verify(L.waveHeight(1, 3, 0) > L.waveHeight(1, 0, 0))
+        verify(L.waveHeight(0.8, 1, 0) > L.waveHeight(0.2, 1, 0))
+        verify(L.waveHeight(0.8, 2, 0) !== L.waveHeight(0.8, 2, 1.5))
+    }
+
+    function test_music_stream_is_only_the_players() {
+        const stream = (name, pid, bin, corked) => ({ corked: !!corked,
+            properties: { "application.name": name, "application.process.id": pid, "application.process.binary": bin } })
+        const call = stream("WEBRTC VoiceEngine", "8883", "Discord")
+        const music = stream("Limusic", "104890", "limusic-app")
+        compare(L.musicStream([call, music], { instancePid: 104890, identity: "Limusic" }), music)
+        // A browser plays from another process: found by name.
+        const chrome = stream("Google Chrome", "222", "chrome")
+        compare(L.musicStream([call, chrome], { instancePid: 111, identity: "Google Chrome", desktopEntry: "google-chrome" }), chrome)
+        const paused = stream("Firefox", "5", "firefox", true), live = stream("Firefox", "5", "firefox")
+        compare(L.musicStream([paused, live], { instancePid: 5, identity: "Mozilla Firefox" }), live)
+        // Never a call or a game in its place.
+        compare(L.musicStream([call], { instancePid: 104890, identity: "Limusic", desktopEntry: "" }), null)
+        compare(L.musicStream([call, music], null), null)
     }
 
     function test_parse_lrc() {

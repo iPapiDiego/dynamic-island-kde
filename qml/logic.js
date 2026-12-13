@@ -630,14 +630,33 @@ function pillMenu(s) {
     ]
 }
 
-// Height (3..14 px) of one of the pill's four level bars for a sound level of 0..1. Each bar has
-// its own reach, swayed by phase so they don't move as one. Peaks are lifted (square root)
-// since music rarely sits near full scale.
-function barHeight(level, index, phase) {
-    const reach = [0.85, 1.0, 0.92, 0.78][index % 4]
-    const sway = 0.85 + 0.15 * Math.sin(phase + index * 1.7)
+// Height (3..18 px) of one of the pill's seven equaliser bars for a sound level of 0..1: tallest in the
+// middle, each swayed by phase so they don't move as one. Peaks are lifted (square root) since music
+// rarely sits near full scale.
+function waveHeight(level, index, phase) {
+    const reach = [0.36, 0.6, 0.84, 1, 0.84, 0.6, 0.36][index % 7]
+    const sway = 0.8 + 0.2 * Math.sin(phase + index * 1.7)
     const v = Math.sqrt(Math.max(0, Math.min(1, level))) * reach * sway
-    return 3 + Math.round(v * 11 * 10) / 10
+    return 3 + Math.round(v * 15 * 10) / 10
+}
+
+// The music player's own sound stream among the apps playing, so the bars follow the music and not
+// a call or a game. By process id, else by name (a browser plays from a child process). null if none.
+function musicStream(streams, player) {
+    if (!player)
+        return null
+    const prop = (s, key) => String(s.properties ? s.properties[key] || "" : "")
+    const playing = list => list.find(s => !s.corked) || list[0] || null
+    const pid = Number(player.instancePid)
+    if (pid > 0) {
+        const same = streams.filter(s => Number(prop(s, "application.process.id")) === pid)
+        if (same.length)
+            return playing(same)
+    }
+    const names = [player.identity, player.desktopEntry].map(n => String(n || "").toLowerCase()).filter(n => n.length > 2)
+    return playing(streams.filter(s => [prop(s, "application.name"), prop(s, "application.process.binary")]
+        .map(n => n.toLowerCase()).filter(n => n.length > 2)
+        .some(n => names.some(want => want.includes(n) || n.includes(want)))))
 }
 
 // --- Lyrics (LRCLIB, the last choice) ---

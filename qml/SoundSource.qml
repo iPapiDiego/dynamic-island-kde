@@ -16,7 +16,11 @@ QtObject {
     readonly property var defaultInput: inputs.find(d => d.default) || null
     readonly property var defaultOutput: outputs.find(d => d.default) || null
     readonly property real micLevel: monitorMic && monitor.available ? monitor.volume : -1
-    // The speakers' level for the pill's bars, measured only while they're shown.
+    // The music's level for the pill's bars, measured only while they're shown: the player's own stream,
+    // never the speakers, so calls and games don't move them. -1 (the bars loop) when it isn't found.
+    property var player: null
+    readonly property var musicStream: L.musicStream(apps, player)
+    onMusicStreamChanged: Qt.callLater(sound.updateOutputTarget)
     property bool monitorOutput: false
     // A monitor stream that dies keeps its last value for ever, so the bars would sit still
     // until it's made again (a pause and play did that by turning monitoring off and on).
@@ -30,7 +34,7 @@ QtObject {
 
     // Level checks run once a second while the bars are up.
     function checkOutput() {
-        if (!monitorOutput || cooldownTicks > 0) {
+        if (!monitorOutput || !musicStream || cooldownTicks > 0) {
             if (cooldownTicks > 0)
                 --cooldownTicks
             return
@@ -66,7 +70,7 @@ QtObject {
     }
 
     function updateOutputTarget() {
-        const t = sound.monitorOutput ? sound.defaultOutput : null
+        const t = sound.monitorOutput ? sound.musicStream : null
         if (outputMonitor.target !== t)
             outputMonitor.target = t
     }
