@@ -36,6 +36,7 @@ TestCase {
         verify(p.fullScreen.devices)
         verify(p.fullScreen.power)
         verify(!p.fullScreen.allNotifications)
+        verify(p.fullScreen.hideNotifications)
         compare(L.toList(p.fullScreen.urgent), [])
     }
 

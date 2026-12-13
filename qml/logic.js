@@ -979,8 +979,11 @@ function alertSize(kind, barHeight, radius, a) {
 }
 
 // Whether an alert may come in front of a full-screen app.
-// f: { levels, jobs, privacy, devices, power, allNotifications, urgent: [keys] }
+// f: { levels, jobs, privacy, devices, power, allNotifications, urgent: [keys], hideNotifications }
 function fullScreenAllowed(a, f) {
+    // Do not disturb: only what a key press or a click asks for.
+    if (f.hideNotifications && !["volume", "brightness", "capslock", "numlock", "color"].includes(a.kind))
+        return false
     switch (a.kind) {
     case "volume":
     case "brightness":

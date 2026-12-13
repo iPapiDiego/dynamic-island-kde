@@ -11,6 +11,8 @@
 #include "updateswatcher.h"
 #include "windowactivator.h"
 
+#include <KConfig>
+#include <KConfigGroup>
 #include <QDir>
 #include <QStandardPaths>
 #include <QSignalSpy>
@@ -445,6 +447,77 @@ private Q_SLOTS:
         s.setPopupsEnabled(false);
         s.setPopupsEnabled(true);
         QCOMPARE(s.popupsEnabled(QStringLiteral("discord")), false);
+    }
+
+    // Plasma shows a new app's first popup unless it is already switched off, so every installed app
+    // and notification service is, and do-not-disturb's critical popups too.
+    void plasmaPopupsOffForEverythingInstalled()
+    {
+        QTemporaryDir dir;
+        const QString apps = dir.filePath(QStringLiteral("applications"));
+        const QString services = dir.filePath(QStringLiteral("knotifications6"));
+        QVERIFY(QDir().mkpath(apps + QStringLiteral("/kde")) && QDir().mkpath(services));
+        writeFile(apps + QStringLiteral("/org.kde.Dolphin.desktop"), "[Desktop Entry]\n");
+        writeFile(apps + QStringLiteral("/kde/nested.desktop"), "[Desktop Entry]\n");
+        writeFile(services + QStringLiteral("/libnotificationmanager.notifyrc"), "[Global]\n");
+        const QString rcPath = dir.filePath(QStringLiteral("plasmanotifyrc"));
+        writeFile(rcPath, "[Applications][discord]\nSeen=true\n\n[Applications][vlc]\nShowPopups=false\n\n[Notifications]\nPopupPosition=TopRight\n");
+        const auto value = [&](const QStringList &groups, const char *key) {
+            KConfig rc(rcPath, KConfig::NoGlobals);
+            KConfigGroup group = rc.group(groups.first());
+            for (const QString &name : groups.mid(1))
+                group = group.group(name);
+            return group.readEntry(key, QStringLiteral("unset"));
+        };
+        const QString off = QStringLiteral("false"), unset = QStringLiteral("unset");
+
+        PlasmaSettings s(dir.path(), {apps}, {services});
+        s.setPopupsEnabled(false);
+        for (const auto &name : {"org.kde.Dolphin", "nested", "discord", "@other"})
+            QCOMPARE(value({QStringLiteral("Applications"), QString::fromLatin1(name)}, "ShowPopups"), off);
+        QCOMPARE(value({QStringLiteral("Services"), QStringLiteral("libnotificationmanager")}, "ShowPopups"), off);
+        QCOMPARE(value({QStringLiteral("Notifications")}, "CriticalInDndMode"), off);
+        QCOMPARE(value({QStringLiteral("Notifications")}, "LowPriorityPopups"), off);
+
+        PlasmaSettings later(dir.path(), {apps}, {services});
+        later.setPopupsEnabled(true);
+        for (const auto &name : {"org.kde.Dolphin", "nested", "discord", "@other"})
+            QCOMPARE(value({QStringLiteral("Applications"), QString::fromLatin1(name)}, "ShowPopups"), unset);
+        QCOMPARE(value({QStringLiteral("Applications"), QStringLiteral("vlc")}, "ShowPopups"), off);
+        QCOMPARE(value({QStringLiteral("Services"), QStringLiteral("libnotificationmanager")}, "ShowPopups"), unset);
+        QCOMPARE(value({QStringLiteral("Notifications")}, "CriticalInDndMode"), unset);
+        QCOMPARE(value({QStringLiteral("Notifications")}, "LowPriorityPopups"), unset);
+        QCOMPARE(value({QStringLiteral("Notifications")}, "PopupPosition"), QStringLiteral("TopRight"));
+    }
+
+    // Do-not-disturb switches the user had already turned off stay off.
+    void plasmaDndSwitchesOfTheUserStay()
+    {
+        QTemporaryDir dir;
+        const QString rcPath = dir.filePath(QStringLiteral("plasmanotifyrc"));
+        writeFile(rcPath, "[Notifications]\nCriticalInDndMode=false\n");
+        PlasmaSettings s(dir.path());
+        s.setPopupsEnabled(false);
+        s.setPopupsEnabled(true);
+        KConfig rc(rcPath, KConfig::NoGlobals);
+        QCOMPARE(rc.group(QStringLiteral("Notifications")).readEntry("CriticalInDndMode", true), false);
+        QCOMPARE(rc.group(QStringLiteral("Notifications")).readEntry("LowPriorityPopups", true), true);
+    }
+
+    void plasmaPopupsOffForAnAppInstalledLater()
+    {
+        QTemporaryDir dir;
+        const QString apps = dir.filePath(QStringLiteral("applications"));
+        QVERIFY(QDir().mkpath(apps));
+        PlasmaSettings s(dir.path(), {apps});
+        s.setPopupsEnabled(false);
+        writeFile(apps + QStringLiteral("/com.example.New.desktop"), "[Desktop Entry]\n");
+        QTRY_VERIFY(!s.popupsEnabled(QStringLiteral("com.example.New")));
+        // Once Plasma's popups are back on, nothing is silenced behind the user's back.
+        s.setPopupsEnabled(true);
+        writeFile(apps + QStringLiteral("/com.example.Later.desktop"), "[Desktop Entry]\n");
+        QTest::qWait(1500);
+        QVERIFY(s.popupsEnabled(QStringLiteral("com.example.Later")));
     }
 
     void notificationWatcherSaysWhetherItMonitors()

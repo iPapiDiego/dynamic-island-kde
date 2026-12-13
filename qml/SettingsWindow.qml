@@ -546,6 +546,18 @@ QQC.ApplicationWindow {
 
                     // What still comes in front of a full-screen game or film.
                     Item { Kirigami.FormData.isSection: true }
+                    QQC.CheckBox {
+                        objectName: "fullScreen-hideNotifications"
+                        Kirigami.FormData.label: qsTr("Over full-screen apps:")
+                        text: qsTr("Don't show notifications (do not disturb)")
+                        checked: win.prefs.fullScreen.hideNotifications
+                        onToggled: win.prefs.fullScreen.hideNotifications = checked
+                    }
+                    QQC.Label {
+                        visible: win.prefs.fullScreen.hideNotifications
+                        text: qsTr("Volume and brightness still show. Notifications wait in the history.")
+                        opacity: 0.7
+                    }
                     Repeater {
                         model: [
                             { key: "levels", label: qsTr("Volume and brightness") },
@@ -557,9 +569,8 @@ QQC.ApplicationWindow {
                         ]
                         delegate: QQC.CheckBox {
                             required property var modelData
-                            required property int index
                             objectName: "fullScreen-" + modelData.key
-                            Kirigami.FormData.label: index === 0 ? qsTr("Over full-screen apps:") : ""
+                            enabled: modelData.key === "levels" || !win.prefs.fullScreen.hideNotifications
                             text: modelData.label
                             checked: win.prefs.fullScreen[modelData.key]
                             onToggled: win.prefs.fullScreen[modelData.key] = checked
@@ -581,7 +592,7 @@ QQC.ApplicationWindow {
                                 QQC.CheckBox {
                                     id: urgentBox
                                     objectName: "urgentApp-" + urgent.modelData.key
-                                    enabled: !win.prefs.fullScreen.allNotifications
+                                    enabled: !win.prefs.fullScreen.allNotifications && !win.prefs.fullScreen.hideNotifications
                                     checked: win.urgentApps.includes(urgent.modelData.key)
                                     onToggled: win.prefs.fullScreen.urgent = win.toggled(win.urgentApps, urgent.modelData.key, checked)
                                 }

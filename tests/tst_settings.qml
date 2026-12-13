@@ -57,8 +57,25 @@ TestCase {
         verify(!findChild(win.contentItem, "historyKind-apps").enabled)
     }
 
+    function test_full_screen_without_notifications_switch() {
+        const { prefs, win } = make()
+        prefs.fullScreen.hideNotifications = true
+        const off = findChild(win.contentItem, "fullScreen-hideNotifications")
+        verify(off.checked)
+        // The choices it overrides can't be changed while it's on; volume and brightness can.
+        verify(findChild(win.contentItem, "fullScreen-levels").enabled)
+        for (const key of ["jobs", "privacy", "devices", "power", "allNotifications"])
+            verify(!findChild(win.contentItem, "fullScreen-" + key).enabled, key)
+        verify(!findChild(win.contentItem, "urgentApp-org.telegram.desktop").enabled)
+        off.checked = false
+        off.toggled()
+        compare(prefs.fullScreen.hideNotifications, false)
+        verify(findChild(win.contentItem, "fullScreen-jobs").enabled)
+    }
+
     function test_urgent_app_switch() {
         const { prefs, win } = make()
+        prefs.fullScreen.hideNotifications = false
         prefs.fullScreen.urgent = []
         prefs.fullScreen.allNotifications = false
         const box = findChild(win.contentItem, "urgentApp-org.telegram.desktop")

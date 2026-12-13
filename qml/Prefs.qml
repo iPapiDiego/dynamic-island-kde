@@ -17,7 +17,7 @@ QtObject {
         show: { levels: true, notifications: true, privacy: true, devices: true, meetings: true, power: true, jobs: true, internet: true, disk: true, events: true, vpn: true, memory: true, heat: true },
         idle: { mode: "glances", events: true, battery: true, time: true, weather: true, updates: false, todo: true, animateOnHoverOnly: true },
         history: { save: true, days: 7, system: true, apps: true, others: true, off: [] },
-        fullScreen: { levels: true, jobs: true, privacy: true, devices: true, power: true, allNotifications: false, urgent: [] }
+        fullScreen: { levels: true, jobs: true, privacy: true, devices: true, power: true, allNotifications: false, urgent: [], hideNotifications: true }
     })
 
     // look: "notch" (joined to the top edge) or "pill" (floating below it).
@@ -168,6 +168,8 @@ QtObject {
         property bool power: prefs.defaults.fullScreen.power
         property bool allNotifications: prefs.defaults.fullScreen.allNotifications
         property var urgent: prefs.defaults.fullScreen.urgent
+        // Do not disturb over full-screen apps: it overrides the choices above, except volume and brightness.
+        property bool hideNotifications: prefs.defaults.fullScreen.hideNotifications
     }
 
     // The user's own data, so reset leaves it alone. Links are JSON: [{ name, url }].

@@ -548,6 +548,17 @@ TestCase {
         verify(L.fullScreenAllowed({ kind: "notification", desktopEntry: "discord", app: "Discord" }, Object.assign({}, f, { allNotifications: true })))
     }
 
+    // Do not disturb over a game or film: only what a key press asks for comes in front.
+    function test_full_screen_without_notifications() {
+        const f = { levels: true, jobs: true, privacy: true, devices: true, power: true, allNotifications: true, urgent: ["org.telegram.desktop"], hideNotifications: true }
+        for (const kind of ["volume", "brightness", "capslock", "numlock", "color"])
+            verify(L.fullScreenAllowed({ kind: kind }, f), kind)
+        for (const kind of ["job", "privacy", "device", "power", "internet", "disk", "event", "vpn", "memory", "heat"])
+            verify(!L.fullScreenAllowed({ kind: kind }, f), kind)
+        verify(!L.fullScreenAllowed({ kind: "notification", desktopEntry: "org.telegram.desktop", app: "Telegram", urgency: 2 }, f))
+        verify(!L.fullScreenAllowed({ kind: "volume" }, Object.assign({}, f, { levels: false })))
+    }
+
     function test_new_apps() {
         compare(L.newApps([], ["Zoom"]), ["Zoom"])
         compare(L.newApps(["Zoom"], ["Zoom", "OBS"]), ["OBS"])

@@ -115,13 +115,15 @@ Con el panel abierto por teclado: **1–9** o **Tab** cambian de pestaña, **Esp
 Aparecen en la isla en lugar de las ventanas de Plasma:
 
 - Volumen, brillo, Bloq Mayús y Bloq Num.
-- Notificaciones, con los botones de la app (Marcar como leído, Aceptar…). Las respuestas escritas siguen saliendo en la ventana de Plasma.
+- Notificaciones, con los botones de la app (Marcar como leído, Aceptar…). Para responder escribiendo hay que abrir la app: con las notificaciones de la isla activadas, Plasma no muestra sus ventanas de aviso (se recuperan al desactivarlas o cerrar la isla).
 - Descargas y copias terminadas o fallidas.
 - Micrófono o cámara en uso, dispositivos Bluetooth, cargador conectado o desconectado.
 - Caídas de internet, VPN (incluidos Tailscale y WireGuard), eventos del calendario 5 min antes (con botón para unirse a Meet/Zoom/Teams).
 - Memoria al 90 %, procesador a 95 °C durante un minuto, disco al 90 %.
 
-Sobre juegos o películas en pantalla completa, solo aparecen las notificaciones urgentes (configurable en *Ajustes → Avisos*).
+Sobre juegos o películas en pantalla completa no aparece ninguna notificación ni aviso automático, como en *No molestar*: las notificaciones esperan en el historial y la campana. El volumen y el brillo sí salen. Si se desactiva en *Ajustes → Avisos*, vuelven a aparecer las urgentes y los avisos que se elijan.
+
+Para que Plasma no muestre sus propias ventanas, la isla apaga los avisos emergentes de cada app y servicio instalado, y los críticos y de baja prioridad durante *No molestar*. Al desactivar las notificaciones de la isla o cerrarla, todo vuelve como estaba.
 
 ### Pestañas del panel
 

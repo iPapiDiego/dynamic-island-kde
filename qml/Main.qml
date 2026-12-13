@@ -158,7 +158,8 @@ Window {
     function alert(a, ms) {
         const f = prefs.fullScreen
         if (fullScreen.active && !L.fullScreenAllowed(a, { levels: f.levels, jobs: f.jobs, privacy: f.privacy, devices: f.devices, power: f.power,
-                                                            allNotifications: f.allNotifications, urgent: L.toList(f.urgent) }))
+                                                            allNotifications: f.allNotifications, urgent: L.toList(f.urgent),
+                                                            hideNotifications: f.hideNotifications }))
             return false
         island.showAlert(a, ms)
         return true
