@@ -27,6 +27,17 @@ pkill -x dynamic-island; setsid ~/.local/bin/dynamic-island &   # reiniciar la i
 Un archivo de tests suelto:
 `QT_QPA_PLATFORM=offscreen /usr/lib64/qt6/bin/qmltestrunner -input tests/tst_island.qml -import build`
 
+## Rendimiento (obligatorio)
+
+Regla del usuario: **mantener siempre un buen rendimiento**. Vale para la isla y para el Menú Isla (`menu/`), que no puede rendir peor que la isla. Un cambio que no la cumpla no se une a `main`.
+
+- **En reposo** (isla quieta, menú cerrado): ~0 % de CPU y ningún fotograma dibujado. Referencia de la isla: ~0,1 %. El menú vive dentro de `plasmashell`: comparar con el Kickoff original en las mismas condiciones.
+- **Al animar:** un fotograma por refresco, sin saltos, también a 240 Hz (menos de ~4 ms). Se mide con `QT_LOGGING_RULES=qt.scenegraph.time.renderloop=true`.
+- **Memoria:** lo que se carga al abrir se libera al cerrar; medir `VmRSS` antes, abierto y después.
+- **Al abrir:** nada que bloquee la interfaz en mitad de una animación (cargar antes de empezar a moverse).
+- **Desenfoque y sombras:** no recalcular ni reenviar la región si la forma no cambió.
+- Todo cambio visual o de animación se entrega **con sus medidas** (antes y después).
+
 ## Convenciones
 
 - **Textos:** en inglés dentro de `qsTr()`, con la traducción al español en `i18n/dynamic-island_es.ts` (`cmake --build build --target update_translations` y completar los `type="unfinished"`). El test `translations_complete` falla si falta alguna.
