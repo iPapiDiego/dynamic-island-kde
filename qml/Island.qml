@@ -79,6 +79,31 @@ Item {
     property color coverTint: "transparent"
     readonly property color musicTint: coverTinted ? coverTint : palette.accent
     Behavior on coverTint { ColorAnimation { duration: 400 } }
+    // While music plays the pill's middle keeps the time and weather; the title comes up for a moment when
+    // the song changes, and a lyric line, when there is one, takes the middle.
+    property bool pillClock: true
+    property int announceMs: 4000
+    property bool announcing: false
+    readonly property string trackTitle: player ? player.track || "" : ""
+    onTrackTitleChanged: announce()
+    function announce() {
+        if (!playing || !trackTitle)
+            return
+        announcing = true
+        announceTimer.restart()
+    }
+    Timer {
+        id: announceTimer
+        interval: island.announceMs
+        onTriggered: island.announcing = false
+    }
+    readonly property bool pillWeather: !!glances.weather && weather !== null && !isNaN(weather.temperature)
+    readonly property bool showsPillClock: pillClock && mode === "compact" && activity === "music" && !announcing
+                                           && pillLyric === "" && (!!glances.time || pillWeather)
+    readonly property string pillTime: {
+        glanceTick
+        return L.clockTime(now(), hour12)
+    }
     property var timer: null
     property var weather: null
     property var calendar: null
@@ -363,7 +388,8 @@ Item {
     Timer {
         interval: 15000
         repeat: true
-        running: island.mode === "idle" && island.idleMode === "glances"
+        running: (island.mode === "idle" && island.idleMode === "glances") || island.showsPillClock
+        triggeredOnStart: true
         onTriggered: island.refreshGlance()
     }
     Connections {
@@ -937,13 +963,24 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
         }
 
+        PillClock {
+            objectName: "pillClock"
+            visible: island.showsPillClock
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -island.indicatorWidth / 2
+            time: island.pillTime
+            showTime: !!island.glances.time
+            showWeather: island.pillWeather
+            weather: island.weather
+        }
+
         // The song title between the cover and the bars, or the lyric line being sung when there
         // is one. A line too long for the gap scrolls slowly right to left, pausing at the start
         // of each pass.
         Item {
             id: compactTitle
             objectName: "compactTitle"
-            visible: island.mode === "compact"
+            visible: island.mode === "compact" && !island.showsPillClock
             anchors.left: art.right
             anchors.leftMargin: 8
             anchors.right: musicBars.left

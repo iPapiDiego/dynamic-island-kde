@@ -12,6 +12,8 @@ Row {
     property real level: -1
     readonly property bool live: running && level >= 0
     property real phase: 0
+    // The loudest level heard lately. The bars are measured against it, so they move at any volume.
+    property real peak: 0
 
     spacing: 2
     height: 14
@@ -19,7 +21,10 @@ Row {
     // Keeps the bars from moving in lockstep while following the level. Moved on with each new
     // level rather than by a timer of its own, so the bars redraw only when the sound is measured.
     // The level comes about every 40 ms; 0.23 a step keeps the old sway of 0.35 every 60 ms.
-    onLevelChanged: if (live) phase += 0.23
+    onLevelChanged: if (live) {
+        peak = Math.max(level, peak * 0.99, 0.02)
+        phase += 0.23
+    }
 
     Repeater {
         model: 4
@@ -32,7 +37,7 @@ Row {
             color: bars.color
             anchors.bottom: parent.bottom
             // Reads running so it settles back to 3 when the loop stops; an assignment would break the binding.
-            height: bars.live ? L.barHeight(bars.level, bar.index, bars.phase) : (bars.running, 3)
+            height: bars.live ? L.barHeight(bars.level / Math.max(bars.peak, 0.02), bar.index, bars.phase) : (bars.running, 3)
 
             SequentialAnimation on height {
                 running: bars.running && !bars.live && bars.visible

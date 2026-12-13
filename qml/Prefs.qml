@@ -10,7 +10,7 @@ QtObject {
     readonly property var defaults: ({
         style: { look: "notch", accent: "#0a84ff", coverTint: true, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, panelScale: 0 },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
-        behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, compactPlayer: true, lyricSourcesOff: [], pauseOnUnplug: true },
+        behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, compactPlayer: true, pillClock: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
         quickButtons: { hidden: [] },
         panel: { time: true, date: true, hour12: false },
@@ -65,6 +65,8 @@ QtObject {
         property bool pillLyrics: prefs.defaults.behaviour.pillLyrics
         // The player on the Home tab in one row, so it doesn't push the calendar down.
         property bool compactPlayer: prefs.defaults.behaviour.compactPlayer
+        // The music pill keeps the time and weather in the middle (see Island.pillClock).
+        property bool pillClock: prefs.defaults.behaviour.pillClock
         // Lyrics sources turned off in Settings, by name (L.lyricSources).
         property var lyricSourcesOff: prefs.defaults.behaviour.lyricSourcesOff
         // Pause music when headphones or Bluetooth audio go away, so it doesn't move to the speakers.

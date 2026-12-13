@@ -472,6 +472,13 @@ QQC.ApplicationWindow {
                         onToggled: win.prefs.behaviour.pillLyrics = checked
                     }
                     QQC.CheckBox {
+                        objectName: "pillClockSwitch"
+                        Kirigami.FormData.label: qsTr("Pill with music:")
+                        text: qsTr("Keep the time and weather (the title shows when the song changes)")
+                        checked: win.prefs.behaviour.pillClock
+                        onToggled: win.prefs.behaviour.pillClock = checked
+                    }
+                    QQC.CheckBox {
                         objectName: "compactPlayerSwitch"
                         Kirigami.FormData.label: qsTr("Player:")
                         text: qsTr("Compact player on the Home tab (one row, so it doesn't push the calendar down)")

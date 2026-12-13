@@ -1851,6 +1851,60 @@ Item {
             compare(stage.calls.next, 1)
         }
 
+        function test_pill_keeps_time_and_weather_while_music_plays() {
+            const { island } = make({})
+            island.weather = createTemporaryObject(weatherFake, stage)
+            const clock = findChild(island, "pillClock")
+            const title = findChild(island, "compactTitle")
+            // Music just started: the title first.
+            compare(island.announcing, true)
+            compare(clock.visible, false)
+            island.announceMs = 100
+            island.player = stage.fakePlayer({ track: "Call me" })
+            compare(title.visible, true)
+            // Then the time and weather take the middle again, between the cover and the bars.
+            tryCompare(clock, "visible", true)
+            compare(title.visible, false)
+            compare(findChild(island, "pillClockWeather").text, "31°")
+            verify(findChild(island, "bars").visible)
+            // A new song brings its title back for a moment.
+            island.announceMs = 4000
+            island.player = stage.fakePlayer({ track: "Another one" })
+            compare(clock.visible, false)
+            compare(findChild(island, "compactTitleText").text, "Another one")
+        }
+
+        function test_pill_clock_gives_way_to_lyrics_and_settings() {
+            const { island } = make({ position: 40000000 })
+            island.announceMs = 50
+            island.player = stage.fakePlayer({ track: "Call me", position: 40000000 })
+            const clock = findChild(island, "pillClock")
+            tryCompare(clock, "visible", true)
+            // A synced line takes the middle.
+            const lyrics = createTemporaryObject(lyricsFake, stage)
+            island.lyrics = lyrics
+            tryCompare(clock, "visible", false)
+            tryCompare(findChild(island, "compactTitleText"), "text", "Second line")
+            lyrics.state = "plain"
+            tryCompare(clock, "visible", true)
+            // Nothing to show: the title stays.
+            island.glances = ({ time: false, weather: false })
+            compare(clock.visible, false)
+            island.glances = ({ time: true, weather: true })
+            // Turned off: the pill as it was.
+            island.pillClock = false
+            compare(clock.visible, false)
+            compare(findChild(island, "compactTitle").visible, true)
+        }
+
+        function test_bars_move_at_low_volume() {
+            const { island } = make({})
+            const bar = findChild(island, "bar1")
+            for (let i = 0; i < 5; ++i)
+                island.audioLevel = 0.04 + i * 0.001
+            tryVerify(() => bar.height > 8, 2000, "bar " + bar.height)
+        }
+
         function test_compact_title_scrolls_only_when_too_long() {
             const { island } = make({ track: "x".repeat(200) })
             tryCompare(findChild(island, "compactTitle"), "scrolls", true)
