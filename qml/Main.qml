@@ -462,7 +462,7 @@ Window {
         id: island
         anchors.horizontalCenter: parent.horizontalCenter
         // The pill floats a little below the screen edge.
-        y: 6 * island.pillAmount
+        y: L.pillGap * island.pillAmount
         pill: prefs.style.look === "pill"
         palette.accent: prefs.style.accent
         player: source.player

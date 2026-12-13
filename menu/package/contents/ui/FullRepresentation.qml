@@ -41,8 +41,8 @@ EmptyPage {
     Kirigami.Theme.hoverColor: kickoff.isla.accent
     Kirigami.Theme.focusColor: kickoff.isla.accent
 
-    // The island's rounded, nearly solid background in place of the frame Plasma draws from its theme,
-    // which lets the desktop show through. It covers the frame's margins too. In a plain window
+    // The island's background, as see-through as the island, in place of the frame Plasma draws from
+    // its theme. It covers the frame's margins too. In a plain window
     // (plasmawindowed) there is no such frame and nothing to cover.
     readonly property var popup: Window.window
     readonly property bool framed: popup !== null && popup.topPadding !== undefined
@@ -51,8 +51,10 @@ EmptyPage {
     leftInset: framed ? -popup.leftPadding : 0
     rightInset: framed ? -popup.rightPadding : 0
     background: Rectangle {
-        radius: 24
-        color: Qt.alpha(kickoff.isla.colors.window, 0.95)
+        radius: kickoff.isla.radius
+        color: Qt.alpha(kickoff.isla.colors.window, kickoff.isla.fillOpacity)
+        border.width: kickoff.isla.lightLook ? 1 : 0
+        border.color: Qt.rgba(0, 0, 0, 0.14)
     }
     onFramedChanged: dressPopup()
     function dressPopup() {

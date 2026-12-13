@@ -3,6 +3,7 @@ import QtCore
 import QtTest
 // Run from the staged copy in build/menu-test, where logic.js sits beside ui/ as it does installed.
 import "ui"
+import "code/logic.js" as L
 
 TestCase {
     id: tc
@@ -11,7 +12,7 @@ TestCase {
     Component { id: styleComp; IslaStyle {} }
     Component {
         id: writerComp
-        Settings { category: "style" }
+        Settings {}
     }
 
     property int files: 0
@@ -19,8 +20,8 @@ TestCase {
         return StandardPaths.writableLocation(StandardPaths.TempLocation) + "/isla-style-" + Date.now() + "-" + (++files) + ".conf"
     }
     // What the island's own settings window saves.
-    function save(file, values) {
-        const w = writerComp.createObject(tc, { location: file })
+    function save(file, values, category) {
+        const w = writerComp.createObject(tc, { location: file, category: category || "style" })
         for (const key in values)
             w.setValue(key, values[key])
         w.sync()
@@ -93,6 +94,61 @@ TestCase {
         s.destroy()
         wait(700) // Settings saves lazily
         compare(content(file), before)
+    }
+
+    // As see-through as the island, by its own rule, with no floor of the menu's own.
+    function test_opacity_and_blur_like_the_island_data() {
+        return [
+            { tag: "user's", values: { opacity: 20, translucent: true }, fill: 0.20, blur: true },
+            { tag: "see-through, unset", values: { opacity: -1, translucent: true }, fill: 0.78, blur: true },
+            { tag: "solid, unset", values: { translucent: false }, fill: 1, blur: false },
+            { tag: "below the minimum", values: { opacity: 5, translucent: true }, fill: 0.20, blur: true },
+            { tag: "see-through without blur", values: { opacity: 50, translucent: false }, fill: 0.50, blur: false },
+            { tag: "blur, opaque", values: { opacity: 100, translucent: true }, fill: 1, blur: false },
+        ]
+    }
+    function test_opacity_and_blur_like_the_island(data) {
+        const file = newFile()
+        save(file, data.values)
+        const s = make(file)
+        fuzzyCompare(s.fillOpacity, data.fill, 0.001)
+        compare(s.blur, data.blur)
+        // Raised surfaces are washes over it when see-through, as in the island.
+        compare(Qt.color(s.colors.button).a < 1, data.fill < 0.999)
+    }
+
+    function test_shape_like_the_island_data() {
+        return [
+            { tag: "notch", values: { look: "notch" }, shape: { ears: 12 }, pill: false, ears: 12, radius: L.panelRadius, gap: 0 },
+            { tag: "pill", values: { look: "pill" }, shape: { ears: 12, height: 34 }, pill: true, ears: 0, radius: L.panelRadius, gap: L.pillGap },
+            // Island.qml: a pill on a very tall bar takes half its height.
+            { tag: "tall pill", values: { look: "pill" }, shape: { height: 80 }, pill: true, ears: 0, radius: 40, gap: L.pillGap },
+            { tag: "unset", values: {}, shape: {}, pill: false, ears: 8, radius: 30, gap: 0 },
+        ]
+    }
+    function test_shape_like_the_island(data) {
+        const file = newFile()
+        save(file, data.values)
+        save(file, data.shape, "shape")
+        const s = make(file)
+        compare(s.pill, data.pill)
+        compare(s.ears, data.ears)
+        compare(s.radius, data.radius)
+        compare(s.gap, data.gap)
+    }
+
+    function test_faint_edge_on_light_looks_only() {
+        const file = newFile()
+        save(file, { theme: "dark" })
+        const s = make(file)
+        verify(!s.lightLook)
+        save(file, { theme: "light" })
+        s.reload()
+        verify(s.lightLook)
+        // A pale colour of the user's own counts as light, whatever the theme says.
+        save(file, { theme: "dark", color: "#f0e8d8" })
+        s.reload()
+        verify(s.lightLook)
     }
 
     function test_text_on_the_accent_stays_readable() {

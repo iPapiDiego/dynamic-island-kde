@@ -978,6 +978,11 @@ function alertSize(kind, barHeight, radius, a) {
     return { w: 300, h: barHeight, r: radius }
 }
 
+// The open panel's corner radius, and how far below the screen edge the pill look floats. Shared with
+// the start menu (menu/), which takes the island's shape.
+var panelRadius = 30
+var pillGap = 6
+
 // Whether an alert may come in front of a full-screen app.
 // f: { levels, jobs, privacy, devices, power, allNotifications, urgent: [keys], hideNotifications }
 function fullScreenAllowed(a, f) {
