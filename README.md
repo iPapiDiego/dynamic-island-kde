@@ -64,6 +64,16 @@ cmake --install build
 - La isla reemplaza el reloj del panel superior. Si quieres, quita el reloj de Plasma del panel: clic derecho en el reloj → *Eliminar*.
 - Para usar **Meta+V** como historial del portapapeles, primero quítale ese atajo al portapapeles de Plasma en *Configuración del sistema → Atajos*.
 
+### Menú Isla: el menú de inicio con el estilo de la isla (opcional)
+
+`cmake --install build` ya lo deja instalado. Para usarlo:
+
+1. Clic derecho en el icono del menú de inicio del panel → **Mostrar alternativas…**
+2. Elige **Menú Isla**. Si no aparece, reinicia Plasma: `systemctl --user restart plasma-plasmashell`
+3. Revisa tus favoritos: al ser un widget nuevo, puede que tengas que reordenarlos.
+
+Para volver al menú de Plasma, repite los pasos y elige **Lanzador de aplicaciones**. Está hecho y probado sobre Plasma 6.8: una actualización de Plasma podría quitarle el desenfoque o la forma redondeada.
+
 ## Actualizar
 
 Cuando haya cambios nuevos en el repo:
@@ -73,9 +83,12 @@ cd dynamic-island-kde
 git pull
 cmake --build build && cmake --install build
 pkill -x dynamic-island; ~/.local/bin/dynamic-island &
+systemctl --user restart plasma-plasmashell   # solo si usas Menú Isla
 ```
 
 ## Desinstalar
+
+Si usas Menú Isla, vuelve antes al menú de Plasma (ver arriba).
 
 ```sh
 cd dynamic-island-kde
