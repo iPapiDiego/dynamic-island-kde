@@ -25,7 +25,8 @@ PlasmaExtras.PlasmoidHeading {
     id: root
 
     Kirigami.Theme.inherit: true
-    background: null
+    // Nothing drawn, but the heading reads its background's geometry: it can't be null.
+    background: Item {}
 
     property alias searchText: searchField.text
     property Item configureButton: configureButton

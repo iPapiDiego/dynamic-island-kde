@@ -17,7 +17,8 @@ PlasmaExtras.PlasmoidHeading {
     id: root
 
     Kirigami.Theme.inherit: true
-    background: null
+    // Nothing drawn, but the heading reads its background's geometry: it can't be null.
+    background: Item {}
 
     readonly property alias tabBar: tabBar
     property real preferredTabBarWidth: 0
