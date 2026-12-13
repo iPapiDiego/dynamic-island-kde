@@ -37,6 +37,8 @@ qt_add_translations(dynamic-island TS_FILES i18n/dynamic-island_es.ts)
 
 include(GNUInstallDirs)
 install(TARGETS dynamic-island)
+# The start menu (menu/): a QML-only Plasma widget, nothing to build.
+install(DIRECTORY menu/package/ DESTINATION ${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/io.github.ipapidiego.menuisla)
 
 enable_testing()
 find_program(QMLTESTRUNNER qmltestrunner HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib64/qt6/bin /usr/lib/qt6/bin REQUIRED)
@@ -48,6 +50,8 @@ set_tests_properties(qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;LC_AL
 # Runs the built island on a private bus and a throwaway HOME.
 add_test(NAME lifecycle COMMAND ${CMAKE_SOURCE_DIR}/tests/lifecycle.sh $<TARGET_FILE:dynamic-island>)
 set_tests_properties(lifecycle PROPERTIES TIMEOUT 90)
+
+add_test(NAME menu_translations COMMAND ${CMAKE_SOURCE_DIR}/tests/menu_translations.sh)
 
 configure_file(data/dynamic-island.desktop.in dynamic-island.desktop @ONLY)
 install(FILES ${CMAKE_BINARY_DIR}/dynamic-island.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

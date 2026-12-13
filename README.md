@@ -182,3 +182,5 @@ cmake --build build --target update_translations  # actualizar las traducciones 
 ## Créditos y licencia
 
 Basado en [Dynamic Island for KDE Plasma](https://github.com/Alnyz/dynamic-island) de **Alnyz**. Licencia MIT: ver [LICENSE](LICENSE).
+
+La carpeta `menu/` (el menú de inicio «Menú Isla») tiene otra licencia: es una copia del lanzador Kickoff de [plasma-desktop](https://invent.kde.org/plasma/plasma-desktop) v6.8.4, bajo GPL-2.0-or-later (algunos archivos, LGPL-2.0-or-later). Ver [menu/LICENSE](menu/LICENSE) y las cabeceras de cada archivo.

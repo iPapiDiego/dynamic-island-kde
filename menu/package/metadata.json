@@ -1,0 +1,32 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Martin Graesslin",
+                "Email": "plasma-devel@kde.org"
+            },
+            {
+                "Name": "Mikel Johnson",
+                "Email": "mikel5764@gmail.com"
+            },
+            {
+                "Name": "iPapiDiego"
+            }
+        ],
+        "BugReportUrl": "https://github.com/iPapiDiego/dynamic-island-kde/issues",
+        "Category": "Application Launchers",
+        "Description": "Start menu with the look of the Dynamic Island",
+        "Description[es]": "Menú de inicio con el estilo de la isla dinámica",
+        "EnabledByDefault": true,
+        "Icon": "start-here-kde",
+        "Id": "io.github.ipapidiego.menuisla",
+        "License": "GPL-2.0-or-later",
+        "Name": "Menú Isla",
+        "Website": "https://github.com/iPapiDiego/dynamic-island-kde"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}
