@@ -50,6 +50,10 @@ Item {
         id: tabComp
         SystemTab { width: 824; height: 306 }
     }
+    Component {
+        id: shortTabComp
+        SystemTab { width: 824; height: 250 }
+    }
 
     TestCase {
         name: "SystemTab"
@@ -77,6 +81,20 @@ Item {
             for (const c of item.children)
                 texts(c, out)
             return out
+        }
+
+        function test_fits_the_short_tab_with_every_row() {
+            // Worst case: battery, graphics and three apps, in the 250 px the island gives every tab.
+            const stats = createTemporaryObject(fakeComp, stage)
+            const t = shortTabComp.createObject(stage, { stats: stats })
+            made.push(t)
+            verify(t.tight)
+            const rows = findChild(t, "statRows")
+            verify(rows.height <= 250, "rows are " + rows.height + " px")
+            // The roomy tab keeps its looser rows.
+            const roomy = make({}).t
+            verify(!roomy.tight)
+            verify(findChild(roomy, "statRows").height > rows.height)
         }
 
         function test_samples_while_open() {

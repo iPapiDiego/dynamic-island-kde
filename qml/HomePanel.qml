@@ -153,10 +153,9 @@ Item {
     readonly property var tabKeys: tabList.filter(t => !t.divider && t.key !== "more").map(t => t.key)
     readonly property bool wantsKeyboard: tab === "clipboard" || tab === "notes" || tab === "todo"
     // The island is as tall as Home needs, and the other tabs get at least minTabHeight of room, so
-    // switching tabs hardly moves it. System is the exception: it needs the full height (0 means that).
+    // switching tabs hardly moves it. (0 would mean the full 420.)
     readonly property real minTabHeight: 250
-    readonly property real fitHeight: tab === "system" ? 0
-        : tabContent.y + (tab === "home" ? homeTab.implicitHeight : Math.max(homeTab.implicitHeight, minTabHeight))
+    readonly property real fitHeight: tabContent.y + (tab === "home" ? homeTab.implicitHeight : Math.max(homeTab.implicitHeight, minTabHeight))
     readonly property bool typing: (clipboardTab.item && clipboardTab.item.typing) || (notesTab.item && notesTab.item.typing)
                                    || (todoTab.item && todoTab.item.typing) || false
 

@@ -9,6 +9,8 @@ Item {
 
     property var stats
     property int interval: 2000
+    // The island gives the tab about 250 px, as the other tabs get; the right column then packs its rows closer.
+    readonly property bool tight: height < 290
     // Key of the app row asking "Stop?", or "".
     property string confirming: ""
 
@@ -266,11 +268,12 @@ Item {
     // Right: the rest
     Column {
         id: rows
+        objectName: "statRows"
         anchors.left: graph.right
         anchors.leftMargin: 28
         anchors.right: parent.right
         anchors.top: parent.top
-        spacing: 12
+        spacing: tab.tight ? 5 : 12
 
         StatRow {
             icon: "dialog-memory-symbolic"
