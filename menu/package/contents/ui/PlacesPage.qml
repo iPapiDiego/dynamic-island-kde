@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2021 Noah Davis <noahadvs@gmail.com>
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
-// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13 to read Kickoff's translations.
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: translations and the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -26,10 +26,11 @@ BasePage {
             width: view.availableWidth
             isCategoryListItem: true
             isMultilineText: false
-            background: PlasmaExtras.Highlight {
+            background: IslaHighlight {
                 // I have to do this for it to actually fill the item for some reason
                 anchors.fill: parent
-                active: false
+                selected: delegate.ListView.isCurrentItem
+                keyboard: selected && delegate.view.activeFocus && delegate.view.movedWithKeyboard
                 hovered: delegate.mouseArea.containsMouse || delegate.ListView.isCurrentItem
                 visible: !delegate.isSeparator && hovered
             }

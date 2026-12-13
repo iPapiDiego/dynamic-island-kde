@@ -4,7 +4,7 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
-// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13 to read Kickoff's translations.
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: translations and the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -52,7 +52,7 @@ RowLayout {
         };
     }
 
-    spacing: kickoff.backgroundMetrics.spacing
+    spacing: Kirigami.Units.smallSpacing * 1.5
 
     Kicker.SystemModel {
         id: systemModel
@@ -112,6 +112,12 @@ RowLayout {
 
             model: filteredButtonsModel
             delegate: PC3.ToolButton {
+                id: actionButton
+                background: IslaPill { button: actionButton }
+                leftPadding: Kirigami.Units.smallSpacing * 1.5
+                rightPadding: leftPadding
+                topPadding: Kirigami.Units.smallSpacing + Kirigami.Units.largeSpacing / 2
+                bottomPadding: topPadding
                 required property int index
                 required property var model
 
@@ -165,6 +171,12 @@ RowLayout {
     // button with different display modes to calculate the layout properly
     // without binding loops.
     component OverflowMenuButton : PC3.ToolButton {
+        id: overflowButton
+        background: IslaPill { button: overflowButton }
+        leftPadding: Kirigami.Units.smallSpacing * 1.5
+        rightPadding: leftPadding
+        topPadding: Kirigami.Units.smallSpacing + Kirigami.Units.largeSpacing / 2
+        bottomPadding: topPadding
         Accessible.role: Accessible.ButtonMenu
         icon.width: Kirigami.Units.iconSizes.smallMedium
         icon.height: Kirigami.Units.iconSizes.smallMedium

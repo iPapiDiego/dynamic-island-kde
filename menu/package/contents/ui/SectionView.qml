@@ -3,6 +3,7 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -51,14 +52,12 @@ KickoffGridView {
 
         background: Loader {
             active: delegate.GridView.isCurrentItem
-            sourceComponent: PlasmaExtras.Highlight {
+            sourceComponent: IslaHighlight {
                 anchors.fill: parent
                 z: (root.Drag.active ?? false) ? 3 : 0
+                radius: 16
                 hovered: true
-
                 pressed: delegate.down
-
-                active: root.view.activeFocus || (kickoff.contentArea === root && kickoff.searchField.activeFocus)
             }
         }
 

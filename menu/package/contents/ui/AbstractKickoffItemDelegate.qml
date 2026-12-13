@@ -9,7 +9,7 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
-// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13 to read Kickoff's translations.
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: translations and the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -55,7 +55,8 @@ T.ItemDelegate {
 
     readonly property alias mouseArea: mouseArea
 
-    readonly property bool iconAndLabelsShouldlookSelected: down && !isCategoryListItem
+    // The chosen category is filled with the accent, so its text and icon go on top of it.
+    readonly property bool iconAndLabelsShouldlookSelected: isCategoryListItem ? (root.ListView.isCurrentItem ?? false) : down
 
     property bool labelTruncated: false
     property bool descriptionTruncated: false
@@ -267,15 +268,13 @@ T.ItemDelegate {
 
     background: Loader {
         active: root.actionMenuOpen || ((root.GridView?.isCurrentItem || root.ListView?.isCurrentItem) ?? false)
-        sourceComponent: PlasmaExtras.Highlight {
+        sourceComponent: IslaHighlight {
             anchors.fill: parent
             z: (root.Drag.active ?? false) ? 3 : 0
+            radius: root.view instanceof GridView ? 16 : 12
             hovered: true
-
-            pressed: root.down  && !root.isCategoryListItem
-
-            active: root.view.activeFocus ||
-                    (kickoff.contentArea === root && kickoff.searchField.activeFocus)
+            pressed: root.down && !root.isCategoryListItem
+            keyboard: (root.view.activeFocus && root.view.movedWithKeyboard) ?? false
         }
     }
 }

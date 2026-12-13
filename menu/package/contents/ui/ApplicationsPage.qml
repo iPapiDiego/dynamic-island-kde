@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2021 Noah Davis <noahadvs@gmail.com>
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -58,10 +59,11 @@ BasePage {
             id: sideBarDelegate
             width: view.availableWidth
             isCategoryListItem: true
-            background: PlasmaExtras.Highlight {
+            background: IslaHighlight {
                 // I have to do this for it to actually fill the item for some reason
                 anchors.fill: parent
-                active: false
+                selected: sideBarDelegate.ListView.isCurrentItem
+                keyboard: selected && sideBarDelegate.view.activeFocus && sideBarDelegate.view.movedWithKeyboard
                 hovered: sideBarDelegate.mouseArea.containsMouse || (flashFavoriteAnimation.running && sideBarDelegate.index === 0) || ((dropAreaLoader.item as DropArea)?.containsAcceptableDrag ?? false) || sideBarDelegate.ListView.isCurrentItem
                 visible: !sideBarDelegate.isSeparator && hovered
                 opacity: flashFavoriteAnimation.running && sideBarDelegate.index === 0 ? root.flashFavorite : 1

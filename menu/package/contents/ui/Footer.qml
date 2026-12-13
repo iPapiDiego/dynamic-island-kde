@@ -9,7 +9,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PC3
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
@@ -31,7 +30,7 @@ PlasmaExtras.PlasmoidHeading {
     leftPadding: kickoff.backgroundMetrics.leftPadding
     rightPadding: kickoff.backgroundMetrics.rightPadding
     topPadding: Kirigami.Units.smallSpacing * 2
-    bottomPadding: Kirigami.Units.smallSpacing * 2
+    bottomPadding: Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing
 
     topInset: 0
     leftInset: 0
@@ -43,6 +42,7 @@ PlasmaExtras.PlasmoidHeading {
 
     PC3.TabBar {
         id: tabBar
+        background: null
 
         property real tabWidth: Math.max(applicationsTab.implicitWidth, placesTab.implicitWidth)
 
@@ -80,19 +80,18 @@ PlasmaExtras.PlasmoidHeading {
             highlightRangeMode: ListView.ApplyRange
             preferredHighlightBegin: tabBar.tabWidth
             preferredHighlightEnd: width - tabBar.tabWidth
-            highlight: KSvg.FrameSvgItem {
-                anchors.top: tabBarListView.contentItem.top
-                anchors.bottom: tabBarListView.contentItem.bottom
-                anchors.topMargin: -root.topPadding
-                anchors.bottomMargin: -root.bottomPadding
-                imagePath: "widgets/tabbar"
-                prefix: tabBar.position === PC3.TabBar.Header ? "north-active-tab" : "south-active-tab"
-            }
+            highlight: null
             keyNavigationEnabled: false
         }
 
         PC3.TabButton {
             id: applicationsTab
+            background: IslaPill { button: applicationsTab }
+            topInset: root.topPadding
+            bottomInset: root.bottomPadding
+            rightInset: Kirigami.Units.smallSpacing
+            leftPadding: Kirigami.Units.smallSpacing
+            rightPadding: Kirigami.Units.smallSpacing * 2
             focus: true
             width: tabBar.tabWidth
             anchors.top: tabBarListView.contentItem.top
@@ -110,6 +109,12 @@ PlasmaExtras.PlasmoidHeading {
         }
         PC3.TabButton {
             id: placesTab
+            background: IslaPill { button: placesTab }
+            topInset: root.topPadding
+            bottomInset: root.bottomPadding
+            rightInset: Kirigami.Units.smallSpacing
+            leftPadding: Kirigami.Units.smallSpacing
+            rightPadding: Kirigami.Units.smallSpacing * 2
             width: tabBar.tabWidth
             anchors.top: tabBarListView.contentItem.top
             anchors.bottom: tabBarListView.contentItem.bottom

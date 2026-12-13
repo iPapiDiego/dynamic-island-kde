@@ -132,6 +132,7 @@ PlasmaExtras.PlasmoidHeading {
 
                     Kirigami.Heading {
                         id: nameLabel
+                        font.weight: Font.DemiBold
                         anchors.fill: parent
                         opacity: parent.containsMouse ? 0 : 1
                         color: Kirigami.Theme.textColor
@@ -194,6 +195,19 @@ PlasmaExtras.PlasmoidHeading {
                     Layout.fillWidth: true
                     Layout.leftMargin: kickoff.backgroundMetrics.leftPadding
                     focus: true
+                    background: Rectangle {
+                        implicitWidth: Kirigami.Units.gridUnit * 10
+                        implicitHeight: Math.round(Kirigami.Units.gridUnit * 2.1)
+                        radius: height / 2
+                        color: searchField.hovered ? kickoff.isla.washes.alternateBase : kickoff.isla.washes.base
+                    }
+                    // The magnifier sits clear of the pill's round end; the text's padding follows it.
+                    Component.onCompleted: {
+                        for (const child of children) {
+                            if (child instanceof Kirigami.Icon)
+                                child.anchors.leftMargin = Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing
+                        }
+                    }
 
                     Binding {
                         target: kickoff
@@ -247,6 +261,7 @@ PlasmaExtras.PlasmoidHeading {
 
                 PC3.ToolButton {
                     id: configureButton
+                    background: IslaPill { button: configureButton; filled: false }
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                     visible: Plasmoid.internalAction("configure").enabled
                     icon.name: "configure"
@@ -274,6 +289,7 @@ PlasmaExtras.PlasmoidHeading {
                 }
                 PC3.ToolButton {
                     id: pinButton
+                    background: IslaPill { button: pinButton; filled: false }
                     checkable: true
                     checked: Plasmoid.configuration.pin
                     icon.name: "window-pin"
