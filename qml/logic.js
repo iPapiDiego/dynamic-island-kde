@@ -541,6 +541,17 @@ function bluetoothSummary(devices) {
 // The island's colours for each theme, as Qt palette roles.
 // The island's opacity in percent. opacity < 0 means never set: islands that had the old
 // see-through switch on keep its 78%, others are solid.
+// How much the open panel is scaled (its layout is 860 x ~420 at 1.0). percent > 0 is the user's own
+// choice; 0 fits the panel to the screen (logical pixels): at most about 40% of its width and half
+// its height, never above 1 and never below 0.55.
+function panelScale(percent, screenWidth, screenHeight) {
+    if (percent > 0)
+        return Math.max(0.5, Math.min(1.5, percent / 100))
+    if (!(screenWidth > 0) || !(screenHeight > 0))
+        return 1
+    return Math.max(0.55, Math.min(1, screenWidth * 0.40 / 860, screenHeight * 0.50 / 460))
+}
+
 function islandOpacity(opacity, translucent) {
     return opacity >= 0 ? Math.max(20, Math.min(100, opacity)) : translucent ? 78 : 100
 }

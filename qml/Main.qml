@@ -6,8 +6,9 @@ import "logic.js" as L
 Window {
     id: root
 
-    width: 900
-    height: 460
+    // Room for the open panel at its scale.
+    width: Math.max(900, Math.ceil(860 * island.panelScale) + 40)
+    height: Math.max(460, Math.ceil(460 * island.panelScale))
     visible: false
     color: "transparent"
     flags: Qt.FramelessWindowHint
@@ -480,6 +481,7 @@ Window {
         customColor: prefs.style.color || "transparent"
         fillOpacity: L.islandOpacity(prefs.style.opacity, prefs.style.translucent) / 100
         blurBehind: prefs.style.translucent
+        panelScale: L.panelScale(prefs.style.panelScale, root.screen ? root.screen.width : 0, root.screen ? root.screen.height : 0)
         onBlurRadiusChanged: root.updateBlur()
         onTranslucentChanged: root.updateBlur()
         onBlurBehindChanged: root.updateBlur()

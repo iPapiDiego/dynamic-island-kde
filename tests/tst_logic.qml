@@ -34,6 +34,18 @@ TestCase {
         compare(L.eventReminder([ev("Started", "2026-12-11T08:59:00")], now, []), null)
     }
 
+    function test_panel_scale() {
+        // Fits the screen unless the user picked a size.
+        compare(L.panelScale(0, 1706, 960), 1706 * 0.40 / 860)
+        compare(L.panelScale(0, 1920, 1080), 768 / 860)
+        compare(L.panelScale(0, 3840, 2160), 1)
+        compare(L.panelScale(0, 1280, 720), 1280 * 0.40 / 860)
+        compare(L.panelScale(0, 1024, 768), 0.55)
+        compare(L.panelScale(0, 0, 0), 1)
+        compare(L.panelScale(120, 1706, 960), 1.2)
+        compare(L.panelScale(10, 1706, 960), 0.5)
+    }
+
     function test_levelCheck() {
         compare(L.levelCheck(95, false, 95, 85), { warned: true, alert: true })
         compare(L.levelCheck(90, true, 95, 85), { warned: true, alert: false })

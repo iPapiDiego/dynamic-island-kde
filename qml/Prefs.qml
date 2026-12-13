@@ -8,7 +8,7 @@ QtObject {
     required property string location
 
     readonly property var defaults: ({
-        style: { look: "notch", accent: "#0a84ff", coverTint: true, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1 },
+        style: { look: "notch", accent: "#0a84ff", coverTint: true, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, panelScale: 0 },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
         behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
@@ -38,6 +38,8 @@ QtObject {
         property string color: prefs.defaults.style.color
         // Percent, 20..100; -1 until first set (see L.islandOpacity).
         property int opacity: prefs.defaults.style.opacity
+        // Percent of the open panel's size, 50..150; 0 fits it to the screen (see L.panelScale).
+        property int panelScale: prefs.defaults.style.panelScale
     }
 
     property Settings shape: Settings {

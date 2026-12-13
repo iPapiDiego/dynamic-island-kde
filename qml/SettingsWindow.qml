@@ -306,6 +306,20 @@ QQC.ApplicationWindow {
                         selectedColor: win.prefs.style.color || "#000000"
                         onAccepted: win.prefs.style.color = selectedColor.toString().slice(0, 7)
                     }
+                    QQC.CheckBox {
+                        objectName: "panelAuto"
+                        Kirigami.FormData.label: qsTr("Panel size:")
+                        text: qsTr("Fit to the screen size")
+                        checked: win.prefs.style.panelScale === 0
+                        onToggled: win.prefs.style.panelScale = checked ? 0 : Math.round(L.panelScale(0, Screen.width, Screen.height) * 100)
+                    }
+                    SliderRow {
+                        objectName: "panelScale"
+                        enabled: win.prefs.style.panelScale > 0
+                        from: 50; to: 150; suffix: "%"
+                        value: win.prefs.style.panelScale > 0 ? win.prefs.style.panelScale : Math.round(L.panelScale(0, Screen.width, Screen.height) * 100)
+                        onMoved: v => win.prefs.style.panelScale = v
+                    }
                     SliderRow {
                         objectName: "islandOpacity"
                         Kirigami.FormData.label: qsTr("Opacity:")

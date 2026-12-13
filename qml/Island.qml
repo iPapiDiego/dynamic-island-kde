@@ -309,7 +309,7 @@ Item {
         // 14 + 18: panelLoader's top and bottom margins.
         tour: { w: 420, h: 116, r: 26 },
         menu: { w: 290, h: 16 + menuRows.length * 36, r: 22 },
-        open: { w: 860, h: panelLoader.item && panelLoader.item.fitHeight > 0 ? panelLoader.item.fitHeight + 14 + 18 : 420, r: 30 }
+        open: { w: 860 * panelScale, h: (panelLoader.item && panelLoader.item.fitHeight > 0 ? panelLoader.item.fitHeight + 14 + 18 : 420) * panelScale, r: 30 }
     })
     // Behind a full-screen app the pill folds into a sliver at the top edge; an alert grows out of it.
     property bool coveredByFullScreen: false
@@ -322,6 +322,8 @@ Item {
     readonly property bool wantsFront: coveredByFullScreen && (open || alert !== null || height > 0.5)
     // Where the island sits in its parent; the window's input region must track position too, not just size.
     readonly property rect inputRect: Qt.rect(x, y, width, height)
+    // The open panel is laid out at 860 wide and scaled as a whole (see L.panelScale).
+    property real panelScale: 1
 
     width: size.w
     height: size.h
@@ -1421,9 +1423,13 @@ Item {
             island.flyCoverIn()
         }
         focus: true
-        anchors.fill: parent
-        anchors.margins: 18
-        anchors.topMargin: 14
+        // Fills the island less its margins (18 at the sides and bottom, 14 on top), laid out at scale 1.
+        x: 18 * island.panelScale
+        y: 14 * island.panelScale
+        width: (island.width - 36 * island.panelScale) / island.panelScale
+        height: (island.height - 32 * island.panelScale) / island.panelScale
+        scale: island.panelScale
+        transformOrigin: Item.TopLeft
         sourceComponent: HomePanel {
             tab: island.requestedTab || "home"
             songClock: island.songClock
