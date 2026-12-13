@@ -7,6 +7,7 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -102,6 +103,7 @@ FocusScope {
         implicitWidth: naturalSize.width
         implicitHeight: implicitWidth
         elementId: "vertical-line"
+        opacity: 0
         svg: KickoffSingleton.lineSvg
     }
     Loader {

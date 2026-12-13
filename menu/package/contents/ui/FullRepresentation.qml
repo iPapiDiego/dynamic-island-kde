@@ -9,7 +9,7 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
-// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13 to read Kickoff's translations.
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: translations and the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -30,6 +30,41 @@ EmptyPage {
     topPadding: 0
     bottomPadding: -kickoff.backgroundMetrics.bottomPadding
     readonly property var appletInterface: kickoff
+
+    // The island's colours for every text and icon (they inherit from here).
+    Kirigami.Theme.inherit: false
+    Kirigami.Theme.textColor: kickoff.isla.colors.windowText
+    Kirigami.Theme.disabledTextColor: kickoff.isla.colors.placeholderText
+    Kirigami.Theme.backgroundColor: kickoff.isla.colors.window
+    Kirigami.Theme.highlightColor: kickoff.isla.accent
+    Kirigami.Theme.highlightedTextColor: kickoff.isla.accentText
+    Kirigami.Theme.hoverColor: kickoff.isla.accent
+    Kirigami.Theme.focusColor: kickoff.isla.accent
+
+    // The island's rounded, nearly solid background in place of the frame Plasma draws from its theme,
+    // which lets the desktop show through. It covers the frame's margins too. In a plain window
+    // (plasmawindowed) there is no such frame and nothing to cover.
+    readonly property var popup: Window.window
+    readonly property bool framed: popup !== null && popup.topPadding !== undefined
+    topInset: framed ? -popup.topPadding : 0
+    bottomInset: framed ? -popup.bottomPadding : 0
+    leftInset: framed ? -popup.leftPadding : 0
+    rightInset: framed ? -popup.rightPadding : 0
+    background: Rectangle {
+        radius: 24
+        color: Qt.alpha(kickoff.isla.colors.window, 0.95)
+    }
+    onFramedChanged: dressPopup()
+    function dressPopup() {
+        if (!framed)
+            return
+        for (const child of popup.contentItem.children) {
+            if (String(child).startsWith("PlasmaQuick::DialogBackground"))
+                child.opacity = 0
+        }
+        // Apart from the panel and the screen's edge, so all four corners show.
+        popup.margin = Kirigami.Units.smallSpacing * 2
+    }
 
     Layout.minimumWidth: implicitWidth
     Layout.minimumHeight: {
@@ -261,5 +296,6 @@ EmptyPage {
 
     Component.onCompleted: {
         rootModel.refresh();
+        dressPopup();
     }
 }

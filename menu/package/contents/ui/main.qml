@@ -9,7 +9,7 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
-// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13 to read Kickoff's translations.
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: translations and the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -120,6 +120,10 @@ PlasmoidItem {
     //BEGIN UI elements
     // Set in FullRepresentation.qml
     property Item header: null
+
+    // The island's colours and accent, read again each time the menu opens.
+    readonly property IslaStyle isla: IslaStyle {}
+    onExpandedChanged: if (kickoff.expanded) isla.reload()
 
     // Set in Header.qml
     // QTBUG Using PC3.TextField as type makes assignment fail

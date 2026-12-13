@@ -6,7 +6,7 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
-// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13 to read Kickoff's translations.
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: translations and the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -23,6 +23,9 @@ import org.kde.plasma.plasmoid
 
 PlasmaExtras.PlasmoidHeading {
     id: root
+
+    Kirigami.Theme.inherit: true
+    background: null
 
     property alias searchText: searchField.text
     property Item configureButton: configureButton
