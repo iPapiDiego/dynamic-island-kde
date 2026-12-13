@@ -11,10 +11,9 @@
 #include <LayerShellQt/Window>
 #include <QDBusConnection>
 #include <QDBusMessage>
-#include <QDBusPendingCall>
-#include <QFile>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QScreen>
-#include <QStandardPaths>
 #include <QEvent>
 #include <QTimer>
 #include <QVariant>
@@ -69,12 +68,6 @@ void IslaEffects::apply(QWindow *window, bool blur, const QRectF &body, qreal ra
     send();
 }
 
-void IslaEffects::noSlide(QWindow *window)
-{
-    if (window)
-        KWindowEffects::slideWindow(window, KWindowEffects::NoEdge);
-}
-
 void IslaEffects::overlay(QWindow *window, QWindow *menu, bool front)
 {
     if (!window || !menu)
@@ -94,37 +87,36 @@ void IslaEffects::overlay(QWindow *window, QWindow *menu, bool front)
     layer->setMargins({at.x(), at.y(), 0, 0});
 }
 
-// KWin fades a closing Plasma popup, content and all, over the shape that is folding away. Only a KWin
-// script can ask it not to, so a tiny one marks this menu's popup, found by its title.
-void IslaEffects::noCloseFade(QWindow *menu)
+// KWin fades Plasma's popups in and out, over the menu's own growing and folding. Only a KWin effect
+// can claim the popup from those fades; this menu's (menu/kwin-effect/) is loaded on the spot, without
+// touching the user's effect settings.
+void IslaEffects::noFade(QWindow *menu)
 {
     if (!menu)
         return;
+    // How the effect finds it.
     menu->setTitle(QStringLiteral("menuisla-popup"));
-    static bool loaded = false;
-    if (loaded)
-        return;
-    const QString path = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/menuisla-kwin.js");
-    QFile script(path);
-    if (!script.open(QIODevice::WriteOnly | QIODevice::Truncate))
-        return;
-    script.write("function mark(w) {\n"
-                 "    if (w && w.appletPopup && w.caption === 'menuisla-popup') w.skipsCloseAnimation = true;\n"
-                 "}\n"
-                 "workspace.windowAdded.connect(function (w) { mark(w); w.captionChanged.connect(function () { mark(w); }); });\n"
-                 "workspace.windowList().forEach(mark);\n");
-    script.close();
-    loaded = true;
-    const QString name = QStringLiteral("menuisla-nofade");
-    auto scripting = [](const QString &method) {
-        return QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Scripting"), QStringLiteral("org.kde.kwin.Scripting"), method);
+    // The number is the effect's version: raise it, and the installed folder's, when the effect changes.
+    const QString name = QStringLiteral("menuisla-nofade-1");
+    auto effects = [](const QString &method) {
+        return QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Effects"), QStringLiteral("org.kde.kwin.Effects"), method);
     };
-    auto bus = QDBusConnection::sessionBus();
-    // Sent in order, so KWin has one copy, loaded and running. start() rather than the script's number,
-    // which may belong to another script.
-    bus.asyncCall(scripting(QStringLiteral("unloadScript")) << name);
-    bus.asyncCall(scripting(QStringLiteral("loadScript")) << path << name);
-    bus.asyncCall(scripting(QStringLiteral("start")));
+    // Asked each time the menu opens, as KWin may have restarted.
+    auto *check = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(effects(QStringLiteral("isEffectLoaded")) << name), this);
+    connect(check, &QDBusPendingCallWatcher::finished, this, [check, name, effects] {
+        check->deleteLater();
+        const QDBusPendingReply<bool> there = *check;
+        if (there.isError() || there.value())
+            return;
+        auto bus = QDBusConnection::sessionBus();
+        bus.asyncCall(effects(QStringLiteral("loadEffect")) << name);
+        // The KWin scripts that did half of this before, if this KWin still has them.
+        for (const char *old : {"menuisla-nofade", "menuisla-nofade-1"}) {
+            auto unload = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Scripting"),
+                                                         QStringLiteral("org.kde.kwin.Scripting"), QStringLiteral("unloadScript"));
+            bus.asyncCall(unload << QString::fromLatin1(old));
+        }
+    });
 }
 
 void IslaEffects::watch(QWindow *window)
@@ -194,5 +186,4 @@ void IslaEffects::dress()
     shadow.setWindow(m_window);
     if (shadow.create())
         shadow.destroy();
-    KWindowEffects::slideWindow(m_window, KWindowEffects::NoEdge);
 }

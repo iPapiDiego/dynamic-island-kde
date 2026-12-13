@@ -81,6 +81,8 @@ set(MENU_EFFECTS_DIR ${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/io.github.ipapidi
 install(CODE "file(REMOVE \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${MENU_EFFECTS_DIR}/libislaeffects.so\")")
 install(TARGETS islaeffects LIBRARY DESTINATION ${MENU_EFFECTS_DIR})
 install(FILES menu/effects/qmldir DESTINATION ${MENU_EFFECTS_DIR})
+# Keeps KWin's fade off the menu; the module loads it by this name, which carries its version.
+install(DIRECTORY menu/kwin-effect/ DESTINATION ${CMAKE_INSTALL_DATADIR}/kwin/effects/menuisla-nofade-1)
 
 add_test(NAME menu_style COMMAND ${QMLTESTRUNNER} -input ${CMAKE_BINARY_DIR}/menu-test)
 set_tests_properties(menu_style PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QML_XHR_ALLOW_FILE_READ=1")
@@ -176,3 +178,5 @@ target_include_directories(tst_effects PRIVATE menu/effects)
 target_link_libraries(tst_effects PRIVATE Qt6::Test Qt6::Gui Qt6::DBus KF6::WindowSystem LayerShellQt::Interface)
 add_test(NAME menu_effects COMMAND tst_effects)
 set_tests_properties(menu_effects PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+add_test(NAME menu_effects_private_bus COMMAND dbus-run-session -- $<TARGET_FILE:tst_effects> noFadeEffectIsLoadedOnlyWhenMissing)
+set_tests_properties(menu_effects_private_bus PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;ISLAND_PRIVATE_BUS=1")

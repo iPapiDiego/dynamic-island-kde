@@ -99,8 +99,11 @@ EmptyPage {
             ghost.finished.connect(dropGhost)
     }
     function dropGhost() {
-        if (ghost)
+        if (ghost) {
+            // Gone at once: destroy() waits a turn, and the popup may be drawing again by then.
+            ghost.visible = false
             ghost.destroy()
+        }
         ghost = null
     }
     function openAnimation() {
@@ -109,10 +112,8 @@ EmptyPage {
         if (ghost && ghost.grow.closing)
             from = Qt.size(ghost.grow.bodyWidth, ghost.grow.bodyHeight)
         dropGhost()
-        if (effects.item) {
-            effects.item.noSlide(popup)
-            effects.item.noCloseFade(popup)
-        }
+        if (effects.item)
+            effects.item.noFade(popup)
         const icon = kickoff.compactRepresentationItem
         if (icon) {
             grow.originWidth = icon.width
@@ -179,6 +180,11 @@ EmptyPage {
         }
         // It floats a little below the panel, as the island's pill does, so its top corners show.
         popup.margin = kickoff.isla.gap
+        // Or Plasma asks KWin to slide it in and out on every open and close, over the menu's own growing.
+        popup.animated = false
+        // Early, so the effect that keeps KWin's fade off is there for the first opening.
+        if (effects.item)
+            effects.item.noFade(popup)
         updateEffects()
     }
     // A spare pixel: the frame's margins are fractions, and a content a hair under 4 grid columns

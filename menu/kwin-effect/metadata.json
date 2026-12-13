@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "X-Plasma-API": "javascript",
+    "KPlugin": {
+        "Id": "menuisla-nofade-1",
+        "Name": "Menú Isla: without KWin's fade",
+        "Name[es]": "Menú Isla: sin el fundido de KWin",
+        "Description": "Keeps KWin's fade off Menú Isla, which draws its own opening and closing. Loaded by the menu.",
+        "Description[es]": "Quita el fundido de KWin a Menú Isla, que dibuja su propia apertura y cierre. Lo carga el menú.",
+        "Category": "Appearance",
+        "EnabledByDefault": false,
+        "License": "GPL-2.0-or-later",
+        "Authors": [{ "Name": "iPapiDiego" }]
+    }
+}

@@ -59,7 +59,7 @@ y completa la traducción en el `.ts` (busca las entradas `type="unfinished"`). 
 - `qml/`: la interfaz. `Island.qml` es la isla y el panel; `Main.qml` conecta las fuentes de datos con ella.
 - `qml/logic.js`: funciones sin interfaz (cálculos de tamaño, lectura de datos, tiempos). Pon la lógica aquí cuando puedas: es lo más fácil de probar, en `tests/tst_logic.qml`.
 - `qml/Spring.qml`: el resorte de las animaciones de tamaño, sincronizado con cada fotograma.
-- `menu/`: el menú de inicio. Usa los ajustes de aspecto de la isla (`IslaStyle.qml` los lee y nunca los escribe); `logic.js` y `Spring.qml` los copia CMake, y `menu/effects/` es su módulo C++ de desenfoque.
+- `menu/`: el menú de inicio. Usa los ajustes de aspecto de la isla (`IslaStyle.qml` los lee y nunca los escribe); `logic.js` y `Spring.qml` los copia CMake, `menu/effects/` es su módulo C++ (desenfoque y ventana del cierre) y `menu/kwin-effect/` un efecto de KWin mínimo que el módulo carga para que KWin no le ponga sus fundidos.
 - `src/`: pequeñas ayudas en C++ para lo que QML no puede hacer (D-Bus, archivos, la región de la ventana). Cada una es un tipo de QML; los archivos nuevos se agregan a `qt_add_qml_module` en `CMakeLists.txt`.
 - El módulo privado de MPRIS de Plasma solo se usa en `qml/MprisPlayers.qml`. Mantenlo así, para que si una actualización de Plasma lo cambia se rompa un solo archivo y no muchos.
 

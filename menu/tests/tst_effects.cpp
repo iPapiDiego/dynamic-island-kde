@@ -1,11 +1,32 @@
 #include "islaeffects.h"
 
 #include <LayerShellQt/Window>
+#include <QDBusConnection>
 #include <QScreen>
 #include <QTest>
 
 #include <cmath>
 #include <QWindow>
+
+// KWin's effect loader.
+class FakeKWin : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kde.kwin.Effects")
+
+public:
+    QStringList loaded;
+    QStringList calls;
+
+public Q_SLOTS:
+    Q_SCRIPTABLE bool isEffectLoaded(const QString &name) { return loaded.contains(name); }
+    Q_SCRIPTABLE bool loadEffect(const QString &name)
+    {
+        calls << QStringLiteral("load ") + name;
+        loaded << name;
+        return true;
+    }
+};
 
 class TestIslaEffects : public QObject
 {
@@ -76,6 +97,36 @@ private Q_SLOTS:
         QCOMPARE(layer->layer(), LayerShellQt::Window::LayerOverlay);
         QCOMPARE(layer->margins(), QMargins(130 - screen.x(), 50 - screen.y(), 0, 0));
         QCOMPARE(overlay.size(), menu.size());
+    }
+
+    // The effect that keeps KWin's fade off the menu: loaded when it isn't (first run, KWin restarted),
+    // and left alone when it is (plasmashell restarted).
+    void noFadeEffectIsLoadedOnlyWhenMissing()
+    {
+        if (!qEnvironmentVariableIsSet("ISLAND_PRIVATE_BUS"))
+            QSKIP("needs a private session bus");
+        auto bus = QDBusConnection::sessionBus();
+        FakeKWin kwin;
+        QVERIFY(bus.registerService(QStringLiteral("org.kde.KWin")));
+        QVERIFY(bus.registerObject(QStringLiteral("/Effects"), &kwin, QDBusConnection::ExportScriptableSlots));
+        QWindow menu;
+        IslaEffects effects;
+
+        effects.noFade(&menu);
+        QTRY_COMPARE(kwin.loaded, QStringList{QStringLiteral("menuisla-nofade-1")});
+        QCOMPARE(menu.title(), QStringLiteral("menuisla-popup"));
+
+        kwin.calls.clear();
+        IslaEffects restarted;
+        restarted.noFade(&menu);
+        QTest::qWait(200);
+        QCOMPARE(kwin.calls, QStringList{});
+
+        kwin.loaded.clear();
+        effects.noFade(&menu);
+        QTRY_COMPARE(kwin.loaded.size(), 1);
+        bus.unregisterObject(QStringLiteral("/Effects"));
+        bus.unregisterService(QStringLiteral("org.kde.KWin"));
     }
 
     void nothingToBlurWhileFolded()

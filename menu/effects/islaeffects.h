@@ -13,8 +13,8 @@
 #include <QWindow>
 
 // What Menú Isla's popup needs from the window system and QML can't ask for: blur behind the menu's
-// own outline, without the theme's shadow (which follows the theme's frame) or Plasma's slide-in
-// (the menu grows by itself). Only this popup is touched.
+// own outline, without the theme's shadow (which follows the theme's frame), and the window the menu
+// folds away in. Only this menu's windows are touched.
 class IslaEffects : public QObject
 {
     Q_OBJECT
@@ -28,13 +28,11 @@ public:
     static QRegion outline(const QRectF &body, qreal radius, qreal ears, bool pill);
 
     Q_INVOKABLE void apply(QWindow *window, bool blur, const QRectF &body, qreal radius, qreal ears, bool pill);
-    // Before the popup shows: Plasma asks KWin to slide it in each time.
-    Q_INVOKABLE void noSlide(QWindow *window);
     // Sets a window up over where the menu is, as a layer-shell surface that takes no keyboard or
     // clicks and shows in no task bar. front: above everything, full-screen apps included.
     Q_INVOKABLE void overlay(QWindow *window, QWindow *menu, bool front);
-    // Asks KWin not to fade the menu's popup out when it closes.
-    Q_INVOKABLE void noCloseFade(QWindow *menu);
+    // Keeps KWin's own fade off the menu's popup, opening and closing (menu/kwin-effect/).
+    Q_INVOKABLE void noFade(QWindow *menu);
     int sends() const { return m_sends; }
 
 protected:
