@@ -86,24 +86,56 @@ EmptyPage {
         }
         NumberAnimation { target: root; property: "settle"; from: 0.94; to: 1; duration: 450; easing.type: Easing.OutQuint }
     }
+    // The shape that folds away when the menu closes (IslaClose.qml). Put up, empty, while the menu is
+    // open, so closing only has to draw in it, and destroyed once folded.
+    property var ghost: null
+    Component {
+        id: ghostComponent
+        IslaClose { isla: kickoff.isla }
+    }
+    function closeAnimation() {
+        reveal.stop()
+        if (ghost && ghost.start(popup, grow.bodyWidth, grow.bodyHeight, grow.originX, grow.originWidth))
+            ghost.finished.connect(dropGhost)
+    }
+    function dropGhost() {
+        if (ghost)
+            ghost.destroy()
+        ghost = null
+    }
     function openAnimation() {
-        if (effects.item)
+        // Opened again while still folding: it grows back from where it had got to.
+        let from = null
+        if (ghost && ghost.grow.closing)
+            from = Qt.size(ghost.grow.bodyWidth, ghost.grow.bodyHeight)
+        dropGhost()
+        if (effects.item) {
             effects.item.noSlide(popup)
+            effects.item.noCloseFade(popup)
+        }
         const icon = kickoff.compactRepresentationItem
         if (icon) {
             grow.originWidth = icon.width
             grow.originX = Math.max(0, Math.min(popup.width, icon.mapToGlobal(icon.width / 2, 0).x - popup.x))
         }
         root.opacity = 0
-        grow.open()
+        if (from)
+            grow.open(from.width, from.height)
+        else
+            grow.open()
         reveal.restart()
+        ghost = ghostComponent.createObject(root)
+        ghost.prepare(popup)
     }
     Connections {
         target: root.popup
         enabled: root.framed
+        // Every way of closing ends here: a click outside, Escape, the Meta key, the icon, launching an app.
         function onVisibleChanged() {
             if (root.popup.visible)
                 root.openAnimation()
+            else
+                root.closeAnimation()
         }
     }
 

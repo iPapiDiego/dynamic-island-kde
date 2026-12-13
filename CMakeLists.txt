@@ -74,11 +74,11 @@ endforeach()
 # QML from a system path here, so it is a plugin loaded from the plasmoid's own ui/effects/.
 add_library(islaeffects MODULE menu/effects/islaeffects.cpp menu/effects/islaeffects.h menu/effects/plugin.cpp)
 set_target_properties(islaeffects PROPERTIES AUTOMOC ON LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/menu-test/ui/effects)
-target_link_libraries(islaeffects PRIVATE Qt6::Qml Qt6::Gui KF6::WindowSystem)
+target_link_libraries(islaeffects PRIVATE Qt6::Qml Qt6::Gui Qt6::DBus KF6::WindowSystem LayerShellQt::Interface)
 configure_file(menu/effects/qmldir ${CMAKE_BINARY_DIR}/menu-test/ui/effects/qmldir COPYONLY)
 set(MENU_EFFECTS_DIR ${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/io.github.ipapidiego.menuisla/contents/ui/effects)
 # Removed first: writing over a library plasmashell has loaded would crash it.
-install(CODE "file(REMOVE \"${CMAKE_INSTALL_PREFIX}/${MENU_EFFECTS_DIR}/libislaeffects.so\")")
+install(CODE "file(REMOVE \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${MENU_EFFECTS_DIR}/libislaeffects.so\")")
 install(TARGETS islaeffects LIBRARY DESTINATION ${MENU_EFFECTS_DIR})
 install(FILES menu/effects/qmldir DESTINATION ${MENU_EFFECTS_DIR})
 
@@ -173,6 +173,6 @@ add_test(NAME translations_complete COMMAND ${CMAKE_SOURCE_DIR}/tests/translatio
 
 qt_add_executable(tst_effects menu/tests/tst_effects.cpp menu/effects/islaeffects.cpp menu/effects/islaeffects.h)
 target_include_directories(tst_effects PRIVATE menu/effects)
-target_link_libraries(tst_effects PRIVATE Qt6::Test Qt6::Gui KF6::WindowSystem)
+target_link_libraries(tst_effects PRIVATE Qt6::Test Qt6::Gui Qt6::DBus KF6::WindowSystem LayerShellQt::Interface)
 add_test(NAME menu_effects COMMAND tst_effects)
 set_tests_properties(menu_effects PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)

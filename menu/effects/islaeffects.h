@@ -30,6 +30,11 @@ public:
     Q_INVOKABLE void apply(QWindow *window, bool blur, const QRectF &body, qreal radius, qreal ears, bool pill);
     // Before the popup shows: Plasma asks KWin to slide it in each time.
     Q_INVOKABLE void noSlide(QWindow *window);
+    // Sets a window up over where the menu is, as a layer-shell surface that takes no keyboard or
+    // clicks and shows in no task bar. front: above everything, full-screen apps included.
+    Q_INVOKABLE void overlay(QWindow *window, QWindow *menu, bool front);
+    // Asks KWin not to fade the menu's popup out when it closes.
+    Q_INVOKABLE void noCloseFade(QWindow *menu);
     int sends() const { return m_sends; }
 
 protected:

@@ -1,5 +1,7 @@
 #include "islaeffects.h"
 
+#include <LayerShellQt/Window>
+#include <QScreen>
 #include <QTest>
 
 #include <cmath>
@@ -48,6 +50,32 @@ private Q_SLOTS:
             QVERIFY2(std::abs(line.left() - (10 + inset)) <= 0.5, qPrintable(QStringLiteral("left of row %1").arg(row)));
             QVERIFY2(std::abs(line.left() + line.width() - (190 - inset)) <= 0.5, qPrintable(QStringLiteral("right of row %1").arg(row)));
         }
+    }
+
+    // The window that draws the menu closing sits where the menu was and takes nothing from the user.
+    void closingOverlayTakesNoInputOrFocus()
+    {
+        QWindow menu;
+        menu.setGeometry(120, 40, 300, 200);
+        QWindow overlay;
+        IslaEffects effects;
+        // Ready under the open menu, where it can't be in the way of a click even if it took input...
+        effects.overlay(&overlay, &menu, false);
+        const auto *layer = LayerShellQt::Window::get(&overlay);
+        QCOMPARE(layer->layer(), LayerShellQt::Window::LayerTop);
+        const QPoint screen = menu.screen()->geometry().topLeft();
+        QCOMPARE(layer->margins(), QMargins(120 - screen.x(), 40 - screen.y(), 0, 0));
+        QCOMPARE(layer->anchors(), LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorLeft));
+        QCOMPARE(layer->keyboardInteractivity(), LayerShellQt::Window::KeyboardInteractivityNone);
+        QCOMPARE(layer->exclusionZone(), -1);
+        QVERIFY(overlay.flags() & Qt::WindowTransparentForInput);
+        QCOMPARE(overlay.size(), menu.size());
+        // ...and in front of everything, full-screen apps included as the island is, once it folds.
+        menu.setGeometry(130, 50, 320, 210);
+        effects.overlay(&overlay, &menu, true);
+        QCOMPARE(layer->layer(), LayerShellQt::Window::LayerOverlay);
+        QCOMPARE(layer->margins(), QMargins(130 - screen.x(), 50 - screen.y(), 0, 0));
+        QCOMPARE(overlay.size(), menu.size());
     }
 
     void nothingToBlurWhileFolded()

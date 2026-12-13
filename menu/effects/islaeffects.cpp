@@ -8,6 +8,13 @@
 
 #include <KWindowEffects>
 #include <KWindowShadow>
+#include <LayerShellQt/Window>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
+#include <QFile>
+#include <QScreen>
+#include <QStandardPaths>
 #include <QEvent>
 #include <QTimer>
 #include <QVariant>
@@ -66,6 +73,58 @@ void IslaEffects::noSlide(QWindow *window)
 {
     if (window)
         KWindowEffects::slideWindow(window, KWindowEffects::NoEdge);
+}
+
+void IslaEffects::overlay(QWindow *window, QWindow *menu, bool front)
+{
+    if (!window || !menu)
+        return;
+    window->setFlags(window->flags() | Qt::FramelessWindowHint | Qt::WindowTransparentForInput | Qt::WindowDoesNotAcceptFocus);
+    window->setScreen(menu->screen());
+    window->resize(menu->size());
+    auto *layer = LayerShellQt::Window::get(window);
+    // A dock to KWin, as the island is: no task bar entry and none of its window animations.
+    layer->setScope(QStringLiteral("dock"));
+    // Under the menu while it's open; over full-screen apps too once it folds, as the island is.
+    layer->setLayer(front ? LayerShellQt::Window::LayerOverlay : LayerShellQt::Window::LayerTop);
+    layer->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorLeft));
+    layer->setExclusiveZone(-1);
+    layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+    const QPoint at = menu->position() - menu->screen()->geometry().topLeft();
+    layer->setMargins({at.x(), at.y(), 0, 0});
+}
+
+// KWin fades a closing Plasma popup, content and all, over the shape that is folding away. Only a KWin
+// script can ask it not to, so a tiny one marks this menu's popup, found by its title.
+void IslaEffects::noCloseFade(QWindow *menu)
+{
+    if (!menu)
+        return;
+    menu->setTitle(QStringLiteral("menuisla-popup"));
+    static bool loaded = false;
+    if (loaded)
+        return;
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/menuisla-kwin.js");
+    QFile script(path);
+    if (!script.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return;
+    script.write("function mark(w) {\n"
+                 "    if (w && w.appletPopup && w.caption === 'menuisla-popup') w.skipsCloseAnimation = true;\n"
+                 "}\n"
+                 "workspace.windowAdded.connect(function (w) { mark(w); w.captionChanged.connect(function () { mark(w); }); });\n"
+                 "workspace.windowList().forEach(mark);\n");
+    script.close();
+    loaded = true;
+    const QString name = QStringLiteral("menuisla-nofade");
+    auto scripting = [](const QString &method) {
+        return QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Scripting"), QStringLiteral("org.kde.kwin.Scripting"), method);
+    };
+    auto bus = QDBusConnection::sessionBus();
+    // Sent in order, so KWin has one copy, loaded and running. start() rather than the script's number,
+    // which may belong to another script.
+    bus.asyncCall(scripting(QStringLiteral("unloadScript")) << name);
+    bus.asyncCall(scripting(QStringLiteral("loadScript")) << path << name);
+    bus.asyncCall(scripting(QStringLiteral("start")));
 }
 
 void IslaEffects::watch(QWindow *window)
