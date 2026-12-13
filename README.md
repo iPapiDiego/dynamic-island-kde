@@ -1,152 +1,182 @@
-# Dynamic Island for KDE Plasma
+# Dynamic Island para KDE Plasma
 
-A notch at the top of your screen for KDE Plasma 6 on Wayland. It shows what's playing, replaces Plasma's volume and notification popups, and opens into a small panel with a calendar, weather, a timer and a few tools.
+Una "isla dinámica" en la parte de arriba de la pantalla para **KDE Plasma 6 en Wayland**. Muestra lo que está sonando, reemplaza los avisos de volumen y las notificaciones de Plasma, y se abre en un panel con calendario, clima, temporizador y varias herramientas.
 
-A 16-second demo, recorded on my laptop with demo data:
+Demo de 16 segundos (del proyecto original, con datos de ejemplo):
 
 
 https://github.com/user-attachments/assets/41d47ead-64d6-4dfa-99cd-7c2cd56dae01
 
 
-I wanted something like the Dynamic Island on macOS for my Arch setup, inspired by Notchy. I built it with Claude as a coding assistant: Claude wrote most of the code, and I decided what it should do and tried it out on my laptop (CachyOS, Plasma 6, Wayland) as it grew.
+> **Sobre esta versión.** Es una versión propia de [Alnyz/dynamic-island](https://github.com/Alnyz/dynamic-island) (licencia MIT), adaptada y probada en **Fedora con KDE Plasma 6.8 sobre Wayland**. Respecto al original:
+>
+> - Interfaz en **español** (sigue el idioma del sistema) y tamaños de letra que siguen los de Plasma.
+> - Más ligera: ~0 % de CPU en reposo y menos memoria.
+> - **Animación de apertura fluida**, con un resorte sincronizado a cada fotograma (se ve suave también en monitores de 144/240 Hz).
+> - **Tamaño de la hora y del clima** ajustables por separado (Ajustes → En reposo).
+> - Actualizaciones del sistema vía `dnf` y comprobación de internet de Fedora.
+> - Sin horarios de oración ni alertas de sismos de Indonesia (BMKG).
 
-> **This fork** (branch `diego`) is adapted to Fedora: updates through dnf, Fedora's connectivity check, no prayer times or BMKG earthquake alerts, a Spanish interface that follows the system language, font sizes that follow Plasma's, and lighter on CPU and memory.
+## Requisitos
 
-## Install
+- **KDE Plasma 6 en Wayland.** Usa KWin y servicios de Plasma, así que **no funciona en X11 ni en otros escritorios** (GNOME, XFCE…). Para Plasma 5 con X11 existe la rama [`port/plasma5-x11`](https://github.com/Alnyz/dynamic-island/tree/port/plasma5-x11) del proyecto original.
+- Probado en **Fedora** (Plasma 6.8, Qt 6.12). En otras distribuciones con Plasma 6 debería funcionar, pero los nombres de los paquetes cambian.
+- Usa módulos internos de Plasma para la música y el volumen: una actualización grande de Plasma podría romper esas partes hasta que se ajusten.
+- Las descargas del navegador solo aparecen si tienes instalada la extensión **Plasma Integration** en el navegador.
 
-### Requirements
+## Instalación (Fedora)
 
-- KDE Plasma 6 on Wayland. It uses KWin and Plasma services, so it won't work on X11 or other desktops. For Plasma 5 on X11, see the [`port/plasma5-x11`](https://github.com/Alnyz/dynamic-island/tree/port/plasma5-x11) branch, maintained by [@viktorg1](https://github.com/viktorg1).
-- It uses Plasma's private music and volume modules. A Plasma update can change those and break the music or mixer parts.
-- Browser downloads only show if Plasma's browser integration add-on is installed in the browser.
-
-Packages on Fedora:
+**1. Instala las dependencias:**
 
 ```sh
-sudo dnf install cmake ninja-build qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools-devel qt6-qttools-devel \
+sudo dnf install git cmake ninja-build gcc-c++ \
+    qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools-devel qt6-qttools-devel \
     layer-shell-qt-devel kf6-kirigami kf6-kcalendarcore-devel kf6-kguiaddons-devel kf6-kconfig-devel \
     kf6-kidletime-devel kf6-kglobalaccel-devel kf6-kwindowsystem-devel dbus-devel \
     plasma-pa wireplumber NetworkManager bluez spectacle
 ```
 
-### Build and run
+**2. Descarga y compila:**
 
 ```sh
+git clone https://github.com/iPapiDiego/dynamic-island-kde.git
+cd dynamic-island-kde
 cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX="$HOME/.local"
 cmake --build build
-./build/dynamic-island
 ```
 
-To install it and add it to the app menu:
+**3. Instálalo** (queda en `~/.local/bin` y en el menú de aplicaciones, sin necesidad de `sudo`):
 
 ```sh
 cmake --install build
 ```
 
-To start it at login, turn on Settings → General → Start at login.
-
-Run the tests with:
+**4. Ábrelo** desde el menú de aplicaciones (**Dynamic Island**) o con:
 
 ```sh
-cd build && ctest
+~/.local/bin/dynamic-island &
 ```
 
-## Using it
+**5. Que arranque solo al iniciar sesión:** abre la isla → botón de engranaje (o clic derecho en la isla → Ajustes) → **General → Iniciar con la sesión**.
 
-| Do this | What happens |
+### Recomendado tras instalar
+
+- La isla reemplaza el reloj del panel superior. Si quieres, quita el reloj de Plasma del panel: clic derecho en el reloj → *Eliminar*.
+- Para usar **Meta+V** como historial del portapapeles, primero quítale ese atajo al portapapeles de Plasma en *Configuración del sistema → Atajos*.
+
+## Actualizar
+
+Cuando haya cambios nuevos en el repo:
+
+```sh
+cd dynamic-island-kde
+git pull
+cmake --build build && cmake --install build
+pkill -x dynamic-island; ~/.local/bin/dynamic-island &
+```
+
+## Desinstalar
+
+```sh
+cd dynamic-island-kde
+xargs rm -f < build/install_manifest.txt
+rm -f ~/.config/autostart/dynamic-island.desktop
+```
+
+Tus ajustes y datos quedan en `~/.config/dynamic-island.conf` y `~/.local/share/dynamic-island/`; bórralos también si no los quieres conservar.
+
+## Cómo se usa
+
+| Haz esto | Qué pasa |
 |---|---|
-| Click the pill, or press Meta+N | Opens the panel |
-| Press Meta+N again, or Esc | Closes the panel |
-| Point at the pill | Shows the song title and a seek bar you can drag |
-| Scroll on the pill | Changes the volume, or the minutes left while the timer shows |
-| Middle-click the pill | Plays or pauses |
-| Swipe on the touchpad | Switches between music and the timer |
-| Right-click the pill | Quick menu: pause notifications for an hour, start a 5, 10 or 25 minute timer, hide the island for an hour, open Settings |
-| Press Meta+Shift+V | Opens clipboard history with the search box ready |
+| Clic en la isla, o **Meta+N** | Abre el panel |
+| **Meta+N** otra vez, o **Esc** | Cierra el panel |
+| Pasar el puntero por la isla | Muestra la canción y una barra para adelantar |
+| Rueda del ratón sobre la isla | Cambia el volumen (o los minutos del temporizador) |
+| Clic con la rueda | Reproduce o pausa |
+| Deslizar en el touchpad | Cambia entre música y temporizador |
+| Clic derecho | Menú rápido: silenciar notificaciones 1 h, temporizador de 5/10/25 min, ocultar la isla 1 h, Ajustes |
+| **Meta+Shift+V** | Historial del portapapeles con el buscador listo |
 
-When you open the panel with Meta+N, the keyboard works too: 1 to 9 or Tab switch tabs, Space plays or pauses, and ← and → seek 5 seconds.
+Con el panel abierto por teclado: **1–9** o **Tab** cambian de pestaña, **Espacio** reproduce/pausa y **← →** adelantan o retroceden 5 s. Los atajos se cambian en *Configuración del sistema → Atajos → Dynamic Island*.
 
-You can change both shortcuts in System Settings → Shortcuts → Dynamic Island. To use Meta+V for clipboard history, first take Meta+V off Plasma's own clipboard popup there.
+## Qué hace
 
-## What it does
+### La isla
 
-### The pill
+- **Música:** carátula, barras que se mueven con el sonido y letra sincronizada cuando la canción la tiene. Mientras suena, la isla sigue mostrando la hora y el clima.
+- **Auriculares:** si se desconectan los auriculares o el Bluetooth, la música se pausa en vez de salir por los parlantes.
+- **Temporizador** y **Pomodoro** (25 min de foco, 5 de descanso).
+- **Descargas y copias** en curso, con porcentaje.
+- **En reposo:** un vistazo a lo más útil (próximo evento, batería baja, siguiente tarea, hora, clima, actualizaciones pendientes) o una animación (aurora, ola, luciérnagas, gato pixelado o tu propio GIF/WebP).
 
-- **Music:** cover art and a small level meter that moves with the sound. When a song has timed lyrics, the line being sung replaces the title and the notch grows to fit it. It only scrolls when the line is wider than the screen.
-- **Headphones:** when headphones or Bluetooth audio disconnect, music pauses instead of carrying on out of the speakers. Turn it off in Settings → Behaviour.
-- **Timer:** the countdown. When music plays too, the pill takes turns between them.
-- **Downloads and copies:** while a download, copy or extraction runs, the pill shows the file name (or "3 jobs"), the total percent and a thin line filling along the bottom. Point at it to see each job and its time left. On the music and timer turns, a small blue chip shows jobs are still running.
-- **When nothing is going on:** either a glance or an animation. A glance shows the next thing worth knowing: an event starting soon, low battery on the laptop or a Bluetooth device, your next To-Do task (with a circle to tick it off), the time, the weather, or how many system updates are waiting. The updates count is off by default; click it to see the packages and update them in a terminal. The animations are aurora, wave, fireflies, a pixel cat, or your own GIF or WebP.
-- **Battery:** point at the battery ring to see the charge, whether it's charging, and the time until full or empty.
-- **Missed notifications:** an amber bell counts the ones you haven't looked at yet. Click it to open them.
+### Avisos
 
-### Alerts
+Aparecen en la isla en lugar de las ventanas de Plasma:
 
-Short alerts pop up in the pill for:
+- Volumen, brillo, Bloq Mayús y Bloq Num.
+- Notificaciones, con los botones de la app (Marcar como leído, Aceptar…). Las respuestas escritas siguen saliendo en la ventana de Plasma.
+- Descargas y copias terminadas o fallidas.
+- Micrófono o cámara en uso, dispositivos Bluetooth, cargador conectado o desconectado.
+- Caídas de internet, VPN (incluidos Tailscale y WireGuard), eventos del calendario 5 min antes (con botón para unirse a Meet/Zoom/Teams).
+- Memoria al 90 %, procesador a 95 °C durante un minuto, disco al 90 %.
 
-- Volume, brightness, and Caps Lock or Num Lock. These replace Plasma's on-screen box.
-- Notifications. These replace Plasma's popups. Click one to open its app, or use the app's own buttons (Mark as read, Accept, ...) right on the alert. Typed replies still go through Plasma's popup, because only Plasma can deliver them to the app.
-- Downloads and copies finishing or failing. Click a finished one to open its folder.
-- An app starting to use the microphone or camera, a Bluetooth device connecting, and the charger being plugged in or out.
-- The internet going down while Wi-Fi is on, and coming back. Once a minute the island loads Fedora's NetworkManager test page (fedoraproject.org/static/hotspot.txt) to tell.
-- A calendar event 5 minutes before it starts. Click it to join when the event has a Meet, Zoom or Teams link.
-- A VPN connecting or dropping, Tailscale and WireGuard included.
-- Memory reaching 90% used, and the processor staying at 95°C or more for a minute. Each warns once, then again only after it has come back down.
-- A drive getting past 90% full, once until it drops back under 85%. Click it to open Filelight (or the file manager) on your home folder.
+Sobre juegos o películas en pantalla completa, solo aparecen las notificaciones urgentes (configurable en *Ajustes → Avisos*).
 
-Every notification is saved, even ones that never popped up (because of do not disturb, a locked screen, or the panel being open).
+### Pestañas del panel
 
-Over a full-screen game or film, alerts still show for a moment. Notifications only show there if their app is on your urgent list or the notification is marked critical, unless you turn on "Show all notifications". You can turn each kind off under Settings → Alerts → Over full-screen apps.
+- **Inicio:** música, calendario del mes, clima de las próximas horas, próximos eventos y temporizador.
+- **Música:** carátula, letra sincronizada, aleatorio, repetir y volumen del reproductor.
+- **Temporizador**, **Mezclador de sonido** (dispositivos y volumen por app) y **Notificaciones** guardadas de los últimos 7 días.
+- **Tareas**, **Sistema** (CPU, temperatura, memoria, gráfica NVIDIA, disco, batería, red y las apps que más consumen).
+- **Menú `⋯`:** historial del portapapeles, notas, estante de archivos, enlaces rápidos y selector de color.
 
-### Panel tabs
+### Botones rápidos
 
-- **Home:** music, the month calendar, weather for the next few hours, upcoming events and the timer. Click a day in the calendar to see its events; public holidays are orange and festivals have an orange dot. Click the weather for the full forecast on weather.com. Events with a Meet, Zoom or Teams link get a Join button.
-- **Music:** the cover with a soft colour glow, seeking, shuffle, repeat and player volume. With more than one player open, pick which one the island follows. The lyrics button shows synced lyrics; click a line to jump to it. The level bars, seek bars and a thin edge on the pill can take the cover's main colour (Settings → Look).
-- **Timer:** drag the minute tape or pick a preset, or start a Pomodoro (25 minutes of focus, 5 minute breaks, a long break every fourth). The pill's countdown is red while you focus and green on a break.
-- **Sound mixer:** output and input devices, mic level, and volume for each app.
-- **Notifications:** the saved ones from the last 7 days, grouped by app, with new ones marked. Click one to open its app. In Settings you choose how long they're kept and which kinds and apps are saved.
-- **To-Do:** add tasks, tick them off and clear the done ones.
-- **System:** how busy the processor is and how hot (a one minute graph), memory, graphics, drive space, battery, network speed, and the three apps using the most. Stop closes an app the normal way, after asking. It reads nothing while the tab is closed.
-- **The `⋯` menu:** clipboard history, notes, a shelf for dragged files, quick links to sites and folders, and a colour picker.
+Batería, volumen, Wi-Fi, Bluetooth, no molestar, mantener la pantalla encendida, captura de pantalla y bloquear.
 
-Deleting a note, clipboard item or task shows Undo for a few seconds.
+## Ajustes
 
-### Quick buttons
+Se abren con el engranaje del panel o con clic derecho en la isla → **Ajustes**. Incluyen:
 
-The panel has buttons for battery, volume, Wi-Fi, Bluetooth (with a badge for a connected device's battery), do not disturb, keeping the screen awake, screenshot and lock. They use `wpctl`, `nmcli`, `bluetoothctl`, `spectacle` and `loginctl`.
+- **Aspecto:** muesca pegada al borde o píldora flotante, colores, opacidad con desenfoque, tamaño del panel, altura y anchos de la isla.
+- **En reposo:** qué mostrar y el **tamaño de la hora** y **del clima** (70–160 %).
+- **Comportamiento, Avisos, Calendario, Tiempo, Botones rápidos, Enlaces rápidos y General** (inicio automático).
 
-### Look
+Hay un buscador arriba a la izquierda: escribe, por ejemplo, "tamaño" y te lleva al ajuste.
 
-- A notch joined to the top edge, or a floating pill. Switching between them animates.
-- Dark or light colours, Plasma's colour scheme, or any colour you pick. Text turns dark or light to stay readable.
-- An opacity slider makes it see-through, with KWin's blur behind it if you want. The blur strength slider changes KWin's own setting, so it affects every blurred window.
+### Calendario
 
-## Settings
+- Los feriados vienen del calendario público de Google para tu país.
+- Para tus propios eventos, pega la **dirección secreta en formato iCal** de tu calendario (Google Calendar → Configuración → tu calendario → Integrar el calendario). Se guarda solo en tu archivo de ajustes y nunca se muestra.
 
-Open Settings with the gear button in the panel. It covers style and accent colour, sizes, a 12-hour clock, behaviour, which alerts to show, the idle pill, calendars, weather, quick buttons and quick links.
+### Clima
 
-### Calendar
+El clima viene de [Open-Meteo](https://open-meteo.com) (gratis, sin cuenta). La ubicación se calcula por tu IP con geojs.io, lo que puede ubicarte en el centro de tu ciudad. Para más precisión, escribe tu ciudad o distrito en *Ajustes → Tiempo*.
 
-- Public holidays and festivals come from Google's public holiday calendar for your country. That's the country your weather location is in, or else the one from your system language (en_IN gives India, for example). Pick another country, or turn festivals or holidays off, in Settings → Calendar.
-- For your own events, paste your calendar's secret iCal address. In Google Calendar it's under Settings → your calendar → Integrate calendar → Secret address in iCal format. The address is kept in the settings file and never shown or logged.
+### Letras y carátulas
 
-### Weather
+- Las letras vienen de BetterLyrics, lrc.red, QQ Music y LRCLIB, y solo se piden mientras la letra está en pantalla.
+- Si a una canción le falta la carátula, se busca en iTunes enviando solo artista y título. Ambas cosas se pueden desactivar en *Ajustes → Comportamiento*.
 
-Weather comes from [Open-Meteo](https://open-meteo.com). Your location is found from your IP address through geojs.io, or you can set a city in Settings. If the IP lookup gives no city name, the place is named from its coordinates through BigDataCloud.
+## Dónde se guardan las cosas
 
-### Lyrics and missing covers
+- Ajustes: `~/.config/dynamic-island.conf` (solo tú puedes leerlo)
+- Portapapeles: `~/.local/share/dynamic-island/clipboard`
+- Notas: `~/.local/share/dynamic-island/notes`
+- Tareas: `~/.local/share/dynamic-island/todo.json`
+- Notificaciones guardadas: `~/.local/share/dynamic-island/notifications.json`
 
-- Lyrics come from [BetterLyrics](https://lyrics-api.boidu.dev), [lrc.red](https://lrc.red) and QQ Music (through BetterLyrics), which time each word. If none of them has the song, [LRCLIB](https://lrclib.net) is asked. They're only asked while lyrics are on screen, and they get the artist, title, album and length. Turn lyrics, any one source, or the pill's lyric line off in Settings → Behaviour.
-- Browsers often leave out the cover of a song you skip to. When one is missing, the island looks the song up on the iTunes Search API, sending only the artist and title. Turn this off in Settings → Behaviour.
+## Para desarrollar
 
-## Where things are stored
+```sh
+cmake --build build && ./build/dynamic-island     # probar sin instalar
+cd build && ctest                                 # correr los tests
+cmake --build build --target update_translations  # actualizar las traducciones tras cambiar textos
+```
 
-- Settings: `~/.config/dynamic-island.conf` (only you can read it, since it can hold calendar addresses)
-- Clipboard history: `~/.local/share/dynamic-island/clipboard`
-- Notes: `~/.local/share/dynamic-island/notes`, one text file per note
-- To-Do list: `~/.local/share/dynamic-island/todo.json`
-- Saved notifications: `~/.local/share/dynamic-island/notifications.json` (only you can read it, since it holds message text)
+¿Ideas o algo que no funciona? Abre un *issue* en este repo.
 
-## License
+## Créditos y licencia
 
-MIT, see [LICENSE](LICENSE).
+Basado en [Dynamic Island for KDE Plasma](https://github.com/Alnyz/dynamic-island) de **Alnyz**. Licencia MIT: ver [LICENSE](LICENSE).
