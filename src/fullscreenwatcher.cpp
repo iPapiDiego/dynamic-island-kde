@@ -105,8 +105,9 @@ void FullScreenWatcher::loadScript()
         qWarning("FullScreenWatcher: KWin did not load the script");
         return;
     }
-    bus.call(QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Scripting/Script") + QString::number(id.value()),
-                                            QStringLiteral("org.kde.kwin.Script"), QStringLiteral("run")));
+    // Not /Scripting/Script<id>.run: KWin numbers a script by how many are loaded, so the number may
+    // be another script's. start() runs whatever is loaded and not running yet.
+    bus.call(scripting(QStringLiteral("start")));
 }
 
 void FullScreenWatcher::unloadScript()

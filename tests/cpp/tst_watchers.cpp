@@ -9,8 +9,10 @@
 #include "notificationwatcher.h"
 #include "plasmasettings.h"
 #include "updateswatcher.h"
+#include "windowactivator.h"
 
 #include <QDir>
+#include <QStandardPaths>
 #include <QSignalSpy>
 #include <dbus/dbus.h>
 #include <QFile>
@@ -62,6 +64,21 @@ void writeFile(const QString &path, const QByteArray &content)
     file.write(content);
 }
 }
+
+// KWin's script loader. It answers with a script number that may already belong to another script.
+class FakeKWinScripting : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kde.kwin.Scripting")
+
+public:
+    QStringList calls;
+
+public Q_SLOTS:
+    Q_SCRIPTABLE int loadScript(const QString &, const QString &) { calls << QStringLiteral("load"); return 3; }
+    Q_SCRIPTABLE bool unloadScript(const QString &) { return true; }
+    Q_SCRIPTABLE void start() { calls << QStringLiteral("start"); }
+};
 
 class TestWatchers : public QObject
 {
@@ -308,6 +325,34 @@ private Q_SLOTS:
         if (mine)
             other.unregisterService(QStringLiteral("io.github.alnyz.DynamicIsland"));
         QDBusConnection::disconnectFromBus(QStringLiteral("tst_watchers_other"));
+    }
+
+    // KWin numbers a script by how many are loaded, so after one is removed the next can get a number
+    // that is taken: running it by number runs someone else's, and ours stays loaded and silent.
+    void kwinScriptsAreStartedWhateverTheirNumber()
+    {
+        if (!qEnvironmentVariableIsSet("ISLAND_PRIVATE_BUS"))
+            QSKIP("needs a private session bus");
+        QStandardPaths::setTestModeEnabled(true);
+        auto bus = QDBusConnection::sessionBus();
+        FakeKWinScripting kwin;
+        QVERIFY(bus.registerService(QStringLiteral("org.kde.KWin")));
+        QVERIFY(bus.registerObject(QStringLiteral("/Scripting"), &kwin, QDBusConnection::ExportScriptableSlots));
+        QVERIFY(bus.registerService(QStringLiteral("io.github.alnyz.DynamicIsland")));
+
+        FullScreenWatcher watcher;
+        watcher.setEnabled(true);
+        QCOMPARE(kwin.calls, (QStringList{QStringLiteral("load"), QStringLiteral("start")}));
+        watcher.setEnabled(false);
+
+        kwin.calls.clear();
+        WindowActivator activator;
+        activator.activate(QStringLiteral("org.kde.dolphin"), QString(), false);
+        QTRY_COMPARE(kwin.calls, (QStringList{QStringLiteral("load"), QStringLiteral("start")}));
+
+        bus.unregisterObject(QStringLiteral("/Scripting"));
+        bus.unregisterService(QStringLiteral("org.kde.KWin"));
+        bus.unregisterService(QStringLiteral("io.github.alnyz.DynamicIsland"));
     }
 
     // The name is main.cpp's, which keeps a second island out: the watcher may use it, never take or drop it.
