@@ -1,25 +1,29 @@
-# Contributing
+# Cómo contribuir
 
-Thanks for helping with the island. Bug reports, ideas and pull requests are all welcome.
+¡Gracias por ayudar con la isla! Reportes de errores, ideas y *pull requests* son bienvenidos.
 
-By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Al participar aceptas seguir el [Código de conducta](CODE_OF_CONDUCT.md).
 
-## Reporting a bug
+## Reportar un error
 
-Open an issue with:
+Abre un *issue* con:
 
-- what you did, what you expected and what happened instead
-- your Plasma, Qt and distribution versions
-- for music or lyrics problems, the player you use (Spotify, a browser, mpv…), since players report songs differently
-- a screenshot or short screen recording if it's something you can see
+- qué hiciste, qué esperabas que pasara y qué pasó en realidad
+- tus versiones de Plasma, Qt y distribución (las ves en *Configuración del sistema → Acerca de este sistema*, o con `kinfo`)
+- si es un problema de música o letras, qué reproductor usas (Spotify, un navegador, mpv…), porque cada uno informa las canciones de forma distinta
+- una captura o un video corto si es algo que se ve
 
-## Before you start on a change
+## Pedir una función o adaptación
 
-For anything bigger than a small fix, open an issue first and say what you plan to do. It saves you from building something that clashes with work already under way.
+¿Te gustaría que la isla hiciera algo distinto? Abre un *issue* contando qué necesitas y para qué. Así se puede ir adaptando a lo que cada uno usa.
 
-## Building and testing
+## Antes de empezar un cambio
 
-The packages and build steps are in the [README](README.md#requirements). In short:
+Para algo más grande que un arreglo pequeño, abre primero un *issue* y cuenta qué piensas hacer. Así evitas trabajar en algo que choque con otro cambio en curso.
+
+## Compilar y probar
+
+Los paquetes y pasos de instalación están en el [README](README.md#instalación-fedora). En resumen:
 
 ```sh
 cmake -S . -B build -G Ninja
@@ -28,48 +32,59 @@ cmake --build build
 cd build && ctest
 ```
 
-Close the island you normally run before starting one from the source folder, or you'll get two islands drawn on top of each other.
+Cierra la isla que usas normalmente (`pkill -x dynamic-island`) antes de abrir una desde la carpeta del código, o tendrás dos islas dibujadas una encima de otra.
 
-The interface tests are in `tests/`. To run one file while you work on it:
+Las pruebas de la interfaz están en `tests/`. Para correr solo un archivo mientras trabajas en él:
 
 ```sh
-QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests/tst_island.qml -import build
+QT_QPA_PLATFORM=offscreen /usr/lib64/qt6/bin/qmltestrunner -input tests/tst_island.qml -import build
 ```
 
-(`/usr/lib64/qt6/bin` on Fedora, `/usr/lib/qt6/bin` on Arch; other distributions may use another folder.)
+(`/usr/lib64/qt6/bin` en Fedora, `/usr/lib/qt6/bin` en Arch; otras distribuciones pueden usar otra carpeta.)
 
-All tests must pass before a pull request is merged. A change to how something behaves should come with a test that fails without the change.
+Todas las pruebas deben pasar antes de unir un *pull request*. Un cambio en cómo se comporta algo debería venir con una prueba que falle sin ese cambio.
 
-## Where things live
+## Textos y traducción
 
-- `qml/`: the interface. `Island.qml` is the pill and the panel, `Main.qml` wires the sources to it.
-- `qml/logic.js`: plain functions with no interface (layouts, parsing, timing). Put logic here when you can; it's the easiest part to test, in `tests/tst_logic.qml`.
-- `src/`: small C++ helpers for things QML can't do (D-Bus, files, the window region). Each one is a QML type; add new files to `qt_add_qml_module` in `CMakeLists.txt`.
-- Plasma's private MPRIS module is used only in `qml/MprisPlayers.qml`. Keep it that way, so a Plasma update that changes the module breaks one file, not many.
+Los textos de la interfaz se escriben en inglés dentro de `qsTr("...")` y la traducción al español está en `i18n/dynamic-island_es.ts`. Si agregas o cambias un texto:
 
-## Things to keep in mind
-
-- **Privacy.** Anything that sends data off the computer must send as little as possible, have a switch in Settings and be described in the README's Settings section: what is sent, to whom, and how to turn it off.
-- **Light on the system.** The island runs all day. Decorative extras, like the level bars and the idle animations, should not keep it redrawing when nothing changes. If your change animates something, check the island's CPU use before and after (`top -p $(pgrep -x dynamic-island)`).
-- **Plain comments.** Comments say why something is done, in plain words. Match the style of the code around your change.
-
-## Commits and pull requests
-
-Commit messages start with a lowercase type and say what changes for the person using the island:
-
-```
-fix: keep one song clock, so reopening the island never jumps back to 0:00
-feat: turn each lyrics source on or off in settings
+```sh
+cmake --build build --target update_translations
 ```
 
-Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `chore`.
+y completa la traducción en el `.ts` (busca las entradas `type="unfinished"`). Hay una prueba que falla si queda algún texto sin traducir.
 
-Keep one topic per pull request. In the description, say:
+## Dónde está cada cosa
 
-- **What** changes, as the person using the island would see it
-- **Why** it's needed
-- **Testing**: how you checked it, which tests you added, and screenshots for anything visual
+- `qml/`: la interfaz. `Island.qml` es la isla y el panel; `Main.qml` conecta las fuentes de datos con ella.
+- `qml/logic.js`: funciones sin interfaz (cálculos de tamaño, lectura de datos, tiempos). Pon la lógica aquí cuando puedas: es lo más fácil de probar, en `tests/tst_logic.qml`.
+- `qml/Spring.qml`: el resorte de las animaciones de tamaño, sincronizado con cada fotograma.
+- `src/`: pequeñas ayudas en C++ para lo que QML no puede hacer (D-Bus, archivos, la región de la ventana). Cada una es un tipo de QML; los archivos nuevos se agregan a `qt_add_qml_module` en `CMakeLists.txt`.
+- El módulo privado de MPRIS de Plasma solo se usa en `qml/MprisPlayers.qml`. Mantenlo así, para que si una actualización de Plasma lo cambia se rompa un solo archivo y no muchos.
 
-## License
+## Ten en cuenta
 
-By contributing you agree that your work is released under the [MIT License](LICENSE), like the rest of the project.
+- **Privacidad.** Todo lo que envíe datos fuera del computador debe enviar lo mínimo posible, tener un interruptor en Ajustes y estar descrito en la sección de Ajustes del README: qué se envía, a quién y cómo desactivarlo.
+- **Ligera.** La isla corre todo el día. Los adornos (barras de nivel, animaciones en reposo) no deben redibujarla cuando nada cambia. Si tu cambio anima algo, revisa el uso de CPU antes y después (`top -p $(pgrep -x dynamic-island)`), y que se vea fluido en monitores de más de 60 Hz.
+- **Comentarios simples.** Los comentarios explican por qué se hace algo, con palabras sencillas. Sigue el estilo del código que rodea tu cambio.
+
+## Commits y pull requests
+
+Los mensajes de commit empiezan con un tipo en minúsculas y dicen qué cambia para quien usa la isla:
+
+```
+fix: el reloj de la canción no vuelve a 0:00 al reabrir la isla
+feat: tamaño de la hora y del clima ajustables por separado
+```
+
+Tipos: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `chore`.
+
+Un tema por *pull request*. En la descripción cuenta:
+
+- **Qué** cambia, tal como lo vería quien usa la isla
+- **Por qué** hace falta
+- **Pruebas:** cómo lo comprobaste, qué pruebas agregaste y capturas si es algo visual
+
+## Licencia
+
+Al contribuir aceptas que tu trabajo se publique bajo la [licencia MIT](LICENSE), igual que el resto del proyecto.
