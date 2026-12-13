@@ -188,6 +188,35 @@ Item {
             compare(findChild(island, "glanceWeather").text, "32°")
         }
 
+        function test_clock_size_grows_the_time_and_the_pill() {
+            const { island } = make(null)
+            island.weather = { temperature: 32, code: 3 }
+            island.now = () => new Date(2026, 9, 23, 16, 35)
+            island.refreshGlance()
+            const time = findChild(island, "glanceTime")
+            const row = findChild(island, "glanceRow")
+            const small = time.font.pixelSize
+            tryVerify(() => island.width === island.size.w)
+            const temp = findChild(island, "glanceWeather")
+            const tempSmall = temp.font.pixelSize
+            const usual = island.size.w
+            // Smaller than usual leaves the pill as it was.
+            island.timeScale = 0.8
+            compare(island.size.w, usual)
+            verify(time.font.pixelSize < small)
+            // Each one on its own.
+            island.timeScale = 1.5
+            verify(time.font.pixelSize >= Math.round(small * 1.4))
+            compare(temp.font.pixelSize, tempSmall)
+            island.weatherScale = 1.6
+            verify(temp.font.pixelSize >= Math.round(tempSmall * 1.5))
+            tryVerify(() => island.width === island.size.w)
+            // The larger row still fits inside the pill.
+            verify(row.implicitWidth + 20 <= island.width, row.implicitWidth + " in " + island.width)
+            compare(findChild(island, "pillClock").timeScale, 1.5)
+            compare(findChild(island, "pillClock").weatherScale, 1.6)
+        }
+
         function test_idle_shows_pending_updates() {
             const { island } = make(null)
             island.now = () => new Date(2026, 9, 23, 16, 35)
@@ -237,7 +266,10 @@ Item {
             island.open = true
             const panel = findChild(island, "homePanel")
             panel.tab = tab
+            // On the island at once, so it doesn't close while its shape is still settling.
+            mouseMove(island, 20, 10)
             tryCompare(island, "height", island.size.h)
+            tryCompare(island, "width", island.size.w)
             mouseMove(island, island.width - 20, island.height - 20)
             return panel
         }
@@ -566,6 +598,7 @@ Item {
             mouseMove(island, 10, 10)
             tryCompare(island, "mode", "peek")
             tryCompare(island, "height", 60)
+            tryCompare(island, "width", island.size.w)
             const seek = findChild(island, "peekSeekArea")
             verify(findChild(island, "peekSeek").visible)
             mouseClick(seek, seek.width / 2, seek.height / 2)
@@ -795,6 +828,7 @@ Item {
         function test_compact_home_player_is_as_tall_as_the_empty_card() {
             const { island } = make({ position: 50000000, length: 200000000 })
             island.open = true
+            mouseMove(island, 20, 10)
             tryCompare(island, "height", island.size.h)
             const card = findChild(island, "cardCover").parent.parent
             island.compactPlayer = false
@@ -819,6 +853,7 @@ Item {
             tryCompare(island, "mode", "peek")
             compare(findChild(island, "peekSeekFill").color, Qt.color("#e0403a"))
             island.open = true
+            mouseMove(island, 20, 10)
             tryCompare(island, "height", island.size.h)
             compare(findChild(island, "cardProgressFill").color, Qt.color("#e0403a"))
             // No usable colour: back to the usual look.
@@ -936,6 +971,7 @@ Item {
             island.lyrics = lyrics
             island.requestedTab = "music"
             island.open = true
+            mouseMove(island, 20, 10)
             tryCompare(island, "height", island.size.h)
             compare(findChild(island, "lyricsToggle").visible, false)
         }
@@ -973,6 +1009,7 @@ Item {
             // A faint edge keeps a light pill from melting into a light wallpaper.
             compare(fill.strokeWidth, 1)
             island.open = true
+            mouseMove(island, 20, 10)
             tryCompare(island, "height", island.size.h)
             // Children inherit the palette: the panel's tabs and text follow.
             const panel = findChild(island, "homePanel")
@@ -1116,6 +1153,7 @@ Item {
             const { island } = make(null)
             island.calendar = fakeCalendar()
             island.open = true
+            mouseMove(island, 20, 10)
             tryCompare(island, "height", island.size.h)
             mouseMove(island, island.width - 30, island.height - 30)
             const upNext = findChild(island, "upNext")
@@ -1170,6 +1208,7 @@ Item {
             island.calendar = fakeCalendar()
             island.holidays = fakeHolidays()
             island.open = true
+            mouseMove(island, 20, 10)
             tryCompare(island, "height", island.size.h)
             mouseMove(island, island.width - 30, island.height - 30)
             const upNext = findChild(island, "upNext")
@@ -1196,6 +1235,7 @@ Item {
             const { island } = make(null)
             island.calendar = fakeCalendar()
             island.open = true
+            mouseMove(island, 20, 10)
             tryCompare(island, "height", island.size.h)
             mouseMove(island, island.width - 30, island.height - 30)
             const now = new Date()
@@ -1223,6 +1263,7 @@ Item {
             let opened = ""
             island.linkRequested.connect(u => opened = u)
             island.open = true
+            mouseMove(island, 20, 10)
             tryCompare(island, "height", island.size.h)
             mouseMove(island, island.width - 30, island.height - 30)
             const card = findChild(island, "homePanel")
@@ -1663,7 +1704,7 @@ Item {
             const { island } = make(null)
             island.showAlert({ kind: "job", ok: false, title: "Copy failed", body: "Photos 2026 · Not enough free space", folder: "" }, 4000)
             tryCompare(island, "height", 64)
-            compare(island.width, 400)
+            tryCompare(island, "width", 400)
             verify(findChild(island, "jobAlert").visible)
             const title = findChild(island, "jobAlertTitle")
             compare(title.text, "Copy failed")
@@ -1779,7 +1820,9 @@ Item {
             island.history = fakeHistory(true)
             island.requestedTab = "notifications"
             island.open = true
+            mouseMove(island, 20, 10)
             tryCompare(findChild(island, "homePanel"), "tab", "notifications")
+            tryCompare(island, "width", island.size.w)
             mouseClick(findChild(island, "tab-music"))
             compare(left, 1)
         }

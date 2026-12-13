@@ -332,38 +332,38 @@
 <context>
     <name>Island</name>
     <message>
-        <location filename="../qml/Island.qml" line="663"/>
+        <location filename="../qml/Island.qml" line="684"/>
         <source>Join</source>
         <translation>Unirse</translation>
     </message>
     <message>
-        <location filename="../qml/Island.qml" line="1179"/>
+        <location filename="../qml/Island.qml" line="1204"/>
         <source>Timer paused</source>
         <translation>En pausa</translation>
     </message>
     <message>
-        <location filename="../qml/Island.qml" line="1179"/>
+        <location filename="../qml/Island.qml" line="1204"/>
         <source>Timer</source>
         <translation>Temporizador</translation>
     </message>
     <message>
-        <location filename="../qml/Island.qml" line="1226"/>
+        <location filename="../qml/Island.qml" line="1251"/>
         <source>%1 jobs</source>
         <translation>%1 tareas</translation>
     </message>
     <message>
-        <location filename="../qml/Island.qml" line="1299"/>
+        <location filename="../qml/Island.qml" line="1324"/>
         <source>%1 of %2</source>
         <translation>%1 de %2</translation>
     </message>
     <message>
-        <location filename="../qml/Island.qml" line="1300"/>
-        <location filename="../qml/Island.qml" line="1301"/>
+        <location filename="../qml/Island.qml" line="1325"/>
+        <location filename="../qml/Island.qml" line="1326"/>
         <source>%1 left</source>
         <translation>quedan %1</translation>
     </message>
     <message>
-        <location filename="../qml/Island.qml" line="1336"/>
+        <location filename="../qml/Island.qml" line="1361"/>
         <source>+%1 more</source>
         <translation>+%1 más</translation>
     </message>
@@ -394,7 +394,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="346"/>
+        <location filename="../qml/Main.qml" line="347"/>
         <source>in %1 min</source>
         <translation>en %1 min</translation>
     </message>
@@ -677,32 +677,32 @@
     </message>
     <message>
         <location filename="../qml/SettingsWindow.qml" line="107"/>
-        <location filename="../qml/SettingsWindow.qml" line="793"/>
+        <location filename="../qml/SettingsWindow.qml" line="810"/>
         <source>Calendar</source>
         <translation>Calendario</translation>
     </message>
     <message>
         <location filename="../qml/SettingsWindow.qml" line="108"/>
-        <location filename="../qml/SettingsWindow.qml" line="719"/>
-        <location filename="../qml/SettingsWindow.qml" line="896"/>
+        <location filename="../qml/SettingsWindow.qml" line="728"/>
+        <location filename="../qml/SettingsWindow.qml" line="913"/>
         <source>Weather</source>
         <translation>Tiempo</translation>
     </message>
     <message>
         <location filename="../qml/SettingsWindow.qml" line="109"/>
-        <location filename="../qml/SettingsWindow.qml" line="951"/>
+        <location filename="../qml/SettingsWindow.qml" line="968"/>
         <source>Quick buttons</source>
         <translation>Botones rápidos</translation>
     </message>
     <message>
         <location filename="../qml/SettingsWindow.qml" line="110"/>
-        <location filename="../qml/SettingsWindow.qml" line="977"/>
+        <location filename="../qml/SettingsWindow.qml" line="994"/>
         <source>Quick links</source>
         <translation>Enlaces rápidos</translation>
     </message>
     <message>
         <location filename="../qml/SettingsWindow.qml" line="111"/>
-        <location filename="../qml/SettingsWindow.qml" line="1054"/>
+        <location filename="../qml/SettingsWindow.qml" line="1071"/>
         <source>General</source>
         <translation>General</translation>
     </message>
@@ -1045,7 +1045,7 @@
     <message>
         <location filename="../qml/SettingsWindow.qml" line="540"/>
         <location filename="../qml/SettingsWindow.qml" line="691"/>
-        <location filename="../qml/SettingsWindow.qml" line="968"/>
+        <location filename="../qml/SettingsWindow.qml" line="985"/>
         <source>Show:</source>
         <translation>Mostrar:</translation>
     </message>
@@ -1155,305 +1155,315 @@
         <translation>Batería (avisa al 15 % o menos)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="725"/>
+        <location filename="../qml/SettingsWindow.qml" line="721"/>
+        <source>Time size:</source>
+        <translation>Tamaño de la hora:</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsWindow.qml" line="735"/>
+        <source>Weather size:</source>
+        <translation>Tamaño del tiempo:</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsWindow.qml" line="742"/>
         <source>Pending system updates</source>
         <translation>Actualizaciones pendientes</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="731"/>
+        <location filename="../qml/SettingsWindow.qml" line="748"/>
         <source>Next task from the To-Do list</source>
         <translation>Siguiente tarea de la lista</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="738"/>
+        <location filename="../qml/SettingsWindow.qml" line="755"/>
         <source>Animation:</source>
         <translation>Animación:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="743"/>
+        <location filename="../qml/SettingsWindow.qml" line="760"/>
         <source>Aurora</source>
         <translation>Aurora</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="744"/>
+        <location filename="../qml/SettingsWindow.qml" line="761"/>
         <source>Wave</source>
         <translation>Olas</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="745"/>
+        <location filename="../qml/SettingsWindow.qml" line="762"/>
         <source>Fireflies</source>
         <translation>Luciérnagas</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="746"/>
+        <location filename="../qml/SettingsWindow.qml" line="763"/>
         <source>Cat</source>
         <translation>Gato</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="747"/>
+        <location filename="../qml/SettingsWindow.qml" line="764"/>
         <source>My own GIF or WebP…</source>
         <translation>Mi propio GIF o WebP…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="759"/>
+        <location filename="../qml/SettingsWindow.qml" line="776"/>
         <source>File:</source>
         <translation>Archivo:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="766"/>
+        <location filename="../qml/SettingsWindow.qml" line="783"/>
         <source>Change…</source>
         <translation>Cambiar…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="773"/>
+        <location filename="../qml/SettingsWindow.qml" line="790"/>
         <source>Point at the island to see it play.</source>
         <translation>Pon el puntero sobre la isla para verla.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="779"/>
+        <location filename="../qml/SettingsWindow.qml" line="796"/>
         <source>Only play when the pointer is on the island</source>
         <translation>Animar solo con el puntero sobre la isla</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="785"/>
+        <location filename="../qml/SettingsWindow.qml" line="802"/>
         <source>Choose an animation</source>
         <translation>Elige una animación</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="786"/>
+        <location filename="../qml/SettingsWindow.qml" line="803"/>
         <source>Animations (*.gif *.webp)</source>
         <translation>Animaciones (*.gif *.webp)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="798"/>
+        <location filename="../qml/SettingsWindow.qml" line="815"/>
         <source>Holidays and festivals:</source>
         <translation>Festivos y celebraciones:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="802"/>
+        <location filename="../qml/SettingsWindow.qml" line="819"/>
         <source>Automatic (%1)</source>
         <translation>Automático (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="802"/>
+        <location filename="../qml/SettingsWindow.qml" line="819"/>
         <source>Automatic</source>
         <translation>Automático</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="802"/>
+        <location filename="../qml/SettingsWindow.qml" line="819"/>
         <source>None</source>
         <translation>Ninguno</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="809"/>
+        <location filename="../qml/SettingsWindow.qml" line="826"/>
         <source>Include festivals and religious days, not only public holidays</source>
         <translation>Incluir celebraciones y fiestas religiosas, no solo festivos</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="815"/>
+        <location filename="../qml/SettingsWindow.qml" line="832"/>
         <source>Check for changes every:</source>
         <translation>Buscar cambios cada:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="822"/>
+        <location filename="../qml/SettingsWindow.qml" line="839"/>
         <source>Calendars:</source>
         <translation>Calendarios:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="826"/>
-        <location filename="../qml/SettingsWindow.qml" line="986"/>
+        <location filename="../qml/SettingsWindow.qml" line="843"/>
+        <location filename="../qml/SettingsWindow.qml" line="1003"/>
         <source>None yet</source>
         <translation>Ninguno todavía</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="840"/>
-        <location filename="../qml/SettingsWindow.qml" line="1010"/>
+        <location filename="../qml/SettingsWindow.qml" line="857"/>
+        <location filename="../qml/SettingsWindow.qml" line="1027"/>
         <source>Remove</source>
         <translation>Quitar</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="853"/>
+        <location filename="../qml/SettingsWindow.qml" line="870"/>
         <source>Add a calendar:</source>
         <translation>Añadir un calendario:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="859"/>
+        <location filename="../qml/SettingsWindow.qml" line="876"/>
         <source>Secret address in iCal format</source>
         <translation>Dirección secreta en formato iCal</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="864"/>
-        <location filename="../qml/SettingsWindow.qml" line="1035"/>
+        <location filename="../qml/SettingsWindow.qml" line="881"/>
+        <location filename="../qml/SettingsWindow.qml" line="1052"/>
         <source>Add</source>
         <translation>Añadir</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="873"/>
+        <location filename="../qml/SettingsWindow.qml" line="890"/>
         <source>Google Calendar → Settings → your calendar → Integrate calendar → Secret address in iCal format.</source>
         <translation>Google Calendar → Configuración → tu calendario → Integrar el calendario → Dirección secreta en formato iCal.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="882"/>
+        <location filename="../qml/SettingsWindow.qml" line="899"/>
         <source>Refresh now</source>
         <translation>Actualizar ahora</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="889"/>
+        <location filename="../qml/SettingsWindow.qml" line="906"/>
         <source>Updated %1</source>
         <translation>Actualizado a las %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="890"/>
+        <location filename="../qml/SettingsWindow.qml" line="907"/>
         <source>Couldn&apos;t reach the calendar</source>
         <translation>No se pudo leer el calendario</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="902"/>
+        <location filename="../qml/SettingsWindow.qml" line="919"/>
         <source>Location:</source>
         <translation>Ubicación:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="903"/>
+        <location filename="../qml/SettingsWindow.qml" line="920"/>
         <source>Find automatically</source>
         <translation>Detectar automáticamente</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="910"/>
+        <location filename="../qml/SettingsWindow.qml" line="927"/>
         <source>Use %1</source>
         <translation>Usar %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="910"/>
+        <location filename="../qml/SettingsWindow.qml" line="927"/>
         <source>Use a city I choose</source>
         <translation>Usar una ciudad que elija</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="919"/>
+        <location filename="../qml/SettingsWindow.qml" line="936"/>
         <source>City name</source>
         <translation>Nombre de la ciudad</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="924"/>
+        <location filename="../qml/SettingsWindow.qml" line="941"/>
         <source>Find</source>
         <translation>Buscar</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="936"/>
+        <location filename="../qml/SettingsWindow.qml" line="953"/>
         <source>Temperature:</source>
         <translation>Temperatura:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="937"/>
+        <location filename="../qml/SettingsWindow.qml" line="954"/>
         <source>Celsius (°C)</source>
         <translation>Celsius (°C)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="943"/>
+        <location filename="../qml/SettingsWindow.qml" line="960"/>
         <source>Fahrenheit (°F)</source>
         <translation>Fahrenheit (°F)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="956"/>
+        <location filename="../qml/SettingsWindow.qml" line="973"/>
         <source>Battery</source>
         <translation>Batería</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="957"/>
+        <location filename="../qml/SettingsWindow.qml" line="974"/>
         <source>Volume</source>
         <translation>Volumen</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="960"/>
+        <location filename="../qml/SettingsWindow.qml" line="977"/>
         <source>Do not disturb</source>
         <translation>No molestar</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="961"/>
+        <location filename="../qml/SettingsWindow.qml" line="978"/>
         <source>Keep screen awake</source>
         <translation>Mantener la pantalla encendida</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="962"/>
+        <location filename="../qml/SettingsWindow.qml" line="979"/>
         <source>Screenshot</source>
         <translation>Captura de pantalla</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="963"/>
+        <location filename="../qml/SettingsWindow.qml" line="980"/>
         <source>Lock screen</source>
         <translation>Bloquear la pantalla</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="982"/>
+        <location filename="../qml/SettingsWindow.qml" line="999"/>
         <source>Links:</source>
         <translation>Enlaces:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1001"/>
+        <location filename="../qml/SettingsWindow.qml" line="1018"/>
         <source>Move up</source>
         <translation>Subir</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1021"/>
+        <location filename="../qml/SettingsWindow.qml" line="1038"/>
         <source>Add a link:</source>
         <translation>Añadir un enlace:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1023"/>
+        <location filename="../qml/SettingsWindow.qml" line="1040"/>
         <source>Site or folder, e.g. ~/Documents</source>
         <translation>Web o carpeta, p. ej. ~/Documentos</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1030"/>
+        <location filename="../qml/SettingsWindow.qml" line="1047"/>
         <source>Name (optional)</source>
         <translation>Nombre (opcional)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1047"/>
+        <location filename="../qml/SettingsWindow.qml" line="1064"/>
         <source>They open from the island: ⋯ → Quick links.</source>
         <translation>Se abren desde la isla: ⋯ → Enlaces rápidos.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1058"/>
+        <location filename="../qml/SettingsWindow.qml" line="1075"/>
         <source>Start at login:</source>
         <translation>Iniciar con la sesión:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1065"/>
+        <location filename="../qml/SettingsWindow.qml" line="1082"/>
         <source>Getting started:</source>
         <translation>Primeros pasos:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1066"/>
+        <location filename="../qml/SettingsWindow.qml" line="1083"/>
         <source>Show the tour again</source>
         <translation>Ver el recorrido otra vez</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1071"/>
+        <location filename="../qml/SettingsWindow.qml" line="1088"/>
         <source>Reset to defaults</source>
         <translation>Restablecer ajustes</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1076"/>
+        <location filename="../qml/SettingsWindow.qml" line="1093"/>
         <source>Your calendars and animation file are kept.</source>
         <translation>Se conservan tus calendarios y tu animación.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1086"/>
+        <location filename="../qml/SettingsWindow.qml" line="1103"/>
         <source>Looking…</source>
         <translation>Buscando…</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1097"/>
+        <location filename="../qml/SettingsWindow.qml" line="1114"/>
         <source>No city found with that name</source>
         <translation>No hay ninguna ciudad con ese nombre</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1097"/>
+        <location filename="../qml/SettingsWindow.qml" line="1114"/>
         <source>Couldn&apos;t search right now</source>
         <translation>Ahora mismo no se puede buscar</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsWindow.qml" line="1104"/>
+        <location filename="../qml/SettingsWindow.qml" line="1121"/>
         <source>Using %1</source>
         <translation>Usando %1</translation>
     </message>
@@ -1937,7 +1947,7 @@
     </message>
     <message>
         <location filename="../qml/logic.js" line="246"/>
-        <location filename="../qml/logic.js" line="1186"/>
+        <location filename="../qml/logic.js" line="1205"/>
         <source>%1 left</source>
         <translation>quedan %1</translation>
     </message>
@@ -2325,118 +2335,118 @@
         <translation>Ajustes</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="714"/>
-        <location filename="../qml/logic.js" line="715"/>
+        <location filename="../qml/logic.js" line="733"/>
+        <location filename="../qml/logic.js" line="734"/>
         <source>word by word</source>
         <translation>palabra a palabra</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="716"/>
+        <location filename="../qml/logic.js" line="735"/>
         <source>word by word, a big catalogue</source>
         <translation>palabra a palabra, gran catálogo</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="717"/>
+        <location filename="../qml/logic.js" line="736"/>
         <source>line by line, the last choice</source>
         <translation>línea a línea, la última opción</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1051"/>
+        <location filename="../qml/logic.js" line="1070"/>
         <source>Microphone: %1</source>
         <translation>Micrófono: %1</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1053"/>
+        <location filename="../qml/logic.js" line="1072"/>
         <source>Camera: %1</source>
         <translation>Cámara: %1</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1092"/>
+        <location filename="../qml/logic.js" line="1111"/>
         <source>File</source>
         <translation>Archivo</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1097"/>
+        <location filename="../qml/logic.js" line="1116"/>
         <source>Copying to %1</source>
         <translation>Copiando en %1</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1124"/>
+        <location filename="../qml/logic.js" line="1143"/>
         <source>Downloaded</source>
         <translation>Descargado</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1126"/>
+        <location filename="../qml/logic.js" line="1145"/>
         <source>Copied</source>
         <translation>Copiado</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1128"/>
+        <location filename="../qml/logic.js" line="1147"/>
         <source>Moved</source>
         <translation>Movido</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1130"/>
+        <location filename="../qml/logic.js" line="1149"/>
         <source>Extracted</source>
         <translation>Extraído</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1138"/>
+        <location filename="../qml/logic.js" line="1157"/>
         <source>Download failed</source>
         <translation>Falló la descarga</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1140"/>
+        <location filename="../qml/logic.js" line="1159"/>
         <source>Copy failed</source>
         <translation>Falló la copia</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1142"/>
+        <location filename="../qml/logic.js" line="1161"/>
         <source>Move failed</source>
         <translation>No se pudo mover</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1144"/>
+        <location filename="../qml/logic.js" line="1163"/>
         <source>Extraction failed</source>
         <translation>Falló la extracción</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1146"/>
+        <location filename="../qml/logic.js" line="1165"/>
         <source>%1 failed</source>
         <translation>Falló: %1</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1146"/>
+        <location filename="../qml/logic.js" line="1165"/>
         <source>Job</source>
         <translation>Tarea</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1159"/>
+        <location filename="../qml/logic.js" line="1178"/>
         <source>On for 1 day</source>
         <translation>Encendido desde hace 1 día</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1159"/>
+        <location filename="../qml/logic.js" line="1178"/>
         <source>On for %1 days</source>
         <translation>Encendido desde hace %1 días</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1161"/>
+        <location filename="../qml/logic.js" line="1180"/>
         <source>On for %1 h</source>
         <translation>Encendido desde hace %1 h</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1161"/>
+        <location filename="../qml/logic.js" line="1180"/>
         <source>On for %1 min</source>
         <translation>Encendido desde hace %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1186"/>
+        <location filename="../qml/logic.js" line="1205"/>
         <source>full in %1</source>
         <translation>llena en %1</translation>
     </message>
     <message>
-        <location filename="../qml/logic.js" line="1188"/>
+        <location filename="../qml/logic.js" line="1207"/>
         <source>plugged in</source>
         <translation>enchufado</translation>
     </message>

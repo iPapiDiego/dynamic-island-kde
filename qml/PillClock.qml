@@ -10,8 +10,12 @@ Row {
     property bool showTime: true
     property bool showWeather: false
     property var weather: null
+    // The sizes set in Settings → When idle, 1 is the usual.
+    property real timeScale: 1
+    property real weatherScale: 1
+    readonly property real gapScale: Math.max(timeScale, weatherScale)
 
-    spacing: 7
+    spacing: Math.round(7 * clock.gapScale)
 
     Text {
         objectName: "pillClockTime"
@@ -19,7 +23,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         text: clock.time
         color: palette.windowText
-        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
+        font.pixelSize: Math.round(12 * clock.timeScale * Kirigami.Theme.defaultFont.pointSize / 10)
         font.weight: Font.DemiBold
         font.features: { "tnum": 1 }
     }
@@ -27,14 +31,14 @@ Row {
         visible: clock.showTime && clock.showWeather
         anchors.verticalCenter: parent.verticalCenter
         width: 1
-        height: 12
+        height: Math.round(12 * clock.gapScale)
         color: palette.dark
     }
     Kirigami.Icon {
         visible: clock.showWeather
         anchors.verticalCenter: parent.verticalCenter
-        width: 14
-        height: 14
+        width: Math.round(14 * clock.weatherScale)
+        height: width
         source: W.describe(clock.weather ? clock.weather.code : -1).icon
         color: palette.windowText
         isMask: true
@@ -45,7 +49,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         text: clock.weather ? clock.weather.temperature + "°" : ""
         color: palette.windowText
-        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
+        font.pixelSize: Math.round(12 * clock.weatherScale * Kirigami.Theme.defaultFont.pointSize / 10)
         font.weight: Font.DemiBold
         font.features: { "tnum": 1 }
     }

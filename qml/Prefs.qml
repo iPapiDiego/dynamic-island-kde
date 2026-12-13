@@ -8,7 +8,7 @@ QtObject {
     required property string location
 
     readonly property var defaults: ({
-        style: { look: "notch", accent: "#0a84ff", coverTint: true, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, panelScale: 0 },
+        style: { look: "notch", accent: "#0a84ff", coverTint: true, liveBars: true, theme: "dark", translucent: false, color: "", opacity: -1, panelScale: 0, timeSize: 100, weatherSize: 100 },
         shape: { height: 32, idleWidth: 180, compactWidth: 260, radius: 12, ears: 8 },
         behaviour: { cycleSeconds: 6, swipeHoldSeconds: 15, pausedMinutes: 5, openOnHover: false, coverLookup: true, lyrics: true, pillLyrics: true, compactPlayer: true, pillClock: true, lyricSourcesOff: [], pauseOnUnplug: true },
         weather: { city: "", latitude: 0, longitude: 0, fahrenheit: false, country: "" },
@@ -40,6 +40,9 @@ QtObject {
         property int opacity: prefs.defaults.style.opacity
         // Percent of the open panel's size, 50..150; 0 fits it to the screen (see L.panelScale).
         property int panelScale: prefs.defaults.style.panelScale
+        // Percent, 70..160: the time and the weather on the pill.
+        property int timeSize: prefs.defaults.style.timeSize
+        property int weatherSize: prefs.defaults.style.weatherSize
     }
 
     property Settings shape: Settings {

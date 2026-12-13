@@ -66,8 +66,9 @@ Item {
     // The width the compact pill needs for the line, and the most it may take on the screen.
     // 8 + 18 for the cover, 8 either side of the words, 30 for the bars and 10 at the edge.
     readonly property int compactPillWidth: {
+        // A larger clock (Settings → Look) still leaves room for the cover and the bars.
         if (!showsLyricLine)
-            return compactWidth
+            return showsPillClock && clockScale > 1 ? Math.max(compactWidth, Math.ceil(pillClockRow.implicitWidth) + 96) : compactWidth
         const room = Math.ceil(lyricMetrics.advanceWidth) + 8 + 18 + 8 + 8 + 30 + 10 + 4
         if (room <= compactWidth)
             return compactWidth
@@ -322,13 +323,22 @@ Item {
     readonly property string mode: L.islandState(activities.length > 0, hovered, open, alert !== null, menuOpen, tourActive)
     readonly property bool playing: player !== null && player.playbackStatus === L.Status.Playing
 
+    // The sizes of the time and of the weather on the pill, 1 is the usual (Settings → When idle).
+    property real timeScale: 1
+    property real weatherScale: 1
+    // The dividers and gaps between them follow the larger of the two.
+    readonly property real clockScale: Math.max(timeScale, weatherScale)
+    // A clock made larger than usual widens the pill so it still fits; at the usual size or smaller nothing moves.
+    readonly property real clockExtra: clockScale > 1 && glanceRow.kind === "clock"
+                                       ? Math.max(0, Math.ceil(glanceRow.implicitWidth + 64 + (batteryRing.visible ? 24 : 0) - idleWidth)) : 0
     readonly property var sizes: ({
         idle: { w: (idleMode !== "glances" ? idleWidth
                     : glance.kind === "event" ? Math.max(idleWidth, glance.link ? 290 : 230)
                     : glance.kind === "todo" ? Math.max(idleWidth, 250)
                     : glance.kind === "deviceLow" ? Math.max(idleWidth, 230)
-                    : glance.kind === "clock" && glance.showBattery && glance.showTime && glance.showWeather ? Math.max(idleWidth, 200) + (glance.updates > 0 ? 44 : 0)
-                    : glance.kind === "clock" && glance.updates > 0 ? idleWidth + 44
+                    : glance.kind === "clock" && glance.showBattery && glance.showTime && glance.showWeather ? Math.max(Math.max(idleWidth, 200) + (glance.updates > 0 ? 44 : 0), idleWidth + clockExtra)
+                    : glance.kind === "clock" && glance.updates > 0 ? idleWidth + Math.max(44, clockExtra)
+                    : glance.kind === "clock" ? idleWidth + clockExtra
                     : idleWidth) + indicatorWidth + historyChipWidth, h: barHeight, r: cornerRadius },
         compact: { w: compactPillWidth + indicatorWidth, h: barHeight, r: cornerRadius },
         // Music is wider for its previous / play-pause / next buttons.
@@ -352,21 +362,30 @@ Item {
     // The open panel is laid out at 860 wide and scaled as a whole (see L.panelScale).
     property real panelScale: 1
 
-    width: size.w
-    height: size.h
+    width: widthSpring.value
+    height: heightSpring.value
     // Tucked behind a full-screen app the pill is a zero-height sliver; its contents mustn't spill out.
     clip: tucked
 
-    // Folding away uses no spring, so it never dips below the top edge. A pill growing or
-    // shrinking for a lyric line settles quietly instead.
-    Behavior on width {
-        NumberAnimation {
-            duration: island.showsLyricLine ? 240 : (island.tucked ? 260 : 350)
-            easing.type: island.showsLyricLine ? Easing.OutCubic : (island.tucked ? Easing.InCubic : Easing.OutBack)
-            easing.overshoot: 1.2
-        }
+    // Every change of shape follows a spring stepped once per drawn frame: it keeps its speed
+    // when the target changes half-way (hovering in and out quickly), so there is never a jump.
+    // The width leads and the height follows a touch softer, so opening stretches out and then
+    // drops down. Folding away, and a pill resizing for a lyric line, never overshoot.
+    readonly property bool calmShape: tucked || showsLyricLine
+    Spring {
+        id: widthSpring
+        target: island.size.w
+        response: island.calmShape ? 0.3 : 0.36
+        dampingRatio: island.calmShape ? 1 : 0.78
+        minimum: 0
     }
-    Behavior on height { NumberAnimation { duration: island.tucked ? 260 : 350; easing.type: island.tucked ? Easing.InCubic : Easing.OutBack; easing.overshoot: 1.2 } }
+    Spring {
+        id: heightSpring
+        target: island.size.h
+        response: island.calmShape ? 0.3 : 0.4
+        dampingRatio: island.calmShape ? 1 : 0.8
+        minimum: 0
+    }
 
     // The position timer only runs while playing, so fetch once on open.
     onModeChanged: {
@@ -463,9 +482,10 @@ Item {
         Behavior on p { NumberAnimation { duration: 450; easing.type: Easing.InOutCubic } }
         property real notchR: island.size.r
         property real pillR: Math.min(island.size.h / 2, Math.max(island.size.r, island.barHeight / 2))
-        Behavior on notchR { NumberAnimation { duration: 350 } }
-        Behavior on pillR { NumberAnimation { duration: 350 } }
-        readonly property real r: notchR + (pillR - notchR) * p
+        // Same pace as the height, so the corners keep up with the shape.
+        Spring { id: notchSpring; target: notch.notchR; response: 0.4; dampingRatio: 1; minimum: 0 }
+        Spring { id: pillSpring; target: notch.pillR; response: 0.4; dampingRatio: 1; minimum: 0 }
+        readonly property real r: notchSpring.value + (pillSpring.value - notchSpring.value) * p
         readonly property real ear: island.earSize * Math.max(0, 1 - 2 * p)
         readonly property real topR: r * Math.max(0, 2 * p - 1)
         // Only one of the two is ever non-zero, so one arc serves both.
@@ -582,11 +602,12 @@ Item {
         shown: island.mode === "idle" && island.idleMode !== "nothing"
 
         Row {
+            id: glanceRow
             objectName: "glanceRow"
             visible: island.idleMode === "glances" && island.glance.kind !== "none"
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: -(island.indicatorWidth + island.historyChipWidth) / 2 - (batteryRing.visible ? 10 : 0)
-            spacing: 7
+            spacing: kind === "clock" ? Math.round(7 * island.clockScale) : 7
             readonly property string kind: island.glance.kind
             readonly property color tint: kind === "event" ? palette.accent : kind === "batteryLow" || kind === "deviceLow" ? "#ff6b6b" : palette.windowText
 
@@ -680,7 +701,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: island.glance.time || ""
                 color: palette.windowText
-                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
+                font.pixelSize: Math.round(12 * island.timeScale * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
             }
@@ -688,14 +709,14 @@ Item {
                 visible: parent.kind === "clock" && island.glance.showTime && island.glance.showWeather
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1
-                height: 12
+                height: Math.round(12 * island.clockScale)
                 color: palette.dark
             }
             Kirigami.Icon {
                 visible: parent.kind === "clock" && island.glance.showWeather
                 anchors.verticalCenter: parent.verticalCenter
-                width: 14
-                height: 14
+                width: Math.round(14 * island.weatherScale)
+                height: width
                 source: W.describe(island.weather ? island.weather.code : -1).icon
                 color: palette.windowText
                 isMask: true
@@ -706,7 +727,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: island.weather ? island.weather.temperature + "°" : ""
                 color: palette.windowText
-                font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
+                font.pixelSize: Math.round(12 * island.weatherScale * Kirigami.Theme.defaultFont.pointSize / 10)
                 font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
             }
@@ -714,14 +735,14 @@ Item {
                 visible: parent.kind === "clock" && island.glance.updates > 0 && (island.glance.showTime || island.glance.showWeather)
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1
-                height: 12
+                height: Math.round(12 * island.clockScale)
                 color: palette.dark
             }
             Kirigami.Icon {
                 visible: parent.kind === "clock" && island.glance.updates > 0
                 anchors.verticalCenter: parent.verticalCenter
-                width: 14
-                height: 14
+                width: Math.round(14 * island.clockScale)
+                height: width
                 source: "update-none"
                 fallback: "view-refresh"
                 color: palette.windowText
@@ -965,6 +986,7 @@ Item {
         }
 
         PillClock {
+            id: pillClockRow
             objectName: "pillClock"
             visible: island.showsPillClock
             anchors.centerIn: parent
@@ -973,6 +995,8 @@ Item {
             showTime: !!island.glances.time
             showWeather: island.pillWeather
             weather: island.weather
+            timeScale: island.timeScale
+            weatherScale: island.weatherScale
         }
 
         // The song title between the cover and the bars, or the lyric line being sung when there
@@ -1455,80 +1479,116 @@ Item {
             flyer.fly(art, target, panelLoader.item)
     }
 
-    Loader {
-        id: panelLoader
-        active: island.open
-        onLoaded: {
-            island.panelReady()
-            island.flyCoverIn()
+    // Opening is one fluid reveal: the panel is laid out at its final size from the start (no
+    // layout stretching every frame) and stays put, centred, while the island's shape grows
+    // around it, clipped to it. It fades in and settles from slightly smaller at the same time.
+    function revealPanel() {
+        if (animateOpen) {
+            reveal.restart()
+        } else {
+            panelReveal.opacity = 1
+            panelReveal.grow = 1
         }
-        focus: true
-        // Fills the island less its margins (18 at the sides and bottom, 14 on top), laid out at scale 1.
-        x: 18 * island.panelScale
-        y: 14 * island.panelScale
-        width: (island.width - 36 * island.panelScale) / island.panelScale
-        height: (island.height - 32 * island.panelScale) / island.panelScale
-        scale: island.panelScale
-        transformOrigin: Item.TopLeft
-        sourceComponent: HomePanel {
-            tab: island.requestedTab || "home"
-            songClock: island.songClock
-            onCloseRequested: island.open = false
-            showJoin: island.glances.meetings !== false
-            onLinkRequested: url => {
-                island.open = false
-                island.linkRequested(url)
+    }
+    Item {
+        id: panelClip
+        anchors.fill: parent
+        clip: true
+        visible: panelLoader.active
+
+        Item {
+            id: panelReveal
+            anchors.fill: parent
+            property real grow: 1
+            transform: Scale {
+                origin.x: panelReveal.width / 2
+                origin.y: 0
+                xScale: panelReveal.grow
+                yScale: panelReveal.grow
             }
-            shelf: island.shelf
-            onShelfChanged: island.shelf = shelf
-            links: island.links
-            colors: island.colors
-            onColorPickRequested: {
-                island.open = false
-                island.colorPickRequested()
+            ParallelAnimation {
+                id: reveal
+                NumberAnimation { target: panelReveal; property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutCubic }
+                NumberAnimation { target: panelReveal; property: "grow"; from: 0.94; to: 1; duration: 450; easing.type: Easing.OutQuint }
             }
-            onCopyRequested: text => island.copyRequested(text)
-            clipboard: island.clipboard
-            notes: island.notes
-            todos: island.todos
-            updatePackages: island.updatePackages
-            btDevices: island.btDevices
-            onUpgradeRequested: {
-                island.open = false
-                island.upgradeRequested()
-            }
-            lyrics: island.lyrics
-            holidays: island.holidays
-            observances: island.observances
-            history: island.history
-            newNotifications: island.newNotifications
-            onNotificationsLeft: island.notificationsLeft()
-            onNotificationClicked: (entry, origin) => {
-                island.open = false
-                island.notificationClicked(entry, origin)
-            }
-            extraTool: island.extraTool
-            onExtraToolChanged: island.extraTool = extraTool
-            player: island.player
-            playerChoices: island.playerChoices
-            onPlayerPicked: p => island.playerPicked(p)
-            artUrl: island.artUrl
-            compactPlayer: island.compactPlayer
-            musicTint: island.coverTinted ? island.coverTint : palette.brightText
-            accentTint: island.musicTint
-            timer: island.timer
-            weather: island.weather
-            calendar: island.calendar
-            now: island.now
-            showQuickButtons: island.systemControls
-            quickHidden: island.quickHidden
-            showTime: island.panelTime
-            showDate: island.panelDate
-            hour12: island.hour12
-            sound: island.sound
-            onSettingsRequested: {
-                island.open = false
-                island.settingsRequested()
+
+            Loader {
+                id: panelLoader
+                active: island.open
+                onLoaded: {
+                    island.revealPanel()
+                    island.panelReady()
+                    island.flyCoverIn()
+                }
+                focus: true
+                // The open island less its margins (18 at the sides and bottom, 14 on top), laid out at scale 1.
+                x: (island.width - island.sizes.open.w) / 2 + 18 * island.panelScale
+                y: 14 * island.panelScale
+                width: (island.sizes.open.w - 36 * island.panelScale) / island.panelScale
+                height: (island.sizes.open.h - 32 * island.panelScale) / island.panelScale
+                scale: island.panelScale
+                transformOrigin: Item.TopLeft
+                sourceComponent: HomePanel {
+                    tab: island.requestedTab || "home"
+                    songClock: island.songClock
+                    onCloseRequested: island.open = false
+                    showJoin: island.glances.meetings !== false
+                    onLinkRequested: url => {
+                        island.open = false
+                        island.linkRequested(url)
+                    }
+                    shelf: island.shelf
+                    onShelfChanged: island.shelf = shelf
+                    links: island.links
+                    colors: island.colors
+                    onColorPickRequested: {
+                        island.open = false
+                        island.colorPickRequested()
+                    }
+                    onCopyRequested: text => island.copyRequested(text)
+                    clipboard: island.clipboard
+                    notes: island.notes
+                    todos: island.todos
+                    updatePackages: island.updatePackages
+                    btDevices: island.btDevices
+                    onUpgradeRequested: {
+                        island.open = false
+                        island.upgradeRequested()
+                    }
+                    lyrics: island.lyrics
+                    holidays: island.holidays
+                    observances: island.observances
+                    history: island.history
+                    newNotifications: island.newNotifications
+                    onNotificationsLeft: island.notificationsLeft()
+                    onNotificationClicked: (entry, origin) => {
+                        island.open = false
+                        island.notificationClicked(entry, origin)
+                    }
+                    extraTool: island.extraTool
+                    onExtraToolChanged: island.extraTool = extraTool
+                    player: island.player
+                    playerChoices: island.playerChoices
+                    onPlayerPicked: p => island.playerPicked(p)
+                    artUrl: island.artUrl
+                    compactPlayer: island.compactPlayer
+                    musicTint: island.coverTinted ? island.coverTint : palette.brightText
+                    accentTint: island.musicTint
+                    timer: island.timer
+                    weather: island.weather
+                    calendar: island.calendar
+                    now: island.now
+                    showQuickButtons: island.systemControls
+                    quickHidden: island.quickHidden
+                    showTime: island.panelTime
+                    showDate: island.panelDate
+                    hour12: island.hour12
+                    sound: island.sound
+                    onSettingsRequested: {
+                        island.open = false
+                        island.settingsRequested()
+                    }
+                }
             }
         }
     }

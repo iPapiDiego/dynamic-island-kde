@@ -530,6 +530,8 @@ Window {
         onOpenedByKeyboardChanged: InputRegion.setKeyboard(root, wantsKeyboard, openedByKeyboard)
         barHeight: prefs.shape.height
         idleWidth: prefs.shape.idleWidth
+        timeScale: Math.max(70, Math.min(160, prefs.style.timeSize)) / 100
+        weatherScale: Math.max(70, Math.min(160, prefs.style.weatherSize)) / 100
         compactWidth: prefs.shape.compactWidth
         cornerRadius: prefs.shape.radius
         earSize: prefs.shape.ears

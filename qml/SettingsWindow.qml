@@ -714,11 +714,28 @@ QQC.ApplicationWindow {
                         checked: win.prefs.idle.time
                         onToggled: win.prefs.idle.time = checked
                     }
+                    // Also the time the music pill keeps in its middle.
+                    SliderRow {
+                        objectName: "timeSize"
+                        visible: win.prefs.idle.mode === "glances" && win.prefs.idle.time
+                        Kirigami.FormData.label: qsTr("Time size:")
+                        from: 70; to: 160; suffix: "%"
+                        value: win.prefs.style.timeSize
+                        onMoved: v => win.prefs.style.timeSize = v
+                    }
                     QQC.CheckBox {
                         visible: win.prefs.idle.mode === "glances"
                         text: qsTr("Weather")
                         checked: win.prefs.idle.weather
                         onToggled: win.prefs.idle.weather = checked
+                    }
+                    SliderRow {
+                        objectName: "weatherSize"
+                        visible: win.prefs.idle.mode === "glances" && win.prefs.idle.weather
+                        Kirigami.FormData.label: qsTr("Weather size:")
+                        from: 70; to: 160; suffix: "%"
+                        value: win.prefs.style.weatherSize
+                        onMoved: v => win.prefs.style.weatherSize = v
                     }
                     QQC.CheckBox {
                         visible: win.prefs.idle.mode === "glances"

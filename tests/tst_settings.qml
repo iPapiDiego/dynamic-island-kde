@@ -118,6 +118,22 @@ TestCase {
         verify(win.results.every(r => r.pageTitle === "Weather"))
     }
 
+    function test_clock_size_on_the_idle_page() {
+        const { prefs, win } = make()
+        prefs.idle.mode = "glances"
+        win.page = 3
+        waitForRendering(win.contentItem)
+        prefs.idle.time = true
+        prefs.idle.weather = true
+        verify(findChild(win.contentItem, "timeSize").visible)
+        verify(findChild(win.contentItem, "weatherSize").visible)
+        win.query = "weather size"
+        verify(win.results.some(r => r.pageTitle === "When idle" && r.label.indexOf("Weather size") === 0))
+        prefs.idle.time = false
+        verify(!findChild(win.contentItem, "timeSize").visible)
+        prefs.idle.time = true
+    }
+
     function test_search_nothing_matches() {
         const { win } = make()
         win.query = "zzqx"
