@@ -117,24 +117,26 @@ TestCase {
         compare(Qt.color(s.colors.button).a < 1, data.fill < 0.999)
     }
 
-    function test_shape_like_the_island_data() {
+    // All four corners round, whatever the island's look: a notch's ears end in points against the
+    // panel, which the user didn't want on the menu. The radius and the gap are the island's pill's.
+    function test_always_a_floating_rounded_box_data() {
         return [
-            { tag: "notch", values: { look: "notch" }, shape: { ears: 12 }, pill: false, ears: 12, radius: L.panelRadius, gap: 0 },
-            { tag: "pill", values: { look: "pill" }, shape: { ears: 12, height: 34 }, pill: true, ears: 0, radius: L.panelRadius, gap: L.pillGap },
+            { tag: "notch island", values: { look: "notch" }, shape: { ears: 12 }, radius: L.panelRadius },
+            { tag: "pill island", values: { look: "pill" }, shape: { ears: 12, height: 34 }, radius: L.panelRadius },
             // Island.qml: a pill on a very tall bar takes half its height.
-            { tag: "tall pill", values: { look: "pill" }, shape: { height: 80 }, pill: true, ears: 0, radius: 40, gap: L.pillGap },
-            { tag: "unset", values: {}, shape: {}, pill: false, ears: 8, radius: 30, gap: 0 },
+            { tag: "tall bar", values: { look: "notch" }, shape: { height: 80 }, radius: 40 },
+            { tag: "unset", values: {}, shape: {}, radius: 30 },
         ]
     }
-    function test_shape_like_the_island(data) {
+    function test_always_a_floating_rounded_box(data) {
         const file = newFile()
         save(file, data.values)
         save(file, data.shape, "shape")
         const s = make(file)
-        compare(s.pill, data.pill)
-        compare(s.ears, data.ears)
+        compare(s.pill, true)
+        compare(s.ears, 0)
+        compare(s.gap, L.pillGap)
         compare(s.radius, data.radius)
-        compare(s.gap, data.gap)
     }
 
     function test_faint_edge_on_light_looks_only() {

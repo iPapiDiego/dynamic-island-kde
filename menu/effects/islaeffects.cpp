@@ -9,15 +9,18 @@
 #include <KWindowEffects>
 #include <KWindowShadow>
 #include <QEvent>
-#include <QPainterPath>
 #include <QTimer>
 #include <QVariant>
+
+#include <cmath>
 
 IslaEffects::IslaEffects(QObject *parent)
     : QObject(parent)
 {
 }
 
+// Row by row, each ending on the pixel nearest the curve at the row's middle. (A QPainterPath turned
+// into a polygon falls short of the corners by up to a pixel, which shows as an unblurred rim.)
 QRegion IslaEffects::outline(const QRectF &body, qreal radius, qreal ears, bool pill)
 {
     if (body.isEmpty())
@@ -25,26 +28,24 @@ QRegion IslaEffects::outline(const QRectF &body, qreal radius, qreal ears, bool 
     const qreal x = body.x(), w = body.width(), h = body.height();
     const qreal r = qMax(0.0, qMin(radius, qMin(h / 2, w / 2)));
     const qreal ear = pill ? 0.0 : qMax(0.0, qMin(ears, h - r));
-    const qreal top = pill ? r : 0.0;
+    // How far a quarter circle of this radius stands in from its side, this far past its centre.
+    const auto inset = [](qreal radius, qreal past) { return radius - std::sqrt(qMax(0.0, radius * radius - past * past)); };
 
-    QPainterPath path;
-    path.moveTo(x + top - ear, 0);
-    path.lineTo(x + w + ear - top, 0);
-    if (ear > 0)
-        path.arcTo(QRectF(x + w, 0, 2 * ear, 2 * ear), 90, 90);
-    else if (top > 0)
-        path.arcTo(QRectF(x + w - 2 * r, 0, 2 * r, 2 * r), 90, -90);
-    path.lineTo(x + w, h - r);
-    path.arcTo(QRectF(x + w - 2 * r, h - 2 * r, 2 * r, 2 * r), 0, -90);
-    path.lineTo(x + r, h);
-    path.arcTo(QRectF(x, h - 2 * r, 2 * r, 2 * r), 270, -90);
-    path.lineTo(x, ear + top);
-    if (ear > 0)
-        path.arcTo(QRectF(x - 2 * ear, 0, 2 * ear, 2 * ear), 0, 90);
-    else if (top > 0)
-        path.arcTo(QRectF(x, 0, 2 * r, 2 * r), 180, -90);
-    path.closeSubpath();
-    return QRegion(path.toFillPolygon().toPolygon());
+    QRegion region;
+    for (int row = 0; row < qRound(h); ++row) {
+        const qreal y = row + 0.5;
+        qreal in = 0;
+        if (y > h - r)
+            in = inset(r, y - (h - r));
+        else if (pill && y < r)
+            in = inset(r, r - y);
+        else if (y < ear)
+            in = -inset(ear, ear - y); // the ear reaches out, up into the panel
+        const int left = qRound(x + in), right = qRound(x + w - in);
+        if (right > left)
+            region += QRect(left, row, right - left, 1);
+    }
+    return region;
 }
 
 void IslaEffects::apply(QWindow *window, bool blur, const QRectF &body, qreal radius, qreal ears, bool pill)

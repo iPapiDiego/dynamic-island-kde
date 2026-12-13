@@ -131,7 +131,6 @@ EmptyPage {
     onFramedChanged: dressPopup()
     Connections {
         target: kickoff.isla
-        function onGapChanged() { root.dressPopup() }
         function onBlurChanged() { root.updateEffects() }
     }
     function dressPopup() {
@@ -140,13 +139,13 @@ EmptyPage {
         for (const child of popup.contentItem.children) {
             if (String(child).startsWith("PlasmaQuick::DialogBackground"))
                 child.opacity = 0
-            // Plasma rules a line between the popup and the panel; the notch joins them.
+            // Plasma may rule a line along the popup's panel side.
             for (const item of child.children) {
                 if (item.elementId === "horizontal-line" || item.elementId === "vertical-line")
                     item.opacity = 0
             }
         }
-        // The notch hangs from the panel; the pill floats a little below it, as the island's does.
+        // It floats a little below the panel, as the island's pill does, so its top corners show.
         popup.margin = kickoff.isla.gap
         updateEffects()
     }

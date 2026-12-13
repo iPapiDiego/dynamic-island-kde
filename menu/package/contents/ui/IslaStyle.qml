@@ -22,8 +22,6 @@ Item {
     property color accent: "#0a84ff"
     property int savedOpacity: -1
     property bool translucent: false
-    property string look: "notch"
-    property int savedEars: 8
     property int barHeight: 32
 
     // The island's rules (qml/Island.qml and Main.qml), for its open panel.
@@ -31,10 +29,13 @@ Item {
     readonly property bool glass: fillOpacity < 0.999
     // Whether KWin blurs what shows through.
     readonly property bool blur: translucent && glass
-    readonly property bool pill: look === "pill"
-    readonly property int ears: pill ? 0 : Math.max(0, savedEars)
-    readonly property int radius: pill ? Math.max(L.panelRadius, barHeight / 2) : L.panelRadius
-    readonly property int gap: pill ? L.pillGap : 0
+    // The menu is always the island's pill, a floating box with four round corners, whatever the
+    // island's look: a notch's ears end in points against the panel. (IslaShape and IslaEffects can
+    // draw the notch too.)
+    readonly property bool pill: true
+    readonly property int ears: 0
+    readonly property int radius: Math.max(L.panelRadius, barHeight / 2)
+    readonly property int gap: L.pillGap
     // A faint edge, on light looks only.
     readonly property bool lightLook: custom !== "" ? colors.light === true : light
 
@@ -64,10 +65,8 @@ Item {
         accent = saved.value("accent", "") || "#0a84ff"
         savedOpacity = number(saved.value("opacity"), -1)
         translucent = String(saved.value("translucent", "false")) === "true"
-        look = saved.value("look", "notch") || "notch"
         saved.destroy()
         const shape = reader.createObject(style, { location: style.file, category: "shape" })
-        savedEars = number(shape.value("ears"), 8)
         barHeight = number(shape.value("height"), 32)
         shape.destroy()
     }
