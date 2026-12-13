@@ -1484,6 +1484,46 @@ Item {
             verify(!island.clip)
         }
 
+        // Under a game the pill is out of sight: nothing that only exists to be seen keeps running.
+        function test_hidden_pill_does_no_work() {
+            const { island } = make({ track: "x".repeat(200) })
+            island.pillClock = false
+            const title = findChild(island, "compactTitle")
+            const bars = findChild(island, "bars")
+            tryCompare(title, "scrolls", true)
+            compare(island.wantsLevel, true)
+            compare(bars.running, true)
+
+            island.coveredByFullScreen = true
+            compare(island.wantsLevel, false)
+            compare(bars.running, false)
+            // The title would start moving after its 1.5 s pause.
+            wait(1800)
+            compare(title.scrollX, 0)
+            // Two activities, and none takes the other's turn.
+            island.jobs = jobsOf(1)
+            wait(500)
+            compare(island.activity, "music")
+
+            island.coveredByFullScreen = false
+            compare(island.wantsLevel, true)
+            compare(bars.running, true)
+            tryCompare(island, "activity", "jobs")
+        }
+
+        function test_hidden_pill_stops_its_idle_drawing() {
+            const { island } = make(null)
+            island.idleMode = "animation"
+            island.idleAnimation = "builtin:cat"
+            island.animateOnHoverOnly = false
+            const art = findChild(island, "idleArt")
+            compare(art.playing, true)
+            island.coveredByFullScreen = true
+            compare(art.playing, false)
+            island.coveredByFullScreen = false
+            compare(art.playing, true)
+        }
+
         function test_repeated_levels_stay_in_front() {
             const { island } = make(null)
             island.coveredByFullScreen = true

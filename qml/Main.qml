@@ -631,12 +631,13 @@ Window {
     }
 
     // Plasma's edit mode puts its toolbar where the island sits. It sends no change signal, so ask once a
-    // second, while the island is closed and showing (or hidden by edit mode itself).
+    // second, while the island is closed and showing (or hidden by edit mode itself), and no app fills
+    // the screen (edit mode can't be on then, and a game needs the machine to itself).
     Timer {
         interval: 1000
         repeat: true
         triggeredOnStart: true
-        running: (!island.open && !island.hiddenByUser) || SystemStatus.editMode
+        running: (!island.open && !island.hiddenByUser && !fullScreen.active) || SystemStatus.editMode
         onTriggered: SystemStatus.refreshEditMode()
     }
 

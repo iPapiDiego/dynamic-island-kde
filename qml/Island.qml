@@ -47,7 +47,7 @@ Item {
     readonly property real blurRadius: notch.r
     // The speakers' level (0..1) for the bars, or -1; wantsLevel says when it's needed.
     property real audioLevel: -1
-    readonly property bool wantsLevel: playing && mode === "compact" && activity === "music"
+    readonly property bool wantsLevel: playing && mode === "compact" && activity === "music" && !tucked
     // The Home tab's player in one row (see MusicCard.compact).
     property bool compactPlayer: true
     // A larger clock (Settings → Look) still leaves room for the cover and the bars.
@@ -396,7 +396,7 @@ Item {
     Timer {
         interval: island.cycleInterval
         repeat: true
-        running: island.activities.length > 1 && island.mode === "compact" && !island.cyclePaused
+        running: island.activities.length > 1 && island.mode === "compact" && !island.cyclePaused && !island.tucked
         onTriggered: island.step(1)
     }
 
@@ -857,7 +857,7 @@ Item {
             anchors.leftMargin: 10
             anchors.rightMargin: 10
             name: visible ? island.idleAnimation.slice(8) : ""
-            playing: visible && !island.userIdle && (!island.animateOnHoverOnly || island.hovered)
+            playing: visible && !island.tucked && !island.userIdle && (!island.animateOnHoverOnly || island.hovered)
         }
 
         AnimatedImage {
@@ -869,7 +869,7 @@ Item {
             fillMode: Image.PreserveAspectFit
             source: visible ? island.idleAnimation : ""
             // Playing all day keeps the GPU awake, so by default it only plays under the pointer.
-            playing: visible && !island.userIdle && (!island.animateOnHoverOnly || island.hovered)
+            playing: visible && !island.tucked && !island.userIdle && (!island.animateOnHoverOnly || island.hovered)
             asynchronous: true
         }
     }
@@ -952,7 +952,8 @@ Item {
             id: musicBars
             objectName: "bars"
             visible: island.mode === "compact"
-            running: island.playing
+            // Folded away under a full-screen app there is nobody to see them.
+            running: island.playing && !island.tucked
             level: island.audioLevel
             color: island.coverTinted ? island.coverTint : palette.brightText
             rainbow: !island.coverTinted
@@ -1000,12 +1001,14 @@ Item {
                 titleFade.restart()
             }
             onScrollsChanged: restartScroll()
-            onVisibleChanged: restartScroll()
+            // Not while nobody can see it: folded away under a full-screen app.
+            readonly property bool moving: visible && !island.tucked
+            onMovingChanged: restartScroll()
 
             function restartScroll() {
                 marqueeScroll.stop()
                 scrollX = 0
-                if (scrolls && visible)
+                if (scrolls && moving)
                     marqueeScroll.start()
             }
 
