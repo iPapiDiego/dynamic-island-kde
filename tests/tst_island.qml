@@ -792,6 +792,21 @@ Item {
             compare(stage.calls.playPause, 0)
         }
 
+        function test_compact_home_player_is_as_tall_as_the_empty_card() {
+            const { island } = make({ position: 50000000, length: 200000000 })
+            island.open = true
+            tryCompare(island, "height", island.size.h)
+            const card = findChild(island, "cardCover").parent.parent
+            island.compactPlayer = false
+            tryVerify(() => !card.compact && card.height > 110, 2000)
+            const full = card.height
+            island.compactPlayer = true
+            tryVerify(() => card.compact && card.height <= 66, 2000, "compact card is " + card.height + " vs full " + full)
+            verify(findChild(island, "miniControls").visible)
+            island.compactPlayer = false
+            tryVerify(() => !findChild(island, "miniControls").visible, 2000)
+        }
+
         function test_cover_colour_tints_music() {
             const { island } = make({ position: 50000000, length: 200000000 })
             compare(findChild(island, "bars").color, Qt.color("#e8e2d0"))
@@ -829,7 +844,7 @@ Item {
             const card = findChild(island, "cardCover").mapToItem(stage, 0, 0)
             compare(Math.round(flyer.x), Math.round(card.x))
             compare(Math.round(flyer.y), Math.round(card.y))
-            compare(Math.round(flyer.width), 56)
+            compare(Math.round(flyer.width), Math.round(findChild(island, "cardCover").width))
         }
 
         function test_closing_mid_flight_drops_the_flyer() {

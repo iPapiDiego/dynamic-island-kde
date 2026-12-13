@@ -18,6 +18,7 @@ Item {
     property var songClock: null
     // While the pill's cover flies into the panel, the panel's own cover stays hidden.
     property bool coverHidden: false
+    property bool compactPlayer: true
     property var lyrics: null
     property var holidays: null
     property bool observances: true
@@ -412,6 +413,7 @@ Item {
                     artUrl: panel.artUrl
                     tint: panel.musicTint
                     coverHidden: panel.coverHidden
+                    compact: panel.compactPlayer
                 }
                 MonthCalendar {
                     id: monthCalendar

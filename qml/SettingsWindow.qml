@@ -471,6 +471,13 @@ QQC.ApplicationWindow {
                         checked: win.prefs.behaviour.pillLyrics
                         onToggled: win.prefs.behaviour.pillLyrics = checked
                     }
+                    QQC.CheckBox {
+                        objectName: "compactPlayerSwitch"
+                        Kirigami.FormData.label: qsTr("Player:")
+                        text: qsTr("Compact player on the Home tab (one row, so it doesn't push the calendar down)")
+                        checked: win.prefs.behaviour.compactPlayer
+                        onToggled: win.prefs.behaviour.compactPlayer = checked
+                    }
                     Repeater {
                         model: L.lyricSources
                         delegate: QQC.CheckBox {

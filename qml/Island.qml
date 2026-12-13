@@ -51,6 +51,8 @@ Item {
     // The current lyric line takes the title's place on the pill. wantsLyrics says when lyrics
     // are worth asking for; LyricsSource does the asking (and only then).
     property bool pillLyrics: true
+    // The Home tab's player in one row (see MusicCard.compact).
+    property bool compactPlayer: true
     readonly property bool wantsLyrics: pillLyrics && playing && mode === "compact" && activity === "music"
     readonly property bool showsLyricLine: wantsLyrics && lyrics !== null && lyrics.state === "synced"
     readonly property string pillLyric: showsLyricLine ? L.lyricTextAt(lyrics.lines, clock.value / 1000) : ""
@@ -1473,6 +1475,7 @@ Item {
             playerChoices: island.playerChoices
             onPlayerPicked: p => island.playerPicked(p)
             artUrl: island.artUrl
+            compactPlayer: island.compactPlayer
             musicTint: island.coverTinted ? island.coverTint : palette.brightText
             accentTint: island.musicTint
             timer: island.timer
