@@ -49,6 +49,7 @@ EmptyPage {
     bottomPadding: framed ? -popup.bottomPadding : -kickoff.backgroundMetrics.bottomPadding
 
     // Blur behind that outline, only as see-through as the island is set to be.
+    // The shape's changes are gathered (Qt.callLater), so its region goes to KWin once a frame at most.
     Loader {
         id: effects
         source: "IslaEffectsHost.qml"
@@ -61,18 +62,65 @@ EmptyPage {
         }
     }
 
+    // Opening: the outline grows out of the menu's icon while the content fades in and settles, as the
+    // island's panel does (Island.qml, revealPanel). At rest nothing here ticks.
+    IslaGrow {
+        id: grow
+        fullX: kickoff.isla.ears
+        fullWidth: islandShape.width - 2 * kickoff.isla.ears
+        fullHeight: islandShape.height
+    }
+    property real settle: 1
+    transform: Scale {
+        origin.x: root.width / 2
+        origin.y: 0
+        xScale: root.settle
+        yScale: root.settle
+    }
+    ParallelAnimation {
+        id: reveal
+        SequentialAnimation {
+            // The outline gets ahead first, so the content doesn't show outside it.
+            PauseAnimation { duration: 60 }
+            NumberAnimation { target: root; property: "opacity"; from: 0; to: 1; duration: 260; easing.type: Easing.OutCubic }
+        }
+        NumberAnimation { target: root; property: "settle"; from: 0.94; to: 1; duration: 450; easing.type: Easing.OutQuint }
+    }
+    function openAnimation() {
+        if (effects.item)
+            effects.item.noSlide(popup)
+        const icon = kickoff.compactRepresentationItem
+        if (icon) {
+            grow.originWidth = icon.width
+            grow.originX = Math.max(0, Math.min(popup.width, icon.mapToGlobal(icon.width / 2, 0).x - popup.x))
+        }
+        root.opacity = 0
+        grow.open()
+        reveal.restart()
+    }
+    Connections {
+        target: root.popup
+        enabled: root.framed
+        function onVisibleChanged() {
+            if (root.popup.visible)
+                root.openAnimation()
+        }
+    }
+
     IslaShape {
         id: islandShape
-        onBodyWidthChanged: root.updateEffects()
-        onBodyHeightChanged: root.updateEffects()
-        onRadiusChanged: root.updateEffects()
-        onEarsChanged: root.updateEffects()
-        onPillChanged: root.updateEffects()
+        bodyX: grow.bodyX
+        bodyWidth: grow.bodyWidth
+        bodyHeight: grow.bodyHeight
+        onBodyXChanged: Qt.callLater(root.updateEffects)
+        onBodyWidthChanged: Qt.callLater(root.updateEffects)
+        onBodyHeightChanged: Qt.callLater(root.updateEffects)
+        onRadiusChanged: Qt.callLater(root.updateEffects)
+        onEarsChanged: Qt.callLater(root.updateEffects)
+        onPillChanged: Qt.callLater(root.updateEffects)
         parent: root.framed ? root.popup.contentItem : root
         anchors.fill: parent
         z: -1
-        bodyX: kickoff.isla.ears
-        bodyWidth: width - 2 * kickoff.isla.ears
         radius: kickoff.isla.radius
         ears: kickoff.isla.ears
         pill: kickoff.isla.pill
@@ -335,5 +383,7 @@ EmptyPage {
     Component.onCompleted: {
         rootModel.refresh();
         dressPopup();
+        if (framed && popup.visible)
+            openAnimation();
     }
 }

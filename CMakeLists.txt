@@ -41,6 +41,8 @@ install(TARGETS dynamic-island)
 install(DIRECTORY menu/package/ DESTINATION ${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/io.github.ipapidiego.menuisla)
 # The island's formulas, so the menu's colours are worked out the same way.
 install(FILES qml/logic.js DESTINATION ${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/io.github.ipapidiego.menuisla/contents/code)
+# The island's spring, for the menu's opening.
+install(FILES qml/Spring.qml DESTINATION ${CMAKE_INSTALL_DATADIR}/plasma/plasmoids/io.github.ipapidiego.menuisla/contents/ui)
 
 enable_testing()
 find_program(QMLTESTRUNNER qmltestrunner HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib64/qt6/bin /usr/lib/qt6/bin REQUIRED)
@@ -57,7 +59,8 @@ add_test(NAME menu_translations COMMAND ${CMAKE_SOURCE_DIR}/tests/menu_translati
 # The menu's style runs on a staged copy: its logic.js is the island's, put in place by CMake.
 foreach(file IN ITEMS menu/package/contents/ui/IslaStyle.qml:ui/IslaStyle.qml qml/logic.js:code/logic.js menu/tests/tst_islastyle.qml:tst_islastyle.qml
         menu/package/contents/ui/IslaShape.qml:ui/IslaShape.qml menu/tests/tst_islashape.qml:tst_islashape.qml
-        menu/package/contents/ui/IslaEffectsHost.qml:ui/IslaEffectsHost.qml menu/tests/tst_effectshost.qml:tst_effectshost.qml)
+        menu/package/contents/ui/IslaEffectsHost.qml:ui/IslaEffectsHost.qml menu/tests/tst_effectshost.qml:tst_effectshost.qml
+        menu/package/contents/ui/IslaGrow.qml:ui/IslaGrow.qml qml/Spring.qml:ui/Spring.qml menu/tests/tst_islagrow.qml:tst_islagrow.qml)
     string(REPLACE ":" ";" file ${file})
     list(GET file 0 from)
     list(GET file 1 to)

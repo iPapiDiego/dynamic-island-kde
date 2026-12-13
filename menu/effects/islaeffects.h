@@ -28,6 +28,8 @@ public:
     static QRegion outline(const QRectF &body, qreal radius, qreal ears, bool pill);
 
     Q_INVOKABLE void apply(QWindow *window, bool blur, const QRectF &body, qreal radius, qreal ears, bool pill);
+    // Before the popup shows: Plasma asks KWin to slide it in each time.
+    Q_INVOKABLE void noSlide(QWindow *window);
     int sends() const { return m_sends; }
 
 protected:

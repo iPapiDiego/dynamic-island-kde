@@ -61,6 +61,12 @@ void IslaEffects::apply(QWindow *window, bool blur, const QRectF &body, qreal ra
     send();
 }
 
+void IslaEffects::noSlide(QWindow *window)
+{
+    if (window)
+        KWindowEffects::slideWindow(window, KWindowEffects::NoEdge);
+}
+
 void IslaEffects::watch(QWindow *window)
 {
     if (window == m_window)
