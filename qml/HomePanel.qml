@@ -19,7 +19,6 @@ Item {
     // While the pill's cover flies into the panel, the panel's own cover stays hidden.
     property bool coverHidden: false
     property bool compactPlayer: true
-    property var lyrics: null
     property var holidays: null
     property bool observances: true
     // The cover the pill's cover lands on: the Home card's or the Music tab's, or null.
@@ -467,7 +466,7 @@ Item {
                 }
             }
         }
-        // Built the first time it's shown, then kept while the panel is up: it remembers the lyrics view.
+        // Built the first time it's shown, then kept while the panel is up.
         Loader {
             id: musicTab
             anchors.fill: parent
@@ -478,7 +477,6 @@ Item {
                 choices: panel.playerChoices
                 onPicked: p => panel.playerPicked(p)
                 coverHidden: panel.coverHidden
-                lyrics: panel.lyrics
                 player: panel.player
                 clock: panel.songClock
                 artUrl: panel.artUrl

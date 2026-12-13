@@ -910,49 +910,6 @@ Item {
             compare(findChild(stage, "coverFlyer").visible, false)
         }
 
-        Component {
-            id: lyricsFake
-            QtObject {
-                property bool enabled: true
-                property bool wanted: false
-                property string state: "synced"
-                property var lines: [{ ms: 0, text: "First line" }, { ms: 30000, text: "Second line" }, { ms: 90000, text: "Third line" }]
-                property string plain: ""
-            }
-        }
-
-        function test_lyrics_toggle_and_seek() {
-            const { island } = make({ position: 40000000, length: 200000000, canSeek: true })
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            island.lyrics = lyrics
-            island.animateOpen = false
-            const panel = openTab(island, "music")
-            const toggle = findChild(island, "lyricsToggle")
-            verify(toggle.visible)
-            compare(findChild(island, "lyricsView").visible, false)
-            mouseClick(toggle)
-            compare(lyrics.wanted, true)
-            const view = findChild(island, "lyricsView")
-            verify(view.visible)
-            // 40 s into the song: the second line is current.
-            tryCompare(view, "current", 1)
-            const third = findChild(island, "lyricLine2")
-            verify(third)
-            // Two clicks within the double-click time count as one double-click in tests, wherever they land.
-            wait(Qt.styleHints.mouseDoubleClickInterval + 50)
-            // Jump ahead so the list starts scrolling, then click a line straight away, mid-scroll.
-            view.positionMs = 95000
-            compare(view.current, 2)
-            const area = findChild(island, "lyricsClickArea")
-            const p = third.mapToItem(area, third.width / 2, third.height / 2)
-            mouseClick(area, p.x, p.y)
-            // The Music tab holds its own copy of the fake.
-            compare(findChild(island, "musicPlayer").player.position, 90000000)
-            // Closing the panel stops asking for lyrics.
-            island.open = false
-            compare(lyrics.wanted, false)
-        }
-
         // The Music tab is made again on each open; its time must come from the island's one clock,
         // not a new one starting from Plasma's stale copy.
         function test_music_tab_shares_the_song_clock() {
@@ -962,18 +919,6 @@ Item {
             const tab = findChild(island, "musicPlayer")
             verify(tab.clock !== null)
             compare(tab.clock.value, island.livePosition)
-        }
-
-        function test_lyrics_button_hidden_when_off() {
-            const { island } = make({})
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            lyrics.enabled = false
-            island.lyrics = lyrics
-            island.requestedTab = "music"
-            island.open = true
-            mouseMove(island, 20, 10)
-            tryCompare(island, "height", island.size.h)
-            compare(findChild(island, "lyricsToggle").visible, false)
         }
 
         function test_bars_follow_sound_level() {
@@ -1747,9 +1692,8 @@ Item {
             const { island } = make({})
             compare(island.mode, "compact")
             compare(island.songClock.active, false)
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            island.lyrics = lyrics
-            compare(island.songClock.active, true)
+            mouseMove(island, 10, 10)
+            tryCompare(island.songClock, "active", true)
         }
 
         function test_music_tab_is_built_when_first_shown() {
@@ -1917,18 +1861,11 @@ Item {
             compare(findChild(island, "compactTitleText").text, "Another one")
         }
 
-        function test_pill_clock_gives_way_to_lyrics_and_settings() {
+        function test_pill_clock_follows_the_settings() {
             const { island } = make({ position: 40000000 })
             island.announceMs = 50
             island.player = stage.fakePlayer({ track: "Call me", position: 40000000 })
             const clock = findChild(island, "pillClock")
-            tryCompare(clock, "visible", true)
-            // A synced line takes the middle.
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            island.lyrics = lyrics
-            tryCompare(clock, "visible", false)
-            tryCompare(findChild(island, "compactTitleText"), "text", "Second line")
-            lyrics.state = "plain"
             tryCompare(clock, "visible", true)
             // Nothing to show: the title stays.
             island.glances = ({ time: false, weather: false })
@@ -1953,80 +1890,6 @@ Item {
             tryCompare(findChild(island, "compactTitle"), "scrolls", true)
             const short = make({ track: "Hi" })
             tryCompare(findChild(short.island, "compactTitle"), "scrolls", false)
-        }
-
-        function test_pill_shows_the_lyric_line() {
-            const { island } = make({ position: 40000000 })
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            island.lyrics = lyrics
-            tryCompare(island, "wantsLyrics", true)
-            compare(island.showsLyricLine, true)
-            // The clock starts at the player's own position, 40 s into the song.
-            tryCompare(findChild(island, "compactTitleText"), "text", "Second line")
-            // Without synced lyrics the title is back.
-            lyrics.state = "plain"
-            tryCompare(findChild(island, "compactTitleText"), "text", "Evaluasi")
-        }
-
-        function test_pill_lyrics_only_while_music_shows() {
-            const { island } = make({})
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            island.lyrics = lyrics
-            tryCompare(island, "wantsLyrics", true)
-            mouseMove(island, 10, 10)
-            tryCompare(island, "mode", "peek")
-            compare(island.wantsLyrics, false)
-            tryCompare(findChild(island, "title"), "text", "Evaluasi")
-        }
-
-        function test_pill_lyrics_can_be_turned_off() {
-            const { island } = make({})
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            island.lyrics = lyrics
-            island.pillLyrics = false
-            compare(island.wantsLyrics, false)
-            compare(findChild(island, "compactTitleText").text, "Evaluasi")
-        }
-
-        function test_long_lyric_widens_the_pill() {
-            const { island } = make({ position: 40000000 })
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            island.lyrics = lyrics
-            // A line that doesn't fit the usual width, but does fit the screen.
-            lyrics.lines = [{ ms: 0, text: "x".repeat(50) }]
-            tryCompare(island, "wantsLyrics", true)
-            tryVerify(() => island.width > island.compactWidth)
-            const area = findChild(island, "compactTitle")
-            compare(area.scrolls, false)
-            // Centred between the cover and the bars.
-            const text = findChild(island, "compactTitleText")
-            tryVerify(() => Math.abs((text.mapToItem(island, 0, 0).x + text.width / 2)
-                                     - (area.mapToItem(island, 0, 0).x + area.width / 2)) < 2)
-        }
-
-        function test_too_long_lyric_still_scrolls() {
-            const { island } = make({})
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            island.lyrics = lyrics
-            lyrics.lines = [{ ms: 0, text: "y".repeat(400) }]
-            tryCompare(island, "wantsLyrics", true)
-            tryCompare(findChild(island, "compactTitle"), "scrolls", true)
-            // It never grows past the screen it sits on.
-            tryVerify(() => island.width <= stage.width - 20)
-        }
-
-        function test_too_long_lyric_with_dots_fits_the_screen() {
-            const { island } = make({})
-            const lyrics = createTemporaryObject(lyricsFake, stage)
-            island.lyrics = lyrics
-            lyrics.lines = [{ ms: 0, text: "y".repeat(400) }]
-            island.micApps = ["Discord"]
-            island.cameraApps = ["Discord"]
-            island.shelf = ["file:///tmp/a"]
-            tryCompare(island, "wantsLyrics", true)
-            tryVerify(() => island.width > island.compactWidth)
-            wait(600)
-            verify(island.width <= stage.width - 20, island.width + " > " + (stage.width - 20))
         }
 
         function test_leave_closes_after_delay() {

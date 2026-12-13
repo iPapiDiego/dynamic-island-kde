@@ -10,7 +10,7 @@ Abre un *issue* con:
 
 - qué hiciste, qué esperabas que pasara y qué pasó en realidad
 - tus versiones de Plasma, Qt y distribución (las ves en *Configuración del sistema → Acerca de este sistema*, o con `kinfo`)
-- si es un problema de música o letras, qué reproductor usas (Spotify, un navegador, mpv…), porque cada uno informa las canciones de forma distinta
+- si es un problema de música, qué reproductor usas (Spotify, un navegador, mpv…), porque cada uno informa las canciones de forma distinta
 - una captura o un video corto si es algo que se ve
 
 ## Pedir una función o adaptación

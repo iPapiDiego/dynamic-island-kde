@@ -117,7 +117,7 @@ Con el panel abierto por teclado: **1–9** o **Tab** cambian de pestaña, **Esp
 
 ### La isla
 
-- **Música:** carátula, barras que se mueven con el sonido y letra sincronizada cuando la canción la tiene. Mientras suena, la isla sigue mostrando la hora y el clima.
+- **Música:** carátula y barras que se mueven con el sonido. Mientras suena, la isla sigue mostrando la hora y el clima.
 - **Auriculares:** si se desconectan los auriculares o el Bluetooth, la música se pausa en vez de salir por los parlantes.
 - **Temporizador** y **Pomodoro** (25 min de foco, 5 de descanso).
 - **Descargas y copias** en curso, con porcentaje.
@@ -141,7 +141,7 @@ Para que Plasma no muestre sus propias ventanas, la isla apaga los avisos emerge
 ### Pestañas del panel
 
 - **Inicio:** música, calendario del mes, clima de las próximas horas, próximos eventos y temporizador.
-- **Música:** carátula, letra sincronizada, aleatorio, repetir y volumen del reproductor.
+- **Música:** carátula, aleatorio, repetir y volumen del reproductor.
 - **Temporizador**, **Mezclador de sonido** (dispositivos y volumen por app) y **Notificaciones** guardadas de los últimos 7 días.
 - **Tareas**, **Sistema** (CPU, temperatura, memoria, gráfica NVIDIA, disco, batería, red y las apps que más consumen).
 - **Menú `⋯`:** historial del portapapeles, notas, estante de archivos, enlaces rápidos y selector de color.
@@ -171,10 +171,9 @@ Hay un buscador arriba a la izquierda: escribe, por ejemplo, "tamaño" y te llev
 
 El clima viene de [Open-Meteo](https://open-meteo.com) (gratis, sin cuenta). La ubicación se calcula por tu IP con geojs.io, lo que puede ubicarte en el centro de tu ciudad. Para más precisión, escribe tu ciudad o distrito en *Ajustes → Tiempo*.
 
-### Letras y carátulas
+### Carátulas
 
-- Las letras vienen de BetterLyrics, lrc.red, QQ Music y LRCLIB, y solo se piden mientras la letra está en pantalla.
-- Si a una canción le falta la carátula, se busca en iTunes enviando solo artista y título. Ambas cosas se pueden desactivar en *Ajustes → Comportamiento*.
+- Si a una canción le falta la carátula, se busca en iTunes enviando solo artista y título. Se puede desactivar en *Ajustes → Comportamiento*.
 
 ## Dónde se guardan las cosas
 

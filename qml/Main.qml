@@ -413,18 +413,6 @@ Window {
         refreshMinutes: prefs.calendar.refreshMinutes
     }
 
-    LyricsSource {
-        id: lyricsSource
-        enabled: prefs.behaviour.lyrics
-        // The pill asks too, while it shows the current line in place of the title.
-        wantedPill: island.wantsLyrics
-        off: L.toList(prefs.behaviour.lyricSourcesOff)
-        artist: source.player ? source.player.artist || "" : ""
-        title: source.player ? source.player.track || "" : ""
-        album: source.player ? source.player.album || "" : ""
-        lengthUs: source.player ? source.player.length || 0 : 0
-    }
-
     CoverColor {
         id: coverColor
         source: prefs.style.coverTint ? source.artUrl : ""
@@ -491,7 +479,6 @@ Window {
         onTranslucentChanged: root.updateBlur()
         onBlurBehindChanged: root.updateBlur()
         audioLevel: prefs.style.liveBars ? soundSource.outputLevel : -1
-        pillLyrics: prefs.behaviour.pillLyrics
         compactPlayer: prefs.behaviour.compactPlayer
         pillClock: prefs.behaviour.pillClock
         coverTinted: coverColor.valid
@@ -516,7 +503,6 @@ Window {
         clipboard: clipboardHistory
         notes: notesStore
         todos: todoStore
-        lyrics: lyricsSource
         holidays: holidaySource
         observances: prefs.calendar.observances
         onTodoDone: id => todoStore.setDone(id, true)

@@ -86,19 +86,13 @@ TestCase {
         verify(!box.enabled)
     }
 
-    function test_lyric_source_switch() {
-        const { prefs, win } = make()
-        prefs.behaviour.lyricSourcesOff = []
+    function test_no_lyrics_settings() {
+        const { win } = make()
         win.page = 1
         waitForRendering(win.contentItem)
-        const box = findChild(win.contentItem, "lyricSource_qq")
-        verify(box.checked)
-        mouseClick(box)
-        compare(L.toList(prefs.behaviour.lyricSourcesOff), ["qq"])
-        prefs.behaviour.lyrics = false
-        verify(!box.enabled)
-        prefs.behaviour.lyrics = true
-        prefs.behaviour.lyricSourcesOff = []
+        verify(findChild(win.contentItem, "pillClockSwitch") !== null)
+        compare(findChild(win.contentItem, "lyricsSwitch"), null)
+        compare(findChild(win.contentItem, "pillLyricsSwitch"), null)
     }
 
     function test_keep_for_days() {

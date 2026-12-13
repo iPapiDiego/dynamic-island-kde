@@ -12,7 +12,7 @@ Item {
     // The position to show, counted on between the player's own updates.
     readonly property real livePosition: clock.value
     readonly property LivePosition songClock: clock
-    LivePosition { id: clock; player: island.player; active: island.mode === "peek" || island.mode === "open" || island.showsLyricLine }
+    LivePosition { id: clock; player: island.player; active: island.mode === "peek" || island.mode === "open" }
     // Players to pick from in the Music tab (PlayerSource.choices), and the pick.
     property var playerChoices: []
     signal playerPicked(var p)
@@ -48,40 +48,17 @@ Item {
     // The speakers' level (0..1) for the bars, or -1; wantsLevel says when it's needed.
     property real audioLevel: -1
     readonly property bool wantsLevel: playing && mode === "compact" && activity === "music"
-    // The current lyric line takes the title's place on the pill. wantsLyrics says when lyrics
-    // are worth asking for; LyricsSource does the asking (and only then).
-    property bool pillLyrics: true
     // The Home tab's player in one row (see MusicCard.compact).
     property bool compactPlayer: true
-    readonly property bool wantsLyrics: pillLyrics && playing && mode === "compact" && activity === "music"
-    readonly property bool showsLyricLine: wantsLyrics && lyrics !== null && lyrics.state === "synced"
-    readonly property string pillLyric: showsLyricLine ? L.lyricTextAt(lyrics.lines, clock.value / 1000) : ""
-    // The line's own width, so the pill can grow to fit it rather than scroll it.
-    TextMetrics {
-        id: lyricMetrics
-        font.pixelSize: Math.round(12 * Kirigami.Theme.defaultFont.pointSize / 10)
-        font.weight: Font.DemiBold
-        text: island.pillLyric
-    }
-    // The width the compact pill needs for the line, and the most it may take on the screen.
-    // 8 + 18 for the cover, 8 either side of the words, 30 for the bars and 10 at the edge.
-    readonly property int compactPillWidth: {
-        // A larger clock (Settings → Look) still leaves room for the cover and the bars.
-        if (!showsLyricLine)
-            return showsPillClock && clockScale > 1 ? Math.max(compactWidth, Math.ceil(pillClockRow.implicitWidth) + 96) : compactWidth
-        const room = Math.ceil(lyricMetrics.advanceWidth) + 8 + 18 + 8 + 8 + 30 + 10 + 4
-        if (room <= compactWidth)
-            return compactWidth
-        // A line that needs a wider pill gets a little air on either side of it.
-        const most = Math.max(compactWidth, (parent ? parent.width : 900) - 20 - indicatorWidth)
-        return Math.min(room + 24, most)
-    }
+    // A larger clock (Settings → Look) still leaves room for the cover and the bars.
+    readonly property int compactPillWidth: showsPillClock && clockScale > 1
+        ? Math.max(compactWidth, Math.ceil(pillClockRow.implicitWidth) + 96) : compactWidth
     property bool coverTinted: false
     property color coverTint: "transparent"
     readonly property color musicTint: coverTinted ? coverTint : palette.accent
     Behavior on coverTint { ColorAnimation { duration: 400 } }
     // While music plays the pill's middle keeps the time and weather; the title comes up for a moment when
-    // the song changes, and a lyric line, when there is one, takes the middle.
+    // the song changes.
     property bool pillClock: true
     property int announceMs: 4000
     property bool announcing: false
@@ -100,7 +77,7 @@ Item {
     }
     readonly property bool pillWeather: !!glances.weather && weather !== null && !isNaN(weather.temperature)
     readonly property bool showsPillClock: pillClock && mode === "compact" && activity === "music" && !announcing
-                                           && pillLyric === "" && (!!glances.time || pillWeather)
+                                           && (!!glances.time || pillWeather)
     readonly property string pillTime: {
         glanceTick
         return L.clockTime(now(), hour12)
@@ -112,7 +89,6 @@ Item {
     property var clipboard: null
     property var notes: null
     property var todos: null
-    property var lyrics: null
     // Holiday calendar (CalendarSource) for the panel's calendar and Up next.
     property var holidays: null
     property bool observances: true
@@ -370,8 +346,8 @@ Item {
     // Every change of shape follows a spring stepped once per drawn frame: it keeps its speed
     // when the target changes half-way (hovering in and out quickly), so there is never a jump.
     // The width leads and the height follows a touch softer, so opening stretches out and then
-    // drops down. Folding away, and a pill resizing for a lyric line, never overshoot.
-    readonly property bool calmShape: tucked || showsLyricLine
+    // drops down. Folding away never overshoots.
+    readonly property bool calmShape: tucked
     Spring {
         id: widthSpring
         target: island.size.w
@@ -999,9 +975,8 @@ Item {
             weatherScale: island.weatherScale
         }
 
-        // The song title between the cover and the bars, or the lyric line being sung when there
-        // is one. A line too long for the gap scrolls slowly right to left, pausing at the start
-        // of each pass.
+        // The song title between the cover and the bars. A title too long for the gap scrolls
+        // slowly right to left, pausing at the start of each pass.
         Item {
             id: compactTitle
             objectName: "compactTitle"
@@ -1014,19 +989,15 @@ Item {
             height: compactTitleText.implicitHeight
             clip: true
 
-            readonly property bool lyric: island.showsLyricLine && island.pillLyric !== ""
-            readonly property string title: lyric ? island.pillLyric : (island.player ? island.player.track || "" : "")
+            readonly property string title: island.player ? island.player.track || "" : ""
             readonly property int gap: 40
-            // The room the words will have once the pill has settled: while it grows for a lyric
-            // line this is already the end width, so a line that fits never starts scrolling.
-            readonly property real room: lyric ? Math.max(0, island.compactPillWidth - 82) : width
-            readonly property bool scrolls: compactTitleText.implicitWidth > room
+            readonly property bool scrolls: compactTitleText.implicitWidth > width
             readonly property real distance: compactTitleText.implicitWidth + gap
             // 0 at the start of a pass; the marquee moves it left while a line scrolls.
             property real scrollX: 0
             onTitleChanged: {
                 restartScroll()
-                lineFade.restart()
+                titleFade.restart()
             }
             onScrollsChanged: restartScroll()
             onVisibleChanged: restartScroll()
@@ -1040,10 +1011,7 @@ Item {
 
             Row {
                 id: marquee
-                // A lyric line sits in the middle of the gap between the cover and the bars.
-                x: compactTitle.scrolls ? compactTitle.scrollX
-                   : compactTitle.lyric ? (compactTitle.width - compactTitleText.implicitWidth) / 2
-                   : 0
+                x: compactTitle.scrolls ? compactTitle.scrollX : 0
                 spacing: compactTitle.gap
                 Text {
                     id: compactTitleText
@@ -1062,9 +1030,9 @@ Item {
                 }
             }
 
-            // Each new lyric line comes in softly instead of snapping over the old one.
+            // A new title comes in softly instead of snapping over the old one.
             NumberAnimation {
-                id: lineFade
+                id: titleFade
                 target: marquee
                 property: "opacity"
                 from: 0
@@ -1082,8 +1050,8 @@ Item {
                     property: "scrollX"
                     from: 0
                     to: -compactTitle.distance
-                    // About 30 pixels a second, or 80 for a lyric line, which won't stay long.
-                    duration: compactTitle.distance / (compactTitle.lyric ? 80 : 30) * 1000
+                    // About 30 pixels a second.
+                    duration: compactTitle.distance / 30 * 1000
                 }
             }
         }
@@ -1555,7 +1523,6 @@ Item {
                         island.open = false
                         island.upgradeRequested()
                     }
-                    lyrics: island.lyrics
                     holidays: island.holidays
                     observances: island.observances
                     history: island.history
