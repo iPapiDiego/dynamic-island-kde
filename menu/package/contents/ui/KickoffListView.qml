@@ -7,6 +7,7 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
+// Menú Isla: copy of Kickoff (plasma-desktop v6.8.4). Changed on 2026-12-13: the island's style.
 
 pragma ComponentBehavior: Bound
 
@@ -142,7 +143,9 @@ EmptyPage {
 
         // The selected category and the hovered category can be adjacent, and their highlights touch and
         // look ugly without some artificial spacing added. The compact style trades this off for density.
-        spacing: root.isSidebar && !Plasmoid.configuration.compactMode ? Kirigami.Units.smallSpacing : 0
+        // Tighter than Kickoff's: the pill-shaped footer and search field take more height, and every
+        // category must still fit without scrolling.
+        spacing: root.isSidebar && !Plasmoid.configuration.compactMode ? 1 : 0
 
         section {
             property: "group"
