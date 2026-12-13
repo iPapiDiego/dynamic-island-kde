@@ -145,6 +145,8 @@ Se abren con el engranaje del panel o con clic derecho en la isla → **Ajustes*
 - **En reposo:** qué mostrar y el **tamaño de la hora** y **del clima** (70–160 %).
 - **Comportamiento, Avisos, Calendario, Tiempo, Botones rápidos, Enlaces rápidos y General** (inicio automático).
 
+El menú de inicio «Menú Isla» (carpeta `menu/`) no tiene ajustes de aspecto propios: usa los de la isla (tema, color, acento, opacidad, desenfoque, muesca o píldora y sus orejas) y los aplica al volver a abrirlo.
+
 Hay un buscador arriba a la izquierda: escribe, por ejemplo, "tamaño" y te lleva al ajuste.
 
 ### Calendario
