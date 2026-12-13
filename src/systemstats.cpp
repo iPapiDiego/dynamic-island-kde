@@ -10,6 +10,7 @@
 #include <QProcess>
 #include <QStorageInfo>
 #include <QThread>
+#include <QTimer>
 #include <csignal>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -213,7 +214,7 @@ void SystemStats::sample()
     m_memTotal = memTotal;
     m_memUsed = memTotal - memAvailable;
 
-    // shortcut: AMD only; Intel/NVIDIA have no busy file, the row hides
+    // AMD reports through sysfs; NVIDIA through nvidia-smi (below); Intel has neither, so the row hides.
     m_gpuPercent = -1;
     for (const QString &d : dirs(QStringLiteral("/sys/class/drm"), QStringLiteral("card[0-9]*"))) {
         const QString busy = read(d + QStringLiteral("device/gpu_busy_percent")).trimmed();
@@ -231,6 +232,12 @@ void SystemStats::sample()
                 m_gpuTemp = milli / 1000;
             break;
         }
+    }
+    if (m_gpuPercent < 0) {
+        startNvidia();
+        m_gpuPercent = m_nvPercent;
+        if (m_gpuTemp < 0)
+            m_gpuTemp = m_nvTemp;
     }
 
     // The fuller of the drives holding / and home, as the disk row elsewhere does.
@@ -431,6 +438,7 @@ void SystemStats::openMonitor()
 
 void SystemStats::reset()
 {
+    stopNvidia();
     m_useHistory.clear();
     m_tempHistory.clear();
     m_havePrevCpu = false;
@@ -445,4 +453,74 @@ void SystemStats::reset()
     m_cpuPercent = -1;
     m_rxRate = m_txRate = -1;
     Q_EMIT changed();
+}
+
+bool SystemStats::parseNvidiaLine(const QString &line, int &percent, int &degrees)
+{
+    const QStringList parts = line.split(QLatin1Char(','));
+    if (parts.size() < 2)
+        return false;
+    bool okPercent = false, okDegrees = false;
+    const double p = parts.at(0).trimmed().toDouble(&okPercent);
+    const double t = parts.at(1).trimmed().toDouble(&okDegrees);
+    if (!okPercent || p < 0 || p > 100)
+        return false;
+    percent = qRound(p);
+    degrees = okDegrees && t > 0 ? qRound(t) : -1;
+    return true;
+}
+
+void SystemStats::startNvidia()
+{
+    if (m_nvidia || m_noNvidia)
+        return;
+    const QString program = QStandardPaths::findExecutable(QStringLiteral("nvidia-smi"));
+    if (program.isEmpty()) {
+        m_noNvidia = true;
+        return;
+    }
+    m_nvidia = new QProcess(this);
+    connect(m_nvidia, &QProcess::readyReadStandardOutput, this, [this] {
+        bool changedValue = false;
+        while (m_nvidia && m_nvidia->canReadLine()) {
+            int percent = -1, degrees = -1;
+            if (parseNvidiaLine(QString::fromUtf8(m_nvidia->readLine()), percent, degrees)) {
+                m_nvPercent = percent;
+                m_nvTemp = degrees;
+                changedValue = true;
+            }
+        }
+        if (changedValue) {
+            m_gpuPercent = m_nvPercent;
+            if (m_nvTemp >= 0)
+                m_gpuTemp = m_nvTemp;
+            Q_EMIT changed();
+        }
+    });
+    // A driver that is gone or an nvidia-smi that fails: stop asking, the row stays hidden.
+    connect(m_nvidia, &QProcess::errorOccurred, this, [this](QProcess::ProcessError e) {
+        if (e == QProcess::FailedToStart)
+            m_noNvidia = true;
+    });
+    connect(m_nvidia, &QProcess::finished, this, [this](int code) {
+        if (code != 0)
+            m_noNvidia = true;
+        m_nvPercent = m_nvTemp = -1;
+    });
+    m_nvidia->start(program, {QStringLiteral("--query-gpu=utilization.gpu,temperature.gpu"),
+                              QStringLiteral("--format=csv,noheader,nounits"), QStringLiteral("-l"), QStringLiteral("2")});
+}
+
+void SystemStats::stopNvidia()
+{
+    m_nvPercent = m_nvTemp = -1;
+    if (!m_nvidia)
+        return;
+    QProcess *process = m_nvidia;
+    m_nvidia = nullptr;
+    process->disconnect(this);
+    // Deleted once it has actually ended, so Qt doesn't complain about a running process.
+    connect(process, &QProcess::finished, process, &QObject::deleteLater);
+    process->terminate();
+    QTimer::singleShot(1000, process, [process] { process->kill(); });
 }

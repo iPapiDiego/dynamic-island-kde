@@ -89,6 +89,25 @@ private Q_SLOTS:
 
     void testUptime() { QCOMPARE(SystemStats::parseUptime("273600.52 1000.0\n"), 273600.52); }
 
+    void testNvidiaLine()
+    {
+        int percent = -1, degrees = -1;
+        QVERIFY(SystemStats::parseNvidiaLine("7, 46.12\n", percent, degrees));
+        QCOMPARE(percent, 7);
+        QCOMPARE(degrees, 46);
+        QVERIFY(SystemStats::parseNvidiaLine("100,61", percent, degrees));
+        QCOMPARE(percent, 100);
+        QCOMPARE(degrees, 61);
+        // No temperature known: the percent still counts.
+        QVERIFY(SystemStats::parseNvidiaLine("12, [N/A]", percent, degrees));
+        QCOMPARE(percent, 12);
+        QCOMPARE(degrees, -1);
+        QVERIFY(!SystemStats::parseNvidiaLine("", percent, degrees));
+        QVERIFY(!SystemStats::parseNvidiaLine("[N/A], 50", percent, degrees));
+        QVERIFY(!SystemStats::parseNvidiaLine("NVIDIA-SMI has failed", percent, degrees));
+        QVERIFY(!SystemStats::parseNvidiaLine("140, 50", percent, degrees));
+    }
+
     void testSampleKeepsThirtyAndResets()
     {
         SystemStats s;

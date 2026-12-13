@@ -4,6 +4,7 @@
 #include <QHash>
 #include <QList>
 #include <QObject>
+#include <QProcess>
 #include <QString>
 #include <QVariantList>
 #include <qqmlintegration.h>
@@ -61,6 +62,8 @@ public:
     // Loopback, VPN, bridge and container interfaces; their bytes would double count or aren't the user's traffic.
     static bool isVirtualNet(const QString &iface);
     static double parseUptime(const QString &uptime);
+    // "7, 46.12" (nvidia-smi: utilization.gpu, temperature.gpu, no units) into percent and degrees; false on bad input.
+    static bool parseNvidiaLine(const QString &line, int &percent, int &degrees);
 
     // Group key from a /proc/[pid]/cgroup text: app:<desktop id>, desktop:<part> or exe:<path>.
     static QString appKey(const QString &cgroupText, const QString &exePath);
@@ -85,6 +88,13 @@ Q_SIGNALS:
 
 private:
     void sampleApps();
+    // NVIDIA has no busy file in sysfs: one nvidia-smi keeps reporting while the tab is open.
+    void startNvidia();
+    void stopNvidia();
+    QProcess *m_nvidia = nullptr;
+    bool m_noNvidia = false;
+    int m_nvPercent = -1;
+    int m_nvTemp = -1;
     int m_cpuPercent = -1;
     int m_cpuTemp = -1;
     QList<int> m_useHistory;
