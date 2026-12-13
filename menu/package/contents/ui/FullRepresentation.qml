@@ -48,7 +48,26 @@ EmptyPage {
     topPadding: 0
     bottomPadding: framed ? -popup.bottomPadding : -kickoff.backgroundMetrics.bottomPadding
 
+    // Blur behind that outline, only as see-through as the island is set to be.
+    Loader {
+        id: effects
+        source: "IslaEffectsHost.qml"
+        onLoaded: root.updateEffects()
+    }
+    function updateEffects() {
+        if (framed && effects.item) {
+            effects.item.apply(popup, kickoff.isla.blur, Qt.rect(islandShape.bodyX, 0, islandShape.bodyWidth, islandShape.bodyHeight),
+                               islandShape.radius, islandShape.ears, islandShape.pill)
+        }
+    }
+
     IslaShape {
+        id: islandShape
+        onBodyWidthChanged: root.updateEffects()
+        onBodyHeightChanged: root.updateEffects()
+        onRadiusChanged: root.updateEffects()
+        onEarsChanged: root.updateEffects()
+        onPillChanged: root.updateEffects()
         parent: root.framed ? root.popup.contentItem : root
         anchors.fill: parent
         z: -1
@@ -65,6 +84,7 @@ EmptyPage {
     Connections {
         target: kickoff.isla
         function onGapChanged() { root.dressPopup() }
+        function onBlurChanged() { root.updateEffects() }
     }
     function dressPopup() {
         if (!framed)
@@ -80,6 +100,7 @@ EmptyPage {
         }
         // The notch hangs from the panel; the pill floats a little below it, as the island's does.
         popup.margin = kickoff.isla.gap
+        updateEffects()
     }
     // A spare pixel: the frame's margins are fractions, and a content a hair under 4 grid columns
     // wide would drop one.
