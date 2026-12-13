@@ -30,6 +30,8 @@ Item {
     readonly property color dim: Qt.rgba(palette.windowText.r, palette.windowText.g, palette.windowText.b, 0.62)
 
     implicitHeight: 330
+    // 170 when there is room; smaller when the island is short (the rest of the tab needs about 122, plus some air).
+    readonly property real coverSize: Math.max(96, Math.min(170, height - 134))
 
     Text {
         visible: music.player === null
@@ -97,8 +99,8 @@ Item {
             spacing: 30
 
             Item {
-                width: 170
-                height: 170
+                width: music.coverSize
+                height: music.coverSize
                 RectangularShadow {
                     anchors.fill: parent
                     offset.y: 14
@@ -117,7 +119,7 @@ Item {
             }
 
             Column {
-                width: parent.width - 170 - parent.spacing
+                width: parent.width - music.coverSize - parent.spacing
                 anchors.verticalCenter: parent.verticalCenter
 
                 Text {

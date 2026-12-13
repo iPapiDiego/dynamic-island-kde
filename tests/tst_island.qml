@@ -237,7 +237,7 @@ Item {
             island.open = true
             const panel = findChild(island, "homePanel")
             panel.tab = tab
-            tryCompare(island, "height", 420)
+            tryCompare(island, "height", island.size.h)
             mouseMove(island, island.width - 20, island.height - 20)
             return panel
         }
@@ -247,7 +247,7 @@ Item {
             const store = createTemporaryObject(undoStoreFake, stage)
             island.todos = store
             const panel = openTab(island, "todo")
-            tryCompare(island, "height", 420)
+            tryCompare(island, "height", island.size.h)
             mouseClick(findChild(island, "todoDelete0"))
             compare(store.log, ["remove:a"])
             const bar = findChild(island, "undoBar")
@@ -266,7 +266,7 @@ Item {
             island.clipboard = store
             const panel = openTab(island, "clipboard")
             panel.undoMs = 150
-            tryCompare(island, "height", 420)
+            tryCompare(island, "height", island.size.h)
             const del = findChild(island, "clipDelete")
             verify(del)
             mouseClick(del)
@@ -284,7 +284,7 @@ Item {
             store.items = [{ id: "c1", kind: "text", text: "hello", time: Date.now(), pinned: false }]
             island.clipboard = store
             openTab(island, "clipboard")
-            tryCompare(island, "height", 420)
+            tryCompare(island, "height", island.size.h)
             mouseClick(findChild(island, "clipDelete"))
             island.open = false
             tryCompare(store, "log", ["take:c1", "discard:c1"])
@@ -1331,7 +1331,11 @@ Item {
                 if (props === null)
                     verify(island.height < 420)
                 mouseClick(findChild(island, "tab-music"))
-                tryCompare(island, "height", 420)
+                tryCompare(island, "height", island.size.h)
+                // The other tabs get Home's room (at least minTabHeight), not the old fixed 420.
+                const home = findChild(island, "homePanel")
+                verify(island.height >= findChild(island, "tabContent").y + home.minTabHeight + 32 - 1, "tab height " + island.height)
+                verify(island.height < 420)
                 island.open = false
             }
         }
