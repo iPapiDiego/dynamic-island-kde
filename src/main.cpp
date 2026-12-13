@@ -1,4 +1,5 @@
 #include "plasmasettings.h"
+#include "surfacekeeper.h"
 
 #include <LayerShellQt/Window>
 #include <QApplication>
@@ -90,6 +91,7 @@ int main(int argc, char *argv[])
     layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
     layer->setMargins({0, 0, 0, 0});
     window->show();
+    new SurfaceKeeper(window);
 
     // While the application is still whole, so the change is announced to Plasma too.
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [] {

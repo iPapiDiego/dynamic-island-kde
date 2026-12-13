@@ -29,6 +29,9 @@ Window {
         traceStep("first frame drawn")
     }
 
+    // Shown again after its screen went away: the region and the blur go on the new surface.
+    onVisibleChanged: if (visible) updateInputRegion()
+
     function updateInputRegion() {
         InputRegion.set(root, island.inputRect)
         updateBlur()
